@@ -1,0 +1,128 @@
+// ui_global.h - 添加UI更新消息队列
+#ifndef UI_GLOBAL_H
+#define UI_GLOBAL_H
+
+#include "lvgl/lvgl.h"
+#include <pthread.h>
+
+/*********************************** 宏定义 ***********************************/
+#define MAX_DEVICES 10
+#define LOG_BUFFER_SIZE 256
+#define MAX_SWITCHES 7
+#define MAX_UI_UPDATES 32  // UI更新队列最大容量
+
+/*********************************** 类型定义 ***********************************/
+typedef enum { 
+    None, 
+    SENSOR_TEMP_HUMI, 
+    SENSOR_PH, 
+    SENSOR_ELEMENTS, 
+    SENSOR_LIGHT, 
+    SENSOR_PM25, 
+    SENSOR_CO2 
+} sensor_type_t;
+
+// UI更新消息类型
+typedef enum {
+    UI_UPDATE_SENSOR_DATA,
+    UI_UPDATE_LOG_MESSAGE,
+    UI_UPDATE_CHART_DATA
+} ui_update_type_t;
+
+// UI更新消息结构
+typedef struct {
+    ui_update_type_t type;
+    sensor_type_t sensor_type;
+    int32_t value1;
+    int32_t value2;
+    int32_t value3;
+    char log_message[256];
+    char date_str[11];
+} ui_update_msg_t;
+
+// UI更新队列
+typedef struct {
+    ui_update_msg_t messages[MAX_UI_UPDATES];
+    int head;
+    int tail;
+    int count;
+    pthread_mutex_t mutex;
+} ui_update_queue_t;
+
+typedef struct {
+    sensor_type_t type;
+    lv_obj_t *name;
+    lv_obj_t *status;
+    lv_obj_t *goBtn;
+    lv_subject_t value[3];
+    unsigned char last_update_time;
+} device_status_t;
+
+typedef struct {
+    int switch_id;
+    char device_name[32];
+    lv_obj_t *switch_obj1;
+    lv_obj_t *switch_obj2;
+    bool current_state;
+    bool pending_update;
+} switch_control_t;
+
+/*********************************** 全局变量声明 ***********************************/
+extern lv_font_t *font;
+extern lv_obj_t *main_screen;
+extern lv_obj_t *settings_screen;
+extern lv_obj_t *time_label;
+extern lv_obj_t *device_status_area;
+extern lv_obj_t *log_area;
+
+// 设备管理
+extern device_status_t devices[MAX_DEVICES];
+extern int device_count;
+
+// UI更新队列
+extern ui_update_queue_t g_ui_update_queue;
+
+// RPC管理
+extern volatile bool is_rpc_updating;
+
+// UI对象声明
+extern lv_obj_t *ui_LogDisplayer;
+extern lv_obj_t *ui_Time;
+extern lv_obj_t *ui_TabView;
+extern lv_obj_t *ui_Tab4Switch1, *ui_Tab4Switch2, *ui_Tab4Switch3;
+extern lv_obj_t *ui_Tab4Switch4, *ui_Tab4Switch5, *ui_Tab4Switch6, *ui_Tab4Switch7;
+extern lv_obj_t *ui_QuickControlerPump, *ui_QuickControlerFertilizer;
+extern lv_obj_t *ui_QuickControlerPesticide, *ui_QuickControlerLight;
+extern lv_obj_t *ui_QuickControlerCurlDoor, *ui_QuickControlerDustDown, *ui_QuickControlerCO2;
+
+extern bool data_loaded;
+
+/*********************************** 函数声明 ***********************************/
+// 日志函数
+extern void add_log(const char *format, ...);
+
+// 设备管理函数
+extern void add_device(sensor_type_t deviceType);
+extern void device_set_value(sensor_type_t deviceType, int32_t value1, int32_t value2, int32_t value3);
+extern int get_device_index(sensor_type_t deviceType);
+
+// UI更新队列函数
+extern void ui_update_queue_init(void);
+extern bool ui_update_queue_push(ui_update_msg_t *msg);
+extern bool ui_update_queue_pop(ui_update_msg_t *msg);
+extern void ui_update_queue_process(void);
+
+// 线程安全的UI更新函数
+extern void safe_device_set_value(sensor_type_t deviceType, int32_t value1, int32_t value2, int32_t value3);
+extern void safe_add_log(const char *format, ...);
+
+void update_chart_from_selected_date();
+void OnDetailYearChange(lv_event_t *e);
+void OnDetailMonthChange(lv_event_t *e);
+void OnDetailDayChange(lv_event_t *e);
+
+extern void update_all_charts(void);
+extern void update_chart_data(lv_obj_t *chart, sensor_type_t sensor_type, const char *date_str);
+extern void clear_all_charts(void);
+
+#endif // UI_GLOBAL_H

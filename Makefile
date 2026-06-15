@@ -1,0 +1,121 @@
+#
+# Makefile
+#
+CC              = arm-linux-gcc
+LVGL_DIR_NAME   ?= lvgl
+LVGL_DIR        ?= .
+
+# 添加当前目录和设置页面目录到包含路径
+CFLAGS          ?= -O3 -g0 -I$(LVGL_DIR)/ -I./freetype_tmp/include/freetype2 -I. -I./cjson -I./MQTT
+
+LDFLAGS         ?= -lm -L./freetype_tmp/lib -lfreetype -lpthread
+
+BIN             = main
+BUILD_DIR       = ./build
+BUILD_OBJ_DIR   = $(BUILD_DIR)/obj
+BUILD_BIN_DIR   = $(BUILD_DIR)/bin
+
+prefix          ?= /usr
+bindir          ?= $(prefix)/bin
+
+#Collect the files to compile
+MAINSRC          = ./main.c
+
+CSRCS += $(shell find ./ui -type f -name '*.c')
+# 添加cjson、config_manager和mqtt_manager源文件
+CSRCS += ./cjson/cJSON.c
+CSRCS += ./config_manager.c
+CSRCS += ./mqtt_manager.c
+CSRCS += ./sensor_data_manager.c
+CSRCS += ./tb_rest_api.c
+CSRCS += ./http_client.c
+
+# 添加新创建的模块源文件
+CSRCS += ./sync_time.c
+CSRCS += ./device_manager.c
+CSRCS += ./rpc_queue_manager.c
+CSRCS += ./ui_queue_manager.c
+
+# 添加MQTT库源文件
+CSRCS += ./MQTT/MQTTClient.c
+CSRCS += ./MQTT/MQTTProtocolClient.c
+CSRCS += ./MQTT/MQTTProtocolOut.c
+CSRCS += ./MQTT/MQTTPacket.c
+CSRCS += ./MQTT/MQTTPacketOut.c
+CSRCS += ./MQTT/MQTTProperties.c
+CSRCS += ./MQTT/MQTTReasonCodes.c
+CSRCS += ./MQTT/Clients.c
+CSRCS += ./MQTT/Tree.c
+CSRCS += ./MQTT/LinkedList.c
+CSRCS += ./MQTT/Socket.c
+CSRCS += ./MQTT/SocketBuffer.c
+CSRCS += ./MQTT/Thread.c
+CSRCS += ./MQTT/Log.c
+CSRCS += ./MQTT/MQTTTime.c
+CSRCS += ./MQTT/utf-8.c
+CSRCS += ./MQTT/Messages.c
+CSRCS += ./MQTT/Base64.c
+CSRCS += ./MQTT/SHA1.c
+CSRCS += ./MQTT/Proxy.c
+CSRCS += ./MQTT/WebSocket.c
+CSRCS += ./MQTT/StackTrace.c
+CSRCS += ./MQTT/Heap.c
+CSRCS += ./MQTT/MQTTPersistence.c
+CSRCS += ./MQTT/MQTTPersistenceDefault.c
+
+# 如果有其他自定义源文件，也可以在这里添加
+# CSRCS += ./ui_shared.c     # 如果需要编译ui_shared.c的话
+
+include $(LVGL_DIR)/lvgl/lvgl.mk
+
+# CSRCS           +=$(LVGL_DIR)/mouse_cursor_icon.c 
+
+OBJEXT          ?= .o
+
+AOBJS           = $(ASRCS:.S=$(OBJEXT))
+COBJS           = $(CSRCS:.c=$(OBJEXT))
+
+MAINOBJ         = $(MAINSRC:.c=$(OBJEXT))
+
+SRCS            = $(ASRCS) $(CSRCS) $(MAINSRC)
+OBJS            = $(AOBJS) $(COBJS) $(MAINOBJ)
+TARGET          = $(addprefix $(BUILD_OBJ_DIR)/, $(patsubst ./%, %, $(OBJS)))
+
+## MAINOBJ -> OBJFILES
+
+
+all: default
+
+$(BUILD_OBJ_DIR)/%.o: %.c
+	@mkdir -p $(dir $@)
+	@$(CC)  $(CFLAGS) -c $< -o $@
+	@echo "CC $<"
+
+$(BUILD_OBJ_DIR)/%.o: %.S
+	@mkdir -p $(dir $@)
+	@$(CC)  $(CFLAGS) -c $< -o $@
+	@echo "CC $<"
+
+
+default: $(TARGET)
+	@mkdir -p $(dir $(BUILD_BIN_DIR)/)
+	$(CC) -o $(BUILD_BIN_DIR)/$(BIN) $(TARGET) $(LDFLAGS)
+
+clean: 
+	rm -rf $(BUILD_DIR)
+
+install:
+	install -d $(DESTDIR)$(bindir)
+	install $(BUILD_BIN_DIR)/$(BIN) $(DESTDIR)$(bindir)
+
+uninstall:
+	$(RM) -r $(addprefix $(DESTDIR)$(bindir)/,$(BIN))
+
+send:
+#   ssh root@192.168.137.2 "tftp -g -r main 192.168.137.1"
+#   echo "123456" | sshpass -p "123456"
+	scp  ./build/bin/main   root@192.168.137.2:
+cp:
+	rm -f /mnt/e/Download/main
+	cp ./build/bin/main /mnt/e/Download/
+	chmod 777 /mnt/e/Download/main
