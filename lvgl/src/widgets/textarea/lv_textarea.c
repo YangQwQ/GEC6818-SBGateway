@@ -939,6 +939,7 @@ static void label_event_cb(lv_event_t * e)
     lv_obj_t * ta = lv_obj_get_parent(label);
 
     if(code == LV_EVENT_STYLE_CHANGED || code == LV_EVENT_SIZE_CHANGED) {
+        if(ta == NULL) return;
         lv_label_set_text(label, NULL);
         refr_cursor_area(ta);
         start_cursor_blink(ta);
@@ -1071,9 +1072,11 @@ static void start_cursor_blink(lv_obj_t * obj)
 
 static void refr_cursor_area(lv_obj_t * obj)
 {
+    if(obj == NULL) return;
     lv_textarea_t * ta = (lv_textarea_t *)obj;
 
-    const lv_font_t * font = lv_obj_get_style_text_font(obj, LV_PART_MAIN);
+    const lv_font_t * volatile font = lv_obj_get_style_text_font(obj, LV_PART_MAIN);
+    if(font == NULL) return;
     int32_t line_space = lv_obj_get_style_text_line_space(obj, LV_PART_MAIN);
 
     uint32_t cur_pos = lv_textarea_get_cursor_pos(obj);

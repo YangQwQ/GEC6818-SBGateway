@@ -1,7 +1,7 @@
 #
 # Makefile
 #
-CC              = arm-linux-gcc
+CC              = /usr/local/arm/5.4.0/usr/bin/arm-linux-gcc
 LVGL_DIR_NAME   ?= lvgl
 LVGL_DIR        ?= .
 
@@ -114,7 +114,7 @@ uninstall:
 send:
 #   ssh root@192.168.137.2 "tftp -g -r main 192.168.137.1"
 #   echo "123456" | sshpass -p "123456"
-	scp  ./build/bin/main   root@192.168.137.2:
+	scp -O ./build/bin/main   root@192.168.137.2:
 cp:
 	rm -f /mnt/e/Download/main
 	cp ./build/bin/main /mnt/e/Download/
