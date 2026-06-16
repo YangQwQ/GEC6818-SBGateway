@@ -13,6 +13,7 @@
 #include "device_manager.h"
 #include "mqtt_manager.h"
 #include "rpc_queue_manager.h" // 改为包含RPC队列头文件
+#include "sensor_data_manager.h"
 #include "sync_time.h"
 #include "tb_rest_api.h" // 新增
 
@@ -373,7 +374,7 @@ int main(void) {
 
   // 初始化配置
   printf("初始化配置管理器...\n");
-  config = config_manager_create("./config.json");
+  config = config_manager_create("./config.db");
   if (!config) {
     printf("创建配置管理器失败！\n");
     add_log("警告：配置管理器创建失败，使用默认配置\n");
@@ -389,7 +390,7 @@ int main(void) {
 
   // 初始化传感器数据管理器
   printf("初始化传感器数据管理器...\n");
-  if (sensor_data_init("./data.json") == 0) {
+  if (sensor_data_init("./sensor_data.db") == 0) {
     data_loaded = true;
     add_log("传感器数据加载成功\n");
     clear_all_charts();
@@ -463,6 +464,7 @@ int main(void) {
 
   // 添加测试设备
   device_init();
+  update_sensor_visibility(); // 初始化传感器面板可见性
 
   printf("进入主循环...\n");
   add_log("系统启动完成，进入主循环\n");

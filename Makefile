@@ -6,7 +6,7 @@ LVGL_DIR_NAME   ?= lvgl
 LVGL_DIR        ?= .
 
 # 添加当前目录和设置页面目录到包含路径
-CFLAGS          ?= -O3 -g0 -I$(LVGL_DIR)/ -I./freetype_tmp/include/freetype2 -I. -I./cjson -I./MQTT
+CFLAGS          ?= -O3 -g0 -I$(LVGL_DIR)/ -I./freetype_tmp/include/freetype2 -I. -I./cjson -I./MQTT -I./sqlite3 -DSQLITE_THREADSAFE=0 -DSQLITE_OMIT_LOAD_EXTENSION
 
 LDFLAGS         ?= -lm -L./freetype_tmp/lib -lfreetype -lpthread
 
@@ -27,6 +27,7 @@ CSRCS += ./cjson/cJSON.c
 CSRCS += ./config_manager.c
 CSRCS += ./mqtt_manager.c
 CSRCS += ./sensor_data_manager.c
+CSRCS += ./sqlite3/sqlite3.c
 CSRCS += ./tb_rest_api.c
 CSRCS += ./http_client.c
 

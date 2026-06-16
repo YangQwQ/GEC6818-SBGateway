@@ -445,6 +445,7 @@ void ui_MainPage_screen_init(void)
     lv_obj_add_flag(ui_Chart, LV_OBJ_FLAG_OVERFLOW_VISIBLE);      //make scales visible - Should it be forced to True?
     //lv_obj_remove_flag( ui_Chart, LV_OBJ_FLAG_SCROLLABLE );    //no chart-zoom in LVGL9 - Shouldn't it be forced to False?
     lv_chart_set_type(ui_Chart, LV_CHART_TYPE_LINE);
+    lv_chart_set_point_count(ui_Chart, 13);
 
     ui_Chart_Xaxis = lv_scale_create(ui_Chart);
     lv_scale_set_mode(ui_Chart_Xaxis, LV_SCALE_MODE_HORIZONTAL_BOTTOM);
@@ -551,6 +552,7 @@ void ui_MainPage_screen_init(void)
     lv_obj_add_flag(ui_Chart7, LV_OBJ_FLAG_OVERFLOW_VISIBLE);      //make scales visible - Should it be forced to True?
     //lv_obj_remove_flag( ui_Chart7, LV_OBJ_FLAG_SCROLLABLE );    //no chart-zoom in LVGL9 - Shouldn't it be forced to False?
     lv_chart_set_type(ui_Chart7, LV_CHART_TYPE_LINE);
+    lv_chart_set_point_count(ui_Chart7, 13);
 
     ui_Chart7_Xaxis = lv_scale_create(ui_Chart7);
     lv_scale_set_mode(ui_Chart7_Xaxis, LV_SCALE_MODE_HORIZONTAL_BOTTOM);
@@ -658,6 +660,7 @@ void ui_MainPage_screen_init(void)
     lv_obj_add_flag(ui_Chart8, LV_OBJ_FLAG_OVERFLOW_VISIBLE);      //make scales visible - Should it be forced to True?
     //lv_obj_remove_flag( ui_Chart8, LV_OBJ_FLAG_SCROLLABLE );    //no chart-zoom in LVGL9 - Shouldn't it be forced to False?
     lv_chart_set_type(ui_Chart8, LV_CHART_TYPE_LINE);
+    lv_chart_set_point_count(ui_Chart8, 13);
 
     ui_Chart8_Xaxis = lv_scale_create(ui_Chart8);
     lv_scale_set_mode(ui_Chart8_Xaxis, LV_SCALE_MODE_HORIZONTAL_BOTTOM);
@@ -765,6 +768,7 @@ void ui_MainPage_screen_init(void)
     lv_obj_add_flag(ui_Chart9, LV_OBJ_FLAG_OVERFLOW_VISIBLE);      //make scales visible - Should it be forced to True?
     //lv_obj_remove_flag( ui_Chart9, LV_OBJ_FLAG_SCROLLABLE );    //no chart-zoom in LVGL9 - Shouldn't it be forced to False?
     lv_chart_set_type(ui_Chart9, LV_CHART_TYPE_LINE);
+    lv_chart_set_point_count(ui_Chart9, 13);
 
     ui_Chart9_Xaxis = lv_scale_create(ui_Chart9);
     lv_scale_set_mode(ui_Chart9_Xaxis, LV_SCALE_MODE_HORIZONTAL_BOTTOM);
@@ -872,6 +876,7 @@ void ui_MainPage_screen_init(void)
     lv_obj_add_flag(ui_Chart10, LV_OBJ_FLAG_OVERFLOW_VISIBLE);      //make scales visible - Should it be forced to True?
     //lv_obj_remove_flag( ui_Chart10, LV_OBJ_FLAG_SCROLLABLE );    //no chart-zoom in LVGL9 - Shouldn't it be forced to False?
     lv_chart_set_type(ui_Chart10, LV_CHART_TYPE_LINE);
+    lv_chart_set_point_count(ui_Chart10, 13);
 
     ui_Chart10_Xaxis = lv_scale_create(ui_Chart10);
     lv_scale_set_mode(ui_Chart10_Xaxis, LV_SCALE_MODE_HORIZONTAL_BOTTOM);
@@ -979,6 +984,7 @@ void ui_MainPage_screen_init(void)
     lv_obj_add_flag(ui_Chart11, LV_OBJ_FLAG_OVERFLOW_VISIBLE);      //make scales visible - Should it be forced to True?
     //lv_obj_remove_flag( ui_Chart11, LV_OBJ_FLAG_SCROLLABLE );    //no chart-zoom in LVGL9 - Shouldn't it be forced to False?
     lv_chart_set_type(ui_Chart11, LV_CHART_TYPE_LINE);
+    lv_chart_set_point_count(ui_Chart11, 13);
 
     ui_Chart11_Xaxis = lv_scale_create(ui_Chart11);
     lv_scale_set_mode(ui_Chart11_Xaxis, LV_SCALE_MODE_HORIZONTAL_BOTTOM);

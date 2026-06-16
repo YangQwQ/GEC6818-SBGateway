@@ -5,6 +5,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+/*********************************** 传感器面板可见性管理 ***********************************/
+// 跟踪每个传感器是否收到过数据
+static bool sensor_has_data[7] = {false}; // 索引 = sensor_type_t
+
 /*********************************** 传感器类型 → UI 对象映射 ***********************************/
 static lv_obj_t *get_sensor_kv(sensor_type_t type)
 {
@@ -89,6 +93,14 @@ void device_set_value(sensor_type_t deviceType, int32_t value1, int32_t value2, 
     ui_SensorKV_set_value(kv, value1);
   }
 
+  // 标记该传感器已收到数据，并更新面板可见性
+  if (deviceType > None && deviceType <= SENSOR_TURBIDITY) {
+    if (!sensor_has_data[deviceType]) {
+      sensor_has_data[deviceType] = true;
+      update_sensor_visibility();
+    }
+  }
+
   // 查找或创建设备记录
   for (int i = 0; i < MAX_DEVICES; i++) {
     if (devices[i].type == deviceType) {
@@ -124,6 +136,8 @@ int get_device_index(sensor_type_t deviceType) {
 }
 
 void device_time_update(void) {
+  static int visibility_check_counter = 0;
+
   for (int i = 0; i < device_count; i++) {
     if (devices[i].type == None)
       return;
@@ -134,9 +148,84 @@ void device_time_update(void) {
       lv_label_set_text(devices[i].status, str);
     }
   }
+
+  // 每 5 秒检查一次传感器面板可见性
+  visibility_check_counter++;
+  if (visibility_check_counter >= 5) {
+    visibility_check_counter = 0;
+    update_sensor_visibility();
+  }
 }
 
 void device_init(void) { add_device(SENSOR_TEMPERATURE); }
+
+// 传感器类型 → Tab1 面板 + Tab2 图表的映射
+typedef struct {
+    sensor_type_t type;
+    lv_obj_t **panel;    // Tab1 监测面板（可为 NULL，共享面板）
+    lv_obj_t **chart;    // Tab2 图表面板
+    sensor_type_t *shared_with; // 与之共享面板的另一个传感器类型（可为 NULL）
+} sensor_visibility_t;
+
+// 注意: 温度和湿度共享 ui_SensorPanel，仅当两者都离线无数据时才隐藏
+static sensor_visibility_t sensor_vis_map[] = {
+    { SENSOR_TEMPERATURE,      &ui_SensorPanel,           &ui_TempChart,           (sensor_type_t[]){SENSOR_HUMIDITY, None} },
+    { SENSOR_HUMIDITY,         &ui_SensorPanel,           &ui_HumiChart,           (sensor_type_t[]){SENSOR_TEMPERATURE, None} },
+    { SENSOR_LIGHT,            &ui_SensorPanel1,          &ui_LightChart,          NULL },
+    { SENSOR_DISSOLVED_OXYGEN, &ui_SensorPanel2,          &ui_DissolvedOxygenChart, NULL },
+    { SENSOR_PH,               &ui_SensorPanel3,          &ui_PHChart,             NULL },
+    { SENSOR_TURBIDITY,        &ui_SensorPanel4,          &ui_TurbidityChart,      NULL },
+    { None, NULL, NULL, NULL }
+};
+
+// 检查设备是否离线且从未收到数据
+static bool is_sensor_empty(sensor_type_t type)
+{
+    if (type <= None || type > SENSOR_TURBIDITY) return true;
+    if (sensor_has_data[type]) return false; // 收到过数据就不隐藏
+
+    // 查找设备记录
+    for (int i = 0; i < MAX_DEVICES; i++) {
+        if (devices[i].type == type) {
+            // 在线（last_update_time < 120）就不隐藏
+            return (devices[i].last_update_time >= 120);
+        }
+    }
+    return true; // 设备不存在，视为空
+}
+
+// 更新传感器面板/图表的可见性
+void update_sensor_visibility(void)
+{
+    for (int i = 0; sensor_vis_map[i].type != None; i++) {
+        sensor_type_t type = sensor_vis_map[i].type;
+        bool hide = is_sensor_empty(type);
+
+        // 如果有共享面板，只有当双方都为空时才隐藏
+        if (sensor_vis_map[i].shared_with) {
+            sensor_type_t other = sensor_vis_map[i].shared_with[0];
+            hide = is_sensor_empty(type) && is_sensor_empty(other);
+        }
+
+        // 更新 Tab1 面板
+        if (sensor_vis_map[i].panel && *sensor_vis_map[i].panel) {
+            if (hide) {
+                lv_obj_add_flag(*sensor_vis_map[i].panel, LV_OBJ_FLAG_HIDDEN);
+            } else {
+                lv_obj_remove_flag(*sensor_vis_map[i].panel, LV_OBJ_FLAG_HIDDEN);
+            }
+        }
+
+        // 更新 Tab2 图表
+        if (sensor_vis_map[i].chart && *sensor_vis_map[i].chart) {
+            if (hide) {
+                lv_obj_add_flag(*sensor_vis_map[i].chart, LV_OBJ_FLAG_HIDDEN);
+            } else {
+                lv_obj_remove_flag(*sensor_vis_map[i].chart, LV_OBJ_FLAG_HIDDEN);
+            }
+        }
+    }
+}
 
 /*********************************** 观察者回调 ***********************************/
 static void bar_value_observer_cb(lv_observer_t *observer, lv_subject_t *subject) {

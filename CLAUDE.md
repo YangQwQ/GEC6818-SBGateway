@@ -47,7 +47,7 @@ lv_init() → lv_io_init() → 加载字体 → ui_init() → ex_custom_style()
 **关键点**：
 - `lv_io_init()` 使用 Linux framebuffer (`/dev/fb0`) 和 evdev 触摸 (`/dev/input/event0`)
 - 字体必须存在 `/root/zhunyuan.ttf`（中文 TrueType 字体），通过 FreeType 渲染
-- 配置和数据文件路径为 `./config.json` 和 `./data.json`（相对于运行目录）
+- 配置和数据文件路径为 `./config.db` 和 `./sensor_data.db`（SQLite 数据库文件，相对于运行目录）
 
 ### 核心模块
 
@@ -56,14 +56,15 @@ lv_init() → lv_io_init() → 加载字体 → ui_init() → ex_custom_style()
 | **UI** | `ui/` | SquareLine Studio v1.4.2 生成的 LVGL 界面代码 |
 | **MQTT 管理** | `mqtt_manager.c/h` | 封装 Eclipse Paho MQTT 客户端，连接/发布/订阅 ThingsBoard |
 | **RPC 队列** | `rpc_queue_manager.c/h` | 线程安全的 RPC 命令队列，承接 ThingsBoard 下发的开关控制指令 |
-| **设备管理** | `device_manager.c/h` | 虚拟设备生命周期管理，传感器数据 MQTT 上传 |
-| **REST API** | `tb_rest_api.c/h` | ThingsBoard REST API 客户端，后台拉取传感器历史数据 |
+| **设备管理** | `device_manager.c/h` | 传感器设备管理，SensorKV 组件更新，面板可见性控制，进度条按比例着色 |
+| **REST API** | `tb_rest_api.c/h` | ThingsBoard REST API 客户端，后台拉取传感器遥测数据并存入 SQLite |
 | **HTTP 客户端** | `http_client.c/h` | 原生 socket 实现的轻量 HTTP 客户端（无 libcurl 依赖） |
-| **配置管理** | `config_manager.c/h` | 基于 cJSON 的配置文件读写 |
-| **传感器数据** | `sensor_data_manager.c/h` | 历史传感器数据加载和图表数据查询 |
+| **配置管理** | `config_manager.c/h` | 基于 SQLite 的配置读写（config 表 key-value 存储） |
+| **传感器数据** | `sensor_data_manager.c/h` | 传感器历史数据 SQLite 存储和图表数据查询 |
 | **时间同步** | `sync_time.c/h` | SNTP 协议的 NTP 时间同步 |
 | **UI 更新队列** | `ui_queue_manager.c/h` | 线程安全的 UI 更新消息队列（后台线程 → LVGL 主线程） |
 | **全局类型/声明** | `ui_global.h` | 跨模块共享的类型定义、全局变量和函数声明 |
+| **SQLite** | `sqlite3/sqlite3.c/h` | SQLite 3 合并源码（嵌入式数据库，ARM 交叉编译） |
 
 ### 页面导航
 
@@ -75,7 +76,7 @@ LoginPage → MainPage → SettingPage
 ```
 
 - **LoginPage**: 设备 Token 和 MQTT 服务地址输入（使用 LineEdit 组件）
-- **MainPage**: 4 个 Tab 页（传感器读数 + 7 路开关控制），左侧设备列表和日志
+- **MainPage**: 4 个 Tab 页（监测：5 组传感器面板 + 数据：6 张历史图表 + 分析 + 控制：7 路开关），左侧设备列表和日志
 - **SettingPage**: MQTT 配置保存、Agent 配置（LLM 供应商和 API Key）、网络连通性测试
 - **DetailPage**: 6 类传感器按年月日选择的历史数据折线图
 - **DebugPage**: 选择传感器类型、输入模拟值、本地更新或上传云端（长按 MainPage 顶栏 `ui_TopBar2` 进入）
@@ -122,11 +123,16 @@ lv_textarea_set_text(ui_comp_get_child(obj, UI_COMP_LINEEDIT_TEXTINPUT), "text")
 - **头文件保护**: `#ifndef MODULE_H` 模式
 - **错误处理**: 函数返回 `bool` 表示成功/失败
 - **内存**: 几乎不使用动态内存分配，全局变量为主
-- **cJSON**: 配置读写使用 cJSON 库
+- **SQLite**: 配置管理器（`config_manager.c`）和传感器数据管理器（`sensor_data_manager.c`）均使用 SQLite 存储。SQLite 合并源码位于 `sqlite3/` 目录，编译参数 `-DSQLITE_THREADSAFE=0 -DSQLITE_OMIT_LOAD_EXTENSION`。数据库文件：`./config.db`（配置）、`./sensor_data.db`（传感器历史数据）。
+- **cJSON**: 仅用于 ThingsBoard REST API JSON 响应解析（`tb_rest_api.c`）和 RPC 消息解析（`rpc_queue_manager.c`），不再用于配置存储
 - **MQTT 库**: Eclipse Paho MQTT C 客户端位于 `MQTT/` 目录，非子模块，直接源码编译
 - **MQTT 认证**: 使用网关 Token 认证（Token 作为 MQTT username，密码留空），配置键为 `mqtt_gateway_token`
 - **FreeType**: 交叉编译好的库位于 `freetype_tmp/`，开发板需部署 `libfreetype.so.6` 到 `/lib/`
 - **UI 字体**: 界面使用 `ui_font_Maple`（已嵌入），中文渲染依赖 FreeType + `/root/zhunyuan.ttf`
+- **传感器类型** (sensor_type_t): SENSOR_TEMPERATURE(1)/HUMIDITY(2)/LIGHT(3)/DISSOLVED_OXYGEN(4)/PH(5)/TURBIDITY(6)，对应 ThingsBoard 设备 Sensor1-Sensor6
+- **SensorKV 组件**: `ui_SensorKV_set_value()` 更新进度条时自动按比例着色（低值绿色 → 高值红色），初始值也会设置颜色
+- **面板可见性**: `update_sensor_visibility()` 自动隐藏离线且从未收到数据的传感器面板/图表，收到数据后自动显示
 - **ThingsBoard RPC**: 开关控制指令方法名为 `setSwitchState`，参数 `{'id': <1-7>, 'state': <bool>}`
 - **设备命名**: 7 个开关设备名为 `Switch_01` 到 `Switch_07`
+- **Agent 配置** (ui_events.c): 供应商和 API Key 写入 config.db 但暂无读取逻辑，预留后续 LLM Agent 功能使用
 - 此项目没有自动化测试框架

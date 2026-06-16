@@ -66,7 +66,38 @@ lv_obj_t * ui_SensorKV_create(lv_obj_t * comp_parent)
     lv_obj_add_event_cb(cui_SensorKV, get_component_child_event_cb, LV_EVENT_GET_COMP_CHILD, children);
     lv_obj_add_event_cb(cui_SensorKV, del_component_child_event_cb, LV_EVENT_DELETE, children);
     ui_comp_SensorKV_create_hook(cui_SensorKV);
+
+    // 设置初始颜色
+    int32_t init_val = lv_bar_get_value(cui_ValueBar);
+    int32_t init_min = lv_bar_get_min_value(cui_ValueBar);
+    int32_t init_max = lv_bar_get_max_value(cui_ValueBar);
+    int32_t init_range = init_max - init_min;
+    if (init_range > 0) {
+        int32_t init_pct = (init_val - init_min) * 100 / init_range;
+        if (init_pct < 0) init_pct = 0;
+        if (init_pct > 100) init_pct = 100;
+        uint16_t init_h = (uint16_t)(120 - (init_pct * 120 / 100));
+        lv_color_t init_color = lv_color_hsv_to_rgb(init_h, 100, 75);
+        lv_obj_set_style_bg_color(cui_ValueBar, init_color, LV_PART_INDICATOR);
+    }
+
     return cui_SensorKV;
+}
+
+// 按比例更新 bar 颜色
+static void sensorkv_update_bar_color(lv_obj_t * bar, int32_t value)
+{
+    int32_t min = lv_bar_get_min_value(bar);
+    int32_t max = lv_bar_get_max_value(bar);
+    int32_t range = max - min;
+    if (range > 0) {
+        int32_t percent = (value - min) * 100 / range;
+        if (percent < 0) percent = 0;
+        if (percent > 100) percent = 100;
+        uint16_t h = (uint16_t)(120 - (percent * 120 / 100));
+        lv_color_t color = lv_color_hsv_to_rgb(h, 100, 75);
+        lv_obj_set_style_bg_color(bar, color, LV_PART_INDICATOR);
+    }
 }
 
 void ui_SensorKV_set_key(lv_obj_t * sensorkv, const char * key)
@@ -92,20 +123,7 @@ void ui_SensorKV_set_value(lv_obj_t * sensorkv, int32_t value)
 
     if (bar) {
         lv_bar_set_value(bar, value, LV_ANIM_ON);
-
-        // 按比例设置颜色：绿色(低值) → 黄色(中间) → 红色(高值)
-        int32_t min = lv_bar_get_min_value(bar);
-        int32_t max = lv_bar_get_max_value(bar);
-        int32_t range = max - min;
-        if (range > 0) {
-            int32_t percent = (value - min) * 100 / range;
-            if (percent < 0) percent = 0;
-            if (percent > 100) percent = 100;
-            // 色相从 120°(绿) 到 0°(红)，饱和度 100%，亮度 75%
-            uint16_t h = (uint16_t)(120 - (percent * 120 / 100));
-            lv_color_t color = lv_color_hsv_to_rgb(h, 100, 75);
-            lv_obj_set_style_bg_color(bar, color, LV_PART_INDICATOR);
-        }
+        sensorkv_update_bar_color(bar, value);
     }
 
     if (label) {

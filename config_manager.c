@@ -1,279 +1,249 @@
-// config_manager.c - 更新版，添加REST API配置
+// config_manager.c - 基于 SQLite 的配置管理器
 #include "config_manager.h"
-#include "cjson/cJSON.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 
 struct config_manager_t {
-    char filepath[256];
-    cJSON* config_root;
-    bool modified;
+    char     db_path[256];
+    sqlite3 *db;
 };
 
-static void create_default_config_internal(cJSON* root);
-
-config_manager_t* config_manager_create(const char* filepath) {
-    if (!filepath) return NULL;
-    
-    config_manager_t* manager = (config_manager_t*)malloc(sizeof(config_manager_t));
-    if (!manager) return NULL;
-    
-    strncpy(manager->filepath, filepath, sizeof(manager->filepath) - 1);
-    manager->modified = false;
-    
-    if (access(filepath, F_OK) == 0) {
-        FILE* file = fopen(filepath, "r");
-        if (file) {
-            fseek(file, 0, SEEK_END);
-            long file_size = ftell(file);
-            fseek(file, 0, SEEK_SET);
-            
-            char* json_data = (char*)malloc(file_size + 1);
-            if (json_data) {
-                fread(json_data, 1, file_size, file);
-                json_data[file_size] = '\0';
-                
-                manager->config_root = cJSON_Parse(json_data);
-                free(json_data);
-            }
-            fclose(file);
-        }
-        
-        if (!manager->config_root) {
-            manager->config_root = cJSON_CreateObject();
-            create_default_config_internal(manager->config_root);
-            manager->modified = true;
-        }
-    } else {
-        manager->config_root = cJSON_CreateObject();
-        create_default_config_internal(manager->config_root);
-        manager->modified = true;
-        config_save(manager);
+// ===================================== 内部辅助 =====================================
+static int db_init_schema(sqlite3 *db)
+{
+    const char *sql =
+        "CREATE TABLE IF NOT EXISTS config ("
+        "  key   TEXT PRIMARY KEY,"
+        "  value TEXT NOT NULL"
+        ");";
+    char *err = NULL;
+    int rc = sqlite3_exec(db, sql, NULL, NULL, &err);
+    if (rc != SQLITE_OK) {
+        printf("config: 建表失败: %s\n", err);
+        sqlite3_free(err);
+        return -1;
     }
-    
-    return manager;
+    return 0;
 }
 
-static void create_default_config_internal(cJSON* root) {
-    if (!root) return;
-    
-    cJSON_AddNumberToObject(root, "version", 1.0);
-    
-    // 用户数据
+static void insert_defaults(sqlite3 *db)
+{
+    const char *sql =
+        "INSERT OR IGNORE INTO config (key, value) VALUES "
+        "('version',             '1.0'),"
+        "('mqtt_server',         '47.121.196.193'),"
+        "('mqtt_port',           '1883'),"
+        "('mqtt_gateway_id',     ''),"
+        "('mqtt_gateway_token',  ''),"
+        "('mqtt_topic',          'v1/gateway/telemetry'),"
+        "('rest_server_url',     'http://localhost:8080'),"
+        "('rest_username',       'tenant@thingsboard.org'),"
+        "('rest_password',       'tenant'),"
+        "('data_fetch_interval', '300');";
+
+    char *err = NULL;
+    sqlite3_exec(db, sql, NULL, NULL, &err);
+    if (err) {
+        printf("config: 默认值写入失败: %s\n", err);
+        sqlite3_free(err);
+    }
+
+    // 用户槽位
     for (int i = 0; i < 10; i++) {
-        char username_key[32] = {0};
-        char password_key[32] = {0};
-        
-        sprintf(username_key, "username_%d", i);
-        sprintf(password_key, "password_%d", i);
-        
-        cJSON_AddStringToObject(root, username_key, "");
-        cJSON_AddStringToObject(root, password_key, "");
-    }
+        char k1[32], k2[32];
+        snprintf(k1, sizeof(k1), "username_%d", i);
+        snprintf(k2, sizeof(k2), "password_%d", i);
+        char *e = NULL;
+        sqlite3_exec(db,
+            "INSERT OR IGNORE INTO config (key, value) VALUES "
+            "('username_' || CAST(? AS TEXT), ''),"
+            "('password_' || CAST(? AS TEXT), '');",
+            NULL, NULL, &e);
+        // 上面用变量方式在两个 DB 里不太方便，改用简单方式
+        if (e) { sqlite3_free(e); e = NULL; }
 
-    // MQTT配置 (Token认证)
-    cJSON_AddStringToObject(root, "mqtt_server", "47.121.196.193");
-    cJSON_AddNumberToObject(root, "mqtt_port", 1883);
-    cJSON_AddStringToObject(root, "mqtt_gateway_id", "");
-    cJSON_AddStringToObject(root, "mqtt_gateway_token", "");
-    cJSON_AddStringToObject(root, "mqtt_topic", "v1/gateway/telemetry");
-    
-    // REST API配置
-    cJSON_AddStringToObject(root, "rest_server_url", "http://localhost:8080");
-    cJSON_AddStringToObject(root, "rest_username", "tenant@thingsboard.org");
-    cJSON_AddStringToObject(root, "rest_password", "tenant");
-    
-    // 数据获取间隔（秒）
-    cJSON_AddNumberToObject(root, "data_fetch_interval", 300);  // 默认5分钟
+        // 直接用 key+value 插入
+        sqlite3_stmt *stmt = NULL;
+        sqlite3_prepare_v2(db,
+            "INSERT OR IGNORE INTO config (key, value) VALUES (?, '')",
+            -1, &stmt, NULL);
+        sqlite3_bind_text(stmt, 1, k1, -1, SQLITE_STATIC);
+        sqlite3_step(stmt); sqlite3_finalize(stmt);
 
-    cJSON* settings = cJSON_CreateObject();
-    if (settings) {
-        cJSON_AddItemToObject(root, "settings", settings);
+        sqlite3_prepare_v2(db,
+            "INSERT OR IGNORE INTO config (key, value) VALUES (?, '')",
+            -1, &stmt, NULL);
+        sqlite3_bind_text(stmt, 1, k2, -1, SQLITE_STATIC);
+        sqlite3_step(stmt); sqlite3_finalize(stmt);
     }
 }
 
-bool config_file_exists(config_manager_t* manager) {
-    if (!manager) return false;
-    return (access(manager->filepath, F_OK) == 0);
+// 通用值读取
+static char *db_get_value(sqlite3 *db, const char *key)
+{
+    static char buf[512];
+    sqlite3_stmt *stmt = NULL;
+    sqlite3_prepare_v2(db,
+        "SELECT value FROM config WHERE key=?", -1, &stmt, NULL);
+    sqlite3_bind_text(stmt, 1, key, -1, SQLITE_STATIC);
+    int rc = sqlite3_step(stmt);
+    if (rc == SQLITE_ROW) {
+        const char *v = (const char *)sqlite3_column_text(stmt, 0);
+        if (v) { strncpy(buf, v, sizeof(buf) - 1); buf[sizeof(buf) - 1] = '\0'; }
+        else buf[0] = '\0';
+        sqlite3_finalize(stmt);
+        return buf;
+    }
+    sqlite3_finalize(stmt);
+    return NULL;
 }
 
-bool config_read_int(config_manager_t* manager, const char* key, int* value) {
-    if (!manager || !key || !value) return false;
-    
-    cJSON* item = cJSON_GetObjectItem(manager->config_root, key);
-    if (item && cJSON_IsNumber(item)) {
-        *value = item->valueint;
-        return true;
-    }
-    return false;
+// 通用值写入
+static bool db_set_value(sqlite3 *db, const char *key, const char *value)
+{
+    sqlite3_stmt *stmt = NULL;
+    sqlite3_prepare_v2(db,
+        "INSERT OR REPLACE INTO config (key, value) VALUES (?, ?)",
+        -1, &stmt, NULL);
+    sqlite3_bind_text(stmt, 1, key,  -1, SQLITE_STATIC);
+    sqlite3_bind_text(stmt, 2, value, -1, SQLITE_STATIC);
+    int rc = sqlite3_step(stmt);
+    sqlite3_finalize(stmt);
+    return rc == SQLITE_DONE;
 }
 
-bool config_read_double(config_manager_t* manager, const char* key, double* value) {
-    if (!manager || !key || !value) return false;
-    
-    cJSON* item = cJSON_GetObjectItem(manager->config_root, key);
-    if (item && cJSON_IsNumber(item)) {
-        *value = item->valuedouble;
-        return true;
+// ===================================== 公共 API =====================================
+config_manager_t *config_manager_create(const char *db_path)
+{
+    if (!db_path) return NULL;
+
+    config_manager_t *m = calloc(1, sizeof(config_manager_t));
+    if (!m) return NULL;
+
+    strncpy(m->db_path, db_path, sizeof(m->db_path) - 1);
+
+    int rc = sqlite3_open(db_path, &m->db);
+    if (rc != SQLITE_OK) {
+        printf("config: 打开数据库失败: %s\n", sqlite3_errmsg(m->db));
+        sqlite3_close(m->db);
+        free(m);
+        return NULL;
     }
-    return false;
+
+    if (db_init_schema(m->db) != 0) {
+        sqlite3_close(m->db);
+        free(m);
+        return NULL;
+    }
+
+    insert_defaults(m->db);
+    return m;
 }
 
-bool config_read_bool(config_manager_t* manager, const char* key, bool* value) {
-    if (!manager || !key || !value) return false;
-    
-    cJSON* item = cJSON_GetObjectItem(manager->config_root, key);
-    if (item && cJSON_IsBool(item)) {
-        *value = cJSON_IsTrue(item);
-        return true;
-    }
-    return false;
+void config_manager_destroy(config_manager_t *m)
+{
+    if (!m) return;
+    if (m->db) sqlite3_close(m->db);
+    free(m);
 }
 
-bool config_read_string(config_manager_t* manager, const char* key, char* buffer, int buffer_size) {
-    if (!manager || !key || !buffer || buffer_size <= 0) return false;
-    
-    cJSON* item = cJSON_GetObjectItem(manager->config_root, key);
-    if (item && cJSON_IsString(item) && item->valuestring) {
-        strncpy(buffer, item->valuestring, buffer_size - 1);
-        buffer[buffer_size - 1] = '\0';
-        return true;
-    }
-    return false;
+bool config_file_exists(config_manager_t *m)
+{
+    if (!m) return false;
+    return access(m->db_path, F_OK) == 0;
 }
 
-bool config_write_int(config_manager_t* manager, const char* key, int value) {
-    if (!manager || !key) return false;
-    
-    cJSON* item = cJSON_GetObjectItem(manager->config_root, key);
-    if (item) {
-        if (cJSON_IsNumber(item)) {
-            cJSON_SetNumberValue(item, value);
-            manager->modified = true;
-            return true;
-        }
-    } else {
-        cJSON_AddNumberToObject(manager->config_root, key, value);
-        manager->modified = true;
-        return true;
-    }
-    return false;
-}
-
-bool config_write_double(config_manager_t* manager, const char* key, double value) {
-    if (!manager || !key) return false;
-    
-    cJSON* item = cJSON_GetObjectItem(manager->config_root, key);
-    if (item) {
-        if (cJSON_IsNumber(item)) {
-            cJSON_SetNumberValue(item, value);
-            manager->modified = true;
-            return true;
-        }
-    } else {
-        cJSON_AddNumberToObject(manager->config_root, key, value);
-        manager->modified = true;
-        return true;
-    }
-    return false;
-}
-
-bool config_write_bool(config_manager_t* manager, const char* key, bool value) {
-    if (!manager || !key) return false;
-    
-    cJSON* item = cJSON_GetObjectItem(manager->config_root, key);
-    if (item) {
-        if (cJSON_IsBool(item)) {
-            cJSON_SetBoolValue(item, value);
-            manager->modified = true;
-            return true;
-        }
-    } else {
-        cJSON_AddBoolToObject(manager->config_root, key, value);
-        manager->modified = true;
-        return true;
-    }
-    return false;
-}
-
-bool config_write_string(config_manager_t* manager, const char* key, const char* value) {
-    if (!manager || !key || !value) return false;
-    
-    cJSON* item = cJSON_GetObjectItem(manager->config_root, key);
-    if (item) {
-        if (cJSON_IsString(item)) {
-            cJSON_SetValuestring(item, value);
-            manager->modified = true;
-            return true;
-        }
-    } else {
-        cJSON_AddStringToObject(manager->config_root, key, value);
-        manager->modified = true;
-        return true;
-    }
-    return false;
-}
-
-bool config_save(config_manager_t* manager) {
-    if (!manager) return false;
-    
-    if (!manager->modified) {
-        return true;
-    }
-    
-    char* json_str = cJSON_Print(manager->config_root);
-    if (!json_str) return false;
-    
-    FILE* file = fopen(manager->filepath, "w");
-    if (!file) {
-        free(json_str);
-        return false;
-    }
-    
-    fprintf(file, "%s", json_str);
-    fclose(file);
-    free(json_str);
-    
-    manager->modified = false;
+// ---- 读取 ----
+bool config_read_int(config_manager_t *m, const char *key, int *value)
+{
+    if (!m || !key || !value) return false;
+    char *v = db_get_value(m->db, key);
+    if (!v) return false;
+    *value = atoi(v);
     return true;
 }
 
-bool create_default_config(config_manager_t* manager) {
-    if (!manager) return false;
-    
-    if (manager->config_root) {
-        cJSON_Delete(manager->config_root);
-    }
-    
-    manager->config_root = cJSON_CreateObject();
-    create_default_config_internal(manager->config_root);
-    manager->modified = true;
-    
-    return config_save(manager);
+bool config_read_double(config_manager_t *m, const char *key, double *value)
+{
+    if (!m || !key || !value) return false;
+    char *v = db_get_value(m->db, key);
+    if (!v) return false;
+    *value = atof(v);
+    return true;
 }
 
-void config_manager_destroy(config_manager_t* manager) {
-    if (!manager) return;
-    
-    if (manager->modified) {
-        config_save(manager);
-    }
-    
-    if (manager->config_root) {
-        cJSON_Delete(manager->config_root);
-    }
-    
-    free(manager);
+bool config_read_bool(config_manager_t *m, const char *key, bool *value)
+{
+    if (!m || !key || !value) return false;
+    char *v = db_get_value(m->db, key);
+    if (!v) return false;
+    *value = (strcmp(v, "true") == 0 || strcmp(v, "1") == 0);
+    return true;
 }
 
-void config_print_all(config_manager_t* manager) {
-    if (!manager || !manager->config_root) return;
-    
-    char* json_str = cJSON_Print(manager->config_root);
-    if (json_str) {
-        printf("当前配置内容:\n%s\n", json_str);
-        free(json_str);
+bool config_read_string(config_manager_t *m, const char *key, char *buf, int buf_size)
+{
+    if (!m || !key || !buf || buf_size <= 0) return false;
+    char *v = db_get_value(m->db, key);
+    if (!v) return false;
+    strncpy(buf, v, buf_size - 1);
+    buf[buf_size - 1] = '\0';
+    return true;
+}
+
+// ---- 写入（即时持久化） ----
+static char g_write_buf[64]; // 线程不安全，但本项目单线程够用
+
+bool config_write_int(config_manager_t *m, const char *key, int value)
+{
+    snprintf(g_write_buf, sizeof(g_write_buf), "%d", value);
+    return db_set_value(m->db, key, g_write_buf);
+}
+
+bool config_write_double(config_manager_t *m, const char *key, double value)
+{
+    snprintf(g_write_buf, sizeof(g_write_buf), "%g", value);
+    return db_set_value(m->db, key, g_write_buf);
+}
+
+bool config_write_bool(config_manager_t *m, const char *key, bool value)
+{
+    return db_set_value(m->db, key, value ? "true" : "false");
+}
+
+bool config_write_string(config_manager_t *m, const char *key, const char *value)
+{
+    return db_set_value(m->db, key, value);
+}
+
+// ---- 兼容旧 API ----
+bool config_save(config_manager_t *m)
+{
+    (void)m;
+    return true; // SQLite 即时写入，无需显式保存
+}
+
+bool create_default_config(config_manager_t *m)
+{
+    if (!m || !m->db) return false;
+    // 清空所有配置
+    sqlite3_exec(m->db, "DELETE FROM config", NULL, NULL, NULL);
+    insert_defaults(m->db);
+    return true;
+}
+
+void config_print_all(config_manager_t *m)
+{
+    if (!m || !m->db) return;
+    printf("当前配置:\n");
+    sqlite3_stmt *stmt = NULL;
+    sqlite3_prepare_v2(m->db, "SELECT key, value FROM config ORDER BY key", -1, &stmt, NULL);
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+        printf("  %s = %s\n",
+               sqlite3_column_text(stmt, 0),
+               sqlite3_column_text(stmt, 1));
     }
+    sqlite3_finalize(stmt);
 }

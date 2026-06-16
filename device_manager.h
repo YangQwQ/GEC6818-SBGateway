@@ -12,6 +12,7 @@ void add_device(sensor_type_t deviceType);
 void device_set_value(sensor_type_t deviceType, int32_t value1, int32_t value2, int32_t value3);
 int get_device_index(sensor_type_t deviceType);
 void device_time_update(void);
+void update_sensor_visibility(void);
 
 // 设备值绑定函数
 lv_observer_t *lv_bar_bind_value(lv_obj_t *bar, lv_subject_t *subject);
