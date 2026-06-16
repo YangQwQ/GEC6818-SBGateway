@@ -15,6 +15,7 @@ void LoginConfirmBtnClick(lv_event_t * e);
 void OnReturnToLoginClick(lv_event_t * e);
 void OnConnectMqttBtnClick(lv_event_t * e);
 void OnSaveMqttConfigBtnClick(lv_event_t * e);
+void OnAgentCfgSaveBtnClick(lv_event_t * e);
 void PingTargetChange(lv_event_t * e);
 void OnPingBtnClick(lv_event_t * e);
 void DebugChangeSensor(lv_event_t * e);

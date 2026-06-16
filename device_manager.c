@@ -49,18 +49,18 @@ void add_device(sensor_type_t deviceType) {
     break;
   case SENSOR_PH:
     sprintf(name, "酸碱");
-    lv_label_bind_text(ui_LabelPH, &devices[index].value[0], "%d");
-    lv_bar_bind_value(ui_BarPH, &devices[index].value[0]);
+    lv_label_bind_text(ui_LabelPH1, &devices[index].value[0], "%d");
+    lv_bar_bind_value(ui_BarPH1, &devices[index].value[0]);
     lv_obj_add_event_cb(devices[index].goBtn, btn_change_tab_cb, LV_EVENT_CLICKED, (void *)0);
     break;
   case SENSOR_ELEMENTS:
     sprintf(name, "元素");
-    lv_label_bind_text(ui_LabelElemN, &devices[index].value[0], "%d");
-    lv_bar_bind_value(ui_BarElemN, &devices[index].value[0]);
-    lv_label_bind_text(ui_LabelElemP, &devices[index].value[1], "%d");
-    lv_bar_bind_value(ui_BarElemP, &devices[index].value[1]);
-    lv_label_bind_text(ui_LabelElemK, &devices[index].value[2], "%d");
-    lv_bar_bind_value(ui_BarElemK, &devices[index].value[2]);
+    lv_label_bind_text(ui_LabelTempture1, &devices[index].value[0], "%d");
+    lv_bar_bind_value(ui_BarTempture1, &devices[index].value[0]);
+    lv_label_bind_text(ui_LabelHumidity1, &devices[index].value[1], "%d");
+    lv_bar_bind_value(ui_BarHumidity1, &devices[index].value[1]);
+    lv_label_bind_text(ui_LabelPH1, &devices[index].value[2], "%d");
+    lv_bar_bind_value(ui_BarPH1, &devices[index].value[2]);
     lv_obj_add_event_cb(devices[index].goBtn, btn_change_tab_cb, LV_EVENT_CLICKED, (void *)0);
     break;
   case SENSOR_LIGHT:

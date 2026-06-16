@@ -33,7 +33,7 @@ lv_obj_t * ui_SingleDevicePanel_create(lv_obj_t * comp_parent)
     lv_obj_set_height(cui_LabelDeviceName1, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(cui_LabelDeviceName1, LV_ALIGN_CENTER);
     lv_label_set_text(cui_LabelDeviceName1, "设备1");
-    lv_obj_set_style_text_font(cui_LabelDeviceName1, &ui_font_zhunyuan, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(cui_LabelDeviceName1, &lv_font_montserrat_8, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     lv_obj_t * cui_LabelDeviceStat1;
     cui_LabelDeviceStat1 = lv_label_create(cui_SingleDevicePanel);
@@ -41,7 +41,7 @@ lv_obj_t * ui_SingleDevicePanel_create(lv_obj_t * comp_parent)
     lv_obj_set_height(cui_LabelDeviceStat1, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(cui_LabelDeviceStat1, LV_ALIGN_CENTER);
     lv_label_set_text(cui_LabelDeviceStat1, "离线(999)");
-    lv_obj_set_style_text_font(cui_LabelDeviceStat1, &ui_font_zhunyuan, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(cui_LabelDeviceStat1, &lv_font_montserrat_8, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     lv_obj_t * cui_BtnGoDevice1;
     cui_BtnGoDevice1 = lv_button_create(cui_SingleDevicePanel);
@@ -57,7 +57,7 @@ lv_obj_t * ui_SingleDevicePanel_create(lv_obj_t * comp_parent)
     lv_obj_set_height(cui_LabelGoBtn, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(cui_LabelGoBtn, LV_ALIGN_CENTER);
     lv_label_set_text(cui_LabelGoBtn, "→");
-    lv_obj_set_style_text_font(cui_LabelGoBtn, &ui_font_zhunyuan, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(cui_LabelGoBtn, &lv_font_montserrat_8, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     lv_obj_t ** children = lv_malloc(sizeof(lv_obj_t *) * _UI_COMP_SINGLEDEVICEPANEL_NUM);
     children[UI_COMP_SINGLEDEVICEPANEL_SINGLEDEVICEPANEL] = cui_SingleDevicePanel;

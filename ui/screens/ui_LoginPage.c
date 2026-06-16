@@ -10,40 +10,44 @@ void ui_LoginPage_screen_init(void)
     ui_LoginPage = lv_obj_create(NULL);
     lv_obj_remove_flag(ui_LoginPage, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
 
-    ui_TopLabel2 = lv_obj_create(ui_LoginPage);
-    lv_obj_remove_style_all(ui_TopLabel2);
-    lv_obj_set_width(ui_TopLabel2, lv_pct(100));
-    lv_obj_set_height(ui_TopLabel2, lv_pct(15));
-    lv_obj_set_x(ui_TopLabel2, 0);
-    lv_obj_set_y(ui_TopLabel2, -9);
-    lv_obj_set_align(ui_TopLabel2, LV_ALIGN_TOP_MID);
-    lv_obj_remove_flag(ui_TopLabel2, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_border_side(ui_TopLabel2, LV_BORDER_SIDE_BOTTOM, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_BackGround3 = lv_obj_create(ui_LoginPage);
+    lv_obj_remove_style_all(ui_BackGround3);
+    lv_obj_set_width(ui_BackGround3, lv_pct(100));
+    lv_obj_set_height(ui_BackGround3, lv_pct(100));
+    lv_obj_set_align(ui_BackGround3, LV_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_BackGround3, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_bg_color(ui_BackGround3, lv_color_hex(0x59A2D1), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_BackGround3, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_color(ui_BackGround3, lv_color_hex(0x2581C7), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_main_stop(ui_BackGround3, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_stop(ui_BackGround3, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_dir(ui_BackGround3, LV_GRAD_DIR_VER, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_clip_corner(ui_BackGround3, true, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_Panel4 = lv_obj_create(ui_TopLabel2);
-    lv_obj_set_width(ui_Panel4, lv_pct(102));
-    lv_obj_set_height(ui_Panel4, lv_pct(100));
-    lv_obj_set_x(ui_Panel4, 5);
-    lv_obj_set_y(ui_Panel4, -1);
-    lv_obj_set_align(ui_Panel4, LV_ALIGN_TOP_MID);
-    lv_obj_set_flex_flow(ui_Panel4, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_Panel4, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER);
-    lv_obj_remove_flag(ui_Panel4, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    ui_object_set_themeable_style_property(ui_Panel4, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
+    ui_TopBar3 = lv_obj_create(ui_LoginPage);
+    lv_obj_set_width(ui_TopBar3, lv_pct(101));
+    lv_obj_set_height(ui_TopBar3, lv_pct(13));
+    lv_obj_set_x(ui_TopBar3, 0);
+    lv_obj_set_y(ui_TopBar3, -5);
+    lv_obj_set_align(ui_TopBar3, LV_ALIGN_TOP_MID);
+    lv_obj_set_flex_flow(ui_TopBar3, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_TopBar3, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_TopBar3, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    ui_object_set_themeable_style_property(ui_TopBar3, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
                                            _ui_theme_color_SkyBlue);
-    ui_object_set_themeable_style_property(ui_Panel4, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
+    ui_object_set_themeable_style_property(ui_TopBar3, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
                                            _ui_theme_alpha_SkyBlue);
-    lv_obj_set_style_bg_grad_color(ui_Panel4, lv_color_hex(0x005A9C), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_main_stop(ui_Panel4, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_stop(ui_Panel4, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_dir(ui_Panel4, LV_GRAD_DIR_VER, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_color(ui_TopBar3, lv_color_hex(0x005A9C), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_main_stop(ui_TopBar3, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_stop(ui_TopBar3, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_dir(ui_TopBar3, LV_GRAD_DIR_VER, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_LoginSwitchBtn = lv_button_create(ui_Panel4);
+    ui_LoginSwitchBtn = lv_button_create(ui_TopBar3);
     lv_obj_set_width(ui_LoginSwitchBtn, lv_pct(10));
-    lv_obj_set_height(ui_LoginSwitchBtn, lv_pct(125));
+    lv_obj_set_height(ui_LoginSwitchBtn, lv_pct(180));
     lv_obj_set_x(ui_LoginSwitchBtn, 345);
     lv_obj_set_y(ui_LoginSwitchBtn, -220);
-    lv_obj_set_align(ui_LoginSwitchBtn, LV_ALIGN_TOP_MID);
+    lv_obj_set_align(ui_LoginSwitchBtn, LV_ALIGN_CENTER);
     lv_obj_add_flag(ui_LoginSwitchBtn, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
     lv_obj_remove_flag(ui_LoginSwitchBtn, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
     lv_obj_set_style_bg_color(ui_LoginSwitchBtn, lv_color_hex(0x4797E7), LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -66,7 +70,7 @@ void ui_LoginPage_screen_init(void)
     lv_obj_set_style_text_color(ui_LoginSwitchBtnLabel, lv_color_hex(0xF8FFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_LoginSwitchBtnLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_align(ui_LoginSwitchBtnLabel, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_LoginSwitchBtnLabel, &ui_font_zhunyuan, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_LoginSwitchBtnLabel, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_LoginArea = lv_obj_create(ui_LoginPage);
     lv_obj_remove_style_all(ui_LoginArea);
@@ -78,13 +82,6 @@ void ui_LoginPage_screen_init(void)
     lv_obj_set_flex_flow(ui_LoginArea, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(ui_LoginArea, LV_FLEX_ALIGN_SPACE_AROUND, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_remove_flag(ui_LoginArea, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_LoginArea, lv_color_hex(0x59A2D1), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_LoginArea, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_color(ui_LoginArea, lv_color_hex(0x2581C7), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_main_stop(ui_LoginArea, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_stop(ui_LoginArea, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_dir(ui_LoginArea, LV_GRAD_DIR_VER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_clip_corner(ui_LoginArea, true, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_MqttConfig1 = lv_obj_create(ui_LoginArea);
     lv_obj_remove_style_all(ui_MqttConfig1);
@@ -127,10 +124,12 @@ void ui_LoginPage_screen_init(void)
     lv_obj_set_width(ui_GatewayTitle, LV_SIZE_CONTENT);   /// 1
     lv_obj_set_height(ui_GatewayTitle, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_GatewayTitle, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_GatewayTitle, "智慧农业网关管理页面");
+    lv_label_set_text(ui_GatewayTitle, "水产环境感知管理系统");
     lv_obj_set_style_text_color(ui_GatewayTitle, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_GatewayTitle, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_GatewayTitle, &ui_font_zhunyuan, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_letter_space(ui_GatewayTitle, -3, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_line_space(ui_GatewayTitle, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_GatewayTitle, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_left(ui_GatewayTitle, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_right(ui_GatewayTitle, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_top(ui_GatewayTitle, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -147,123 +146,40 @@ void ui_LoginPage_screen_init(void)
     lv_obj_set_style_pad_row(ui_LoginInputContainer, 6, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_column(ui_LoginInputContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_UsernamePanel = lv_obj_create(ui_LoginInputContainer);
-    lv_obj_set_width(ui_UsernamePanel, lv_pct(100));
-    lv_obj_set_height(ui_UsernamePanel, lv_pct(25));
-    lv_obj_set_align(ui_UsernamePanel, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_UsernamePanel, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_UsernamePanel, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_SPACE_BETWEEN);
-    lv_obj_remove_flag(ui_UsernamePanel, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_UsernamePanel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_UsernamePanel, 100, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_left(ui_UsernamePanel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_right(ui_UsernamePanel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_top(ui_UsernamePanel, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_bottom(ui_UsernamePanel, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_Username = ui_LineEdit_create(ui_LoginInputContainer);
+    lv_obj_set_x(ui_Username, 0);
+    lv_obj_set_y(ui_Username, 0);
 
-    ui_UsernameLabel = lv_label_create(ui_UsernamePanel);
-    lv_obj_set_width(ui_UsernameLabel, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_UsernameLabel, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_UsernameLabel, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_UsernameLabel, "帐户");
-    lv_obj_set_style_text_font(ui_UsernameLabel, &ui_font_zhunyuan, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_label_set_text(ui_comp_get_child(ui_Username, UI_COMP_LINEEDIT_DESC), "帐户");
 
-    ui_LoginUsernameTextArea = lv_textarea_create(ui_UsernamePanel);
-    lv_obj_set_width(ui_LoginUsernameTextArea, lv_pct(70));
-    lv_obj_set_height(ui_LoginUsernameTextArea, LV_SIZE_CONTENT);    /// 100
-    lv_obj_set_align(ui_LoginUsernameTextArea, LV_ALIGN_CENTER);
-    lv_textarea_set_text(ui_LoginUsernameTextArea, "root");
-    lv_textarea_set_placeholder_text(ui_LoginUsernameTextArea, "username...");
-    lv_textarea_set_one_line(ui_LoginUsernameTextArea, true);
-    lv_obj_remove_flag(ui_LoginUsernameTextArea, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_scroll_dir(ui_LoginUsernameTextArea, LV_DIR_RIGHT);
-    lv_obj_set_style_text_font(ui_LoginUsernameTextArea, &lv_font_montserrat_12, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_color(ui_LoginUsernameTextArea, lv_color_hex(0xBFBBBB), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_LoginUsernameTextArea, 80, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_textarea_set_text(ui_comp_get_child(ui_Username, UI_COMP_LINEEDIT_TEXTINPUT), "root");
+    lv_textarea_set_placeholder_text(ui_comp_get_child(ui_Username, UI_COMP_LINEEDIT_TEXTINPUT), "...");
 
 
-    lv_obj_set_style_text_color(ui_LoginUsernameTextArea, lv_color_hex(0x808080),
-                                LV_PART_TEXTAREA_PLACEHOLDER | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_LoginUsernameTextArea, 255, LV_PART_TEXTAREA_PLACEHOLDER | LV_STATE_DEFAULT);
 
-    ui_PasswordPanel = lv_obj_create(ui_LoginInputContainer);
-    lv_obj_set_width(ui_PasswordPanel, lv_pct(100));
-    lv_obj_set_height(ui_PasswordPanel, lv_pct(25));
-    lv_obj_set_align(ui_PasswordPanel, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_PasswordPanel, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_PasswordPanel, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_SPACE_BETWEEN);
-    lv_obj_remove_flag(ui_PasswordPanel, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_PasswordPanel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_PasswordPanel, 100, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_left(ui_PasswordPanel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_right(ui_PasswordPanel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_top(ui_PasswordPanel, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_bottom(ui_PasswordPanel, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_Password = ui_LineEdit_create(ui_LoginInputContainer);
+    lv_obj_set_x(ui_Password, 0);
+    lv_obj_set_y(ui_Password, 0);
 
-    ui_PasswordLabel = lv_label_create(ui_PasswordPanel);
-    lv_obj_set_width(ui_PasswordLabel, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_PasswordLabel, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_PasswordLabel, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_PasswordLabel, "密码");
-    lv_obj_set_style_text_font(ui_PasswordLabel, &ui_font_zhunyuan, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_label_set_text(ui_comp_get_child(ui_Password, UI_COMP_LINEEDIT_DESC), "密码");
 
-    ui_LoginPasswordArea = lv_textarea_create(ui_PasswordPanel);
-    lv_obj_set_width(ui_LoginPasswordArea, lv_pct(70));
-    lv_obj_set_height(ui_LoginPasswordArea, LV_SIZE_CONTENT);    /// 100
-    lv_obj_set_align(ui_LoginPasswordArea, LV_ALIGN_CENTER);
-    lv_textarea_set_text(ui_LoginPasswordArea, "123456");
-    lv_textarea_set_placeholder_text(ui_LoginPasswordArea, "password...");
-    lv_textarea_set_one_line(ui_LoginPasswordArea, true);
-    lv_textarea_set_password_mode(ui_LoginPasswordArea, true);
-    lv_obj_remove_flag(ui_LoginPasswordArea, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_scroll_dir(ui_LoginPasswordArea, LV_DIR_RIGHT);
-    lv_obj_set_style_bg_color(ui_LoginPasswordArea, lv_color_hex(0xBFBBBB), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_LoginPasswordArea, 80, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_textarea_set_text(ui_comp_get_child(ui_Password, UI_COMP_LINEEDIT_TEXTINPUT), "123456");
+    lv_textarea_set_placeholder_text(ui_comp_get_child(ui_Password, UI_COMP_LINEEDIT_TEXTINPUT), "password...");
+    lv_textarea_set_password_mode(ui_comp_get_child(ui_Password, UI_COMP_LINEEDIT_TEXTINPUT), true);
 
 
-    lv_obj_set_style_text_color(ui_LoginPasswordArea, lv_color_hex(0x808080),
-                                LV_PART_TEXTAREA_PLACEHOLDER | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_LoginPasswordArea, 255, LV_PART_TEXTAREA_PLACEHOLDER | LV_STATE_DEFAULT);
 
-    ui_PasswordRetypePanel = lv_obj_create(ui_LoginInputContainer);
-    lv_obj_set_width(ui_PasswordRetypePanel, lv_pct(100));
-    lv_obj_set_height(ui_PasswordRetypePanel, lv_pct(25));
-    lv_obj_set_align(ui_PasswordRetypePanel, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_PasswordRetypePanel, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_PasswordRetypePanel, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER,
-                          LV_FLEX_ALIGN_SPACE_BETWEEN);
-    lv_obj_add_flag(ui_PasswordRetypePanel, LV_OBJ_FLAG_HIDDEN);     /// Flags
-    lv_obj_remove_flag(ui_PasswordRetypePanel, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_PasswordRetypePanel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_PasswordRetypePanel, 100, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_left(ui_PasswordRetypePanel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_right(ui_PasswordRetypePanel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_top(ui_PasswordRetypePanel, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_bottom(ui_PasswordRetypePanel, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_Password1 = ui_LineEdit_create(ui_LoginInputContainer);
+    lv_obj_set_x(ui_Password1, 0);
+    lv_obj_set_y(ui_Password1, 0);
+    lv_obj_add_flag(ui_Password1, LV_OBJ_FLAG_HIDDEN);     /// Flags
 
-    ui_PasswordRetypeLabel = lv_label_create(ui_PasswordRetypePanel);
-    lv_obj_set_width(ui_PasswordRetypeLabel, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_PasswordRetypeLabel, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_PasswordRetypeLabel, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_PasswordRetypeLabel, "确认密码");
-    lv_obj_set_style_text_font(ui_PasswordRetypeLabel, &ui_font_zhunyuan, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_label_set_text(ui_comp_get_child(ui_Password1, UI_COMP_LINEEDIT_DESC), "确认密码");
 
-    ui_LoginPasswordRetypeArea = lv_textarea_create(ui_PasswordRetypePanel);
-    lv_obj_set_width(ui_LoginPasswordRetypeArea, lv_pct(70));
-    lv_obj_set_height(ui_LoginPasswordRetypeArea, LV_SIZE_CONTENT);    /// 100
-    lv_obj_set_align(ui_LoginPasswordRetypeArea, LV_ALIGN_CENTER);
-    lv_textarea_set_placeholder_text(ui_LoginPasswordRetypeArea, "password...");
-    lv_textarea_set_one_line(ui_LoginPasswordRetypeArea, true);
-    lv_textarea_set_password_mode(ui_LoginPasswordRetypeArea, true);
-    lv_obj_remove_flag(ui_LoginPasswordRetypeArea, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_scroll_dir(ui_LoginPasswordRetypeArea, LV_DIR_RIGHT);
-    lv_obj_set_style_bg_color(ui_LoginPasswordRetypeArea, lv_color_hex(0xBFBBBB), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_LoginPasswordRetypeArea, 80, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_textarea_set_placeholder_text(ui_comp_get_child(ui_Password1, UI_COMP_LINEEDIT_TEXTINPUT), "retype...");
+    lv_textarea_set_password_mode(ui_comp_get_child(ui_Password1, UI_COMP_LINEEDIT_TEXTINPUT), true);
 
 
-    lv_obj_set_style_text_color(ui_LoginPasswordRetypeArea, lv_color_hex(0x808080),
-                                LV_PART_TEXTAREA_PLACEHOLDER | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_LoginPasswordRetypeArea, 255, LV_PART_TEXTAREA_PLACEHOLDER | LV_STATE_DEFAULT);
 
     ui_LoginBtnArea = lv_obj_create(ui_Panel5);
     lv_obj_remove_style_all(ui_LoginBtnArea);
@@ -294,7 +210,7 @@ void ui_LoginPage_screen_init(void)
     lv_obj_set_height(ui_LoginConfirmBtnLabel, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_LoginConfirmBtnLabel, LV_ALIGN_CENTER);
     lv_label_set_text(ui_LoginConfirmBtnLabel, "登录");
-    lv_obj_set_style_text_font(ui_LoginConfirmBtnLabel, &ui_font_zhunyuan, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_LoginConfirmBtnLabel, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_Keyboard3 = lv_keyboard_create(ui_LoginPage);
     lv_obj_set_width(ui_Keyboard3, lv_pct(100));
@@ -338,7 +254,7 @@ void ui_LoginPage_screen_init(void)
     lv_obj_set_height(ui_ErrorMessageLabel, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_ErrorMessageLabel, LV_ALIGN_CENTER);
     lv_label_set_text(ui_ErrorMessageLabel, "No Text");
-    lv_obj_set_style_text_font(ui_ErrorMessageLabel, &ui_font_zhunyuan, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_ErrorMessageLabel, &lv_font_montserrat_8, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_CloseWindowsBtn = lv_button_create(ui_MessageWindows);
     lv_obj_set_width(ui_CloseWindowsBtn, 100);
@@ -352,12 +268,9 @@ void ui_LoginPage_screen_init(void)
     lv_obj_set_height(ui_ErrorConfirmBtn, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_ErrorConfirmBtn, LV_ALIGN_CENTER);
     lv_label_set_text(ui_ErrorConfirmBtn, "确认");
-    lv_obj_set_style_text_font(ui_ErrorConfirmBtn, &ui_font_zhunyuan, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_ErrorConfirmBtn, &lv_font_montserrat_8, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     lv_obj_add_event_cb(ui_LoginSwitchBtn, ui_event_LoginSwitchBtn, LV_EVENT_ALL, NULL);
-    lv_obj_add_event_cb(ui_LoginUsernameTextArea, ui_event_LoginUsernameTextArea, LV_EVENT_ALL, NULL);
-    lv_obj_add_event_cb(ui_LoginPasswordArea, ui_event_LoginPasswordArea, LV_EVENT_ALL, NULL);
-    lv_obj_add_event_cb(ui_LoginPasswordRetypeArea, ui_event_LoginPasswordRetypeArea, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_LoginConfirmBtn, ui_event_LoginConfirmBtn, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_CloseWindowsBtn, ui_event_CloseWindowsBtn, LV_EVENT_ALL, NULL);
 

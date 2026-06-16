@@ -111,11 +111,13 @@ install:
 uninstall:
 	$(RM) -r $(addprefix $(DESTDIR)$(bindir)/,$(BIN))
 
-send:
-#   ssh root@192.168.137.2 "tftp -g -r main 192.168.137.1"
-#   echo "123456" | sshpass -p "123456"
+send: default
+	ssh root@192.168.137.2 "killall -q main 2>/dev/null"
 	scp -O ./build/bin/main   root@192.168.137.2:
 cp:
 	rm -f /mnt/e/Download/main
 	cp ./build/bin/main /mnt/e/Download/
 	chmod 777 /mnt/e/Download/main
+
+run: send
+	ssh root@192.168.137.2 "cd /root && nohup ./main > /dev/null 2>&1 &"

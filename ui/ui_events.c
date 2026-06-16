@@ -1,9 +1,9 @@
 // ui_events.c - UI事件处理模块
 #include "../config_manager.h"
+#include "../device_manager.h"
+#include "../mqtt_manager.h"
+#include "../sensor_data_manager.h"
 #include "../ui_global.h"
-#include "device_manager.h"
-#include "mqtt_manager.h"
-#include "sensor_data_manager.h"
 #include "ui.h"
 #include <ctype.h>
 #include <pthread.h>
@@ -15,6 +15,10 @@
 #define MAX_USERNAME_LEN 64
 #define MAX_PASSWORD_LEN 64
 #define MAX_USERS 10
+
+// LineEdit 组件读写辅助宏
+#define LINEEDIT_TEXT(c)     lv_textarea_get_text(ui_comp_get_child((c), UI_COMP_LINEEDIT_TEXTINPUT))
+#define LINEEDIT_SET_TEXT(c, t) lv_textarea_set_text(ui_comp_get_child((c), UI_COMP_LINEEDIT_TEXTINPUT), (t))
 
 /*********************************** 静态变量 ***********************************/
 static bool Login = true; // true时表示在登录，否则在注册
@@ -70,22 +74,22 @@ static void fade_out_complete_cb(lv_timer_t *timer) {
     fade_timer = NULL;
   }
 
-  lv_obj_add_flag(ui_PasswordRetypePanel, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_add_flag(ui_Password1, LV_OBJ_FLAG_HIDDEN);
   lv_timer_del(timer);
 }
 
 static void fade_in_start_cb(lv_timer_t *timer) {
-  FadeInAni_Animation(ui_PasswordRetypePanel, 0);
+  FadeInAni_Animation(ui_Password1, 0);
   lv_timer_del(timer);
 }
 
 static void fade_in_switch_cb(lv_timer_t *timer) {
-  FadeInAni_Animation(ui_PasswordRetypePanel, 0);
+  FadeInAni_Animation(ui_Password1, 0);
   lv_timer_del(timer);
 }
 
 static void fade_out_switch_cb(lv_timer_t *timer) {
-  lv_obj_add_flag(ui_PasswordRetypePanel, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_add_flag(ui_Password1, LV_OBJ_FLAG_HIDDEN);
   lv_timer_del(timer);
 }
 
@@ -164,20 +168,20 @@ void LoginSwitchBtnClick(lv_event_t *e) {
     lv_label_set_text(ui_LoginSwitchBtnLabel, "注册");
     lv_label_set_text(ui_LoginConfirmBtnLabel, "登录");
 
-    if (lv_obj_has_flag(ui_PasswordRetypePanel, LV_OBJ_FLAG_HIDDEN) == false) {
-      FadeOutAni_Animation(ui_PasswordRetypePanel, 0);
+    if (lv_obj_has_flag(ui_Password1, LV_OBJ_FLAG_HIDDEN) == false) {
+      FadeOutAni_Animation(ui_Password1, 0);
       lv_timer_t *timer = lv_timer_create(fade_out_switch_cb, 500, NULL);
       lv_timer_set_repeat_count(timer, 1);
     }
 
-    lv_textarea_set_text(ui_LoginPasswordRetypeArea, "");
+    LINEEDIT_SET_TEXT(ui_Password1, "");
 
   } else {
     lv_label_set_text(ui_LoginSwitchBtnLabel, "登录");
     lv_label_set_text(ui_LoginConfirmBtnLabel, "注册");
 
-    lv_obj_remove_flag(ui_PasswordRetypePanel, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_set_style_opa(ui_PasswordRetypePanel, LV_OPA_TRANSP, 0);
+    lv_obj_remove_flag(ui_Password1, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_style_opa(ui_Password1, LV_OPA_TRANSP, 0);
 
     lv_timer_t *timer = lv_timer_create(fade_in_switch_cb, 10, NULL);
     lv_timer_set_repeat_count(timer, 1);
@@ -186,8 +190,8 @@ void LoginSwitchBtnClick(lv_event_t *e) {
 }
 
 void LoginConfirmBtnClick(lv_event_t *e) {
-  const char *InputUserName = lv_textarea_get_text(ui_LoginUsernameTextArea);
-  const char *InputPassword = lv_textarea_get_text(ui_LoginPasswordArea);
+  const char *InputUserName = LINEEDIT_TEXT(ui_Username);
+  const char *InputPassword = LINEEDIT_TEXT(ui_Password);
 
   if (strlen(InputUserName) == 0 || strlen(InputPassword) == 0) {
     setMessage("帐户或密码为空");
@@ -206,7 +210,7 @@ void LoginConfirmBtnClick(lv_event_t *e) {
       }
     }
   } else {
-    const char *RetypePassword = lv_textarea_get_text(ui_LoginPasswordRetypeArea);
+    const char *RetypePassword = LINEEDIT_TEXT(ui_Password1);
 
     if (find_user_index(InputUserName) != -1) {
       setMessage("帐户已存在");
@@ -226,16 +230,16 @@ void LoginConfirmBtnClick(lv_event_t *e) {
     if (save_new_user(InputUserName, InputPassword)) {
       setMessage("注册成功");
 
-      lv_textarea_set_text(ui_LoginUsernameTextArea, "");
-      lv_textarea_set_text(ui_LoginPasswordArea, "");
-      lv_textarea_set_text(ui_LoginPasswordRetypeArea, "");
+      LINEEDIT_SET_TEXT(ui_Username, "");
+      LINEEDIT_SET_TEXT(ui_Password, "");
+      LINEEDIT_SET_TEXT(ui_Password1, "");
 
       Login = true;
       lv_label_set_text(ui_LoginSwitchBtnLabel, "注册");
       lv_label_set_text(ui_LoginConfirmBtnLabel, "登录");
 
-      if (lv_obj_has_flag(ui_PasswordRetypePanel, LV_OBJ_FLAG_HIDDEN) == false) {
-        FadeOutAni_Animation(ui_PasswordRetypePanel, 0);
+      if (lv_obj_has_flag(ui_Password1, LV_OBJ_FLAG_HIDDEN) == false) {
+        FadeOutAni_Animation(ui_Password1, 0);
         lv_timer_t *timer = lv_timer_create(fade_out_switch_cb, 500, NULL);
         lv_timer_set_repeat_count(timer, 1);
       }
@@ -247,11 +251,7 @@ void LoginConfirmBtnClick(lv_event_t *e) {
 
 // 在退出应用或返回登录页面时清理资源 - 登出按钮函数
 void OnReturnToLoginClick(lv_event_t *e) {
-  // 记录日志
   add_log("用户登出，停止MQTT连接...\n");
-
-  // 中止MQTT连接（使用新的中止函数）
-  //   mqtt_abort_connection();
 
   // 停止状态检查定时器
   //   stop_mqtt_status_timer();
@@ -279,42 +279,36 @@ static void load_mqtt_config(void) {
   char buffer[256];
 
   if (config_read_string(config, "mqtt_server", buffer, sizeof(buffer))) {
-    lv_textarea_set_text(ui_MqttTextAreaServer, buffer);
+    LINEEDIT_SET_TEXT(ui_MqttServer, buffer);
   } else {
-    lv_textarea_set_text(ui_MqttTextAreaServer, "");
+    LINEEDIT_SET_TEXT(ui_MqttServer, "");
   }
 
   int port = 0;
   if (config_read_int(config, "mqtt_port", &port)) {
     char port_str[16];
     sprintf(port_str, "%d", port);
-    lv_textarea_set_text(ui_MqttTextAreaPort, port_str);
+    LINEEDIT_SET_TEXT(ui_MqttPort, port_str);
   } else {
-    lv_textarea_set_text(ui_MqttTextAreaPort, "1883");
+    LINEEDIT_SET_TEXT(ui_MqttPort, "1883");
   }
 
   if (config_read_string(config, "mqtt_gateway_id", buffer, sizeof(buffer))) {
-    lv_textarea_set_text(ui_MqttTextAreaGatewayID, buffer);
+    LINEEDIT_SET_TEXT(ui_MqttGatewayID, buffer);
   } else {
-    lv_textarea_set_text(ui_MqttTextAreaGatewayID, "");
+    LINEEDIT_SET_TEXT(ui_MqttGatewayID, "");
   }
 
   if (config_read_string(config, "mqtt_gateway_token", buffer, sizeof(buffer))) {
-    lv_textarea_set_text(ui_MqttTextAreaGatewayToken, buffer);
+    LINEEDIT_SET_TEXT(ui_MqttGatewayToken, buffer);
   } else {
-    lv_textarea_set_text(ui_MqttTextAreaGatewayToken, "");
-  }
-
-  if (config_read_string(config, "mqtt_gateway_pwd", buffer, sizeof(buffer))) {
-    lv_textarea_set_text(ui_MqttTextAreaGatewayPwd, buffer);
-  } else {
-    lv_textarea_set_text(ui_MqttTextAreaGatewayPwd, "");
+    LINEEDIT_SET_TEXT(ui_MqttGatewayToken, "");
   }
 
   if (config_read_string(config, "mqtt_topic", buffer, sizeof(buffer))) {
-    lv_textarea_set_text(ui_MqttTextAreaTopic, buffer);
+    LINEEDIT_SET_TEXT(ui_MqttGatewayTopic, buffer);
   } else {
-    lv_textarea_set_text(ui_MqttTextAreaTopic, "");
+    LINEEDIT_SET_TEXT(ui_MqttGatewayTopic, "v1/gateway/telemetry");
   }
 }
 
@@ -324,23 +318,20 @@ static void save_mqtt_config(void) {
     return;
   }
 
-  const char *server = lv_textarea_get_text(ui_MqttTextAreaServer);
+  const char *server = LINEEDIT_TEXT(ui_MqttServer);
   config_write_string(config, "mqtt_server", server);
 
-  const char *port = lv_textarea_get_text(ui_MqttTextAreaPort);
+  const char *port = LINEEDIT_TEXT(ui_MqttPort);
   int port_int = atoi(port);
   config_write_int(config, "mqtt_port", port_int);
 
-  const char *gateway_id = lv_textarea_get_text(ui_MqttTextAreaGatewayID);
+  const char *gateway_id = LINEEDIT_TEXT(ui_MqttGatewayID);
   config_write_string(config, "mqtt_gateway_id", gateway_id);
 
-  const char *gateway_token = lv_textarea_get_text(ui_MqttTextAreaGatewayToken);
+  const char *gateway_token = LINEEDIT_TEXT(ui_MqttGatewayToken);
   config_write_string(config, "mqtt_gateway_token", gateway_token);
 
-  const char *gateway_pwd = lv_textarea_get_text(ui_MqttTextAreaGatewayPwd);
-  config_write_string(config, "mqtt_gateway_pwd", gateway_pwd);
-
-  const char *topic = lv_textarea_get_text(ui_MqttTextAreaTopic);
+  const char *topic = LINEEDIT_TEXT(ui_MqttGatewayTopic);
   config_write_string(config, "mqtt_topic", topic);
 
   if (config_save(config)) {
@@ -383,12 +374,6 @@ static void stop_mqtt_status_timer(void) {
 }
 
 /*********************************** MQTT相关事件 ***********************************/
-void MqttConfigChangeServer(lv_event_t *e) {}
-void MqttConfigChangePort(lv_event_t *e) {}
-void MqttConfigChangeGatewayID(lv_event_t *e) {}
-void MqttConfigChangeGatewayToken(lv_event_t *e) {}
-void MqttConfigChangeGatewayPwd(lv_event_t *e) {}
-void MqttConfigChangeTopic(lv_event_t *e) {}
 void OnSaveMqttConfigBtnClick(lv_event_t *e) { save_mqtt_config(); }
 
 void OnConnectMqttBtnClick(lv_event_t *e) {
@@ -416,6 +401,27 @@ void OnConnectMqttBtnClick(lv_event_t *e) {
   } else {
     lv_obj_set_style_bg_color(ui_ConnectMqttBtn, lv_color_hex(0xFF0000), LV_PART_MAIN);
     add_log("MQTT连接启动失败\n");
+  }
+}
+
+/*********************************** Agent配置事件 ***********************************/
+void OnAgentCfgSaveBtnClick(lv_event_t *e) {
+  if (!config) {
+    add_log("配置管理器未初始化\n");
+    return;
+  }
+
+  const char *api_key = LINEEDIT_TEXT(ui_ApiKey);
+  config_write_string(config, "agent_api_key", api_key);
+
+  char supplier_buf[32];
+  lv_dropdown_get_selected_str(ui_ModelSupplier, supplier_buf, sizeof(supplier_buf));
+  config_write_string(config, "agent_supplier", supplier_buf);
+
+  if (config_save(config)) {
+    add_log("Agent配置保存成功\n");
+  } else {
+    add_log("Agent配置保存失败\n");
   }
 }
 
@@ -683,30 +689,25 @@ void OnDebugUploadSensorValueBtnClick(lv_event_t *e) {
   //   char *value1 = lv_textarea_get_text(ui_TextAreaDebugValue1);
   //   char *value2 = lv_textarea_get_text(ui_TextAreaDebugValue2);
   //   char *value3 = lv_textarea_get_text(ui_TextAreaDebugValue3);
-
   //   send_sensor_data_to_mqtt(sensor_type, value1, value2, value3);
 }
 
 void PingTargetChange(lv_event_t *e) {}
-void OnSensorBarValueChange(lv_event_t *e) {}
 
 void calendar_event_handler(lv_event_t *e) {
   lv_event_code_t code = lv_event_get_code(e);
   lv_obj_t *calendar = lv_event_get_target(e);
 
-  // 1. 添加空指针检查
   if (calendar == NULL) {
     LV_LOG_ERROR("Calendar object is NULL");
     return;
   }
 
-  // 2. 确保是正确的对象类型
   if (lv_obj_get_class(calendar) != &lv_calendar_class) {
     LV_LOG_ERROR("Target is not a calendar object");
     return;
   }
 
-  // 3. 只在合适的事件类型中处理
   if (code == LV_EVENT_VALUE_CHANGED) {
     lv_calendar_date_t pressed;
     lv_result_t result = lv_calendar_get_pressed_date(calendar, &pressed);
@@ -716,7 +717,6 @@ void calendar_event_handler(lv_event_t *e) {
       return;
     }
 
-    // 4. 添加日期范围验证
     if (pressed.month < 1 || pressed.month > 12 || pressed.day < 1 || pressed.day > 31) {
       LV_LOG_ERROR("Invalid date range: %d-%d-%d", pressed.year, pressed.month, pressed.day);
       return;
@@ -728,66 +728,6 @@ void calendar_event_handler(lv_event_t *e) {
 }
 
 void update_chart_from_selected_date() { update_all_charts(); }
-
-// void update_chart_from_selected_date() {
-//     if (!data_loaded) return;
-
-//     // 获取选中的年份
-//     char year_buf[16];
-//     lv_dropdown_get_selected_str(ui_DropdownYear, year_buf, sizeof(year_buf));
-
-//     // 获取选中的月份
-//     char month_buf[16];
-//     lv_dropdown_get_selected_str(ui_DropdownMonth, month_buf, sizeof(month_buf));
-
-//     // 获取选中的日期
-//     char day_buf[16];
-//     lv_dropdown_get_selected_str(ui_DropdownDay, day_buf, sizeof(day_buf));
-
-//     // 组合成日期字符串
-//     char date_str[11];
-//     snprintf(date_str, sizeof(date_str), "%s-%s-%s", year_buf, month_buf, day_buf);
-
-//     // 获取温度湿度传感器的数据
-//     float temp_data[DATA_POINTS_PER_DAY];
-//     float humi_data[DATA_POINTS_PER_DAY];
-//     float dummy[DATA_POINTS_PER_DAY];
-
-//     get_chart_data_for_date(date_str, SENSOR_TEMP_HUMI, temp_data, humi_data, dummy);
-
-//     // 填充无效值
-//     fill_invalid_values(temp_data, DATA_POINTS_PER_DAY);
-//     fill_invalid_values(humi_data, DATA_POINTS_PER_DAY);
-
-//     // 更新图表
-//     lv_chart_series_t *ser_temperature = lv_chart_get_series_next(ui_Chart1, NULL);
-//     lv_chart_series_t *ser_humidity = lv_chart_get_series_next(ui_Chart1, ser_temperature);
-
-//     if (!ser_temperature) {
-//         ser_temperature = lv_chart_add_series(ui_Chart1, lv_color_hex(0xFF3030), LV_CHART_AXIS_PRIMARY_Y);
-//     }
-//     if (!ser_humidity) {
-//         ser_humidity = lv_chart_add_series(ui_Chart1, lv_color_hex(0x3080FF), LV_CHART_AXIS_SECONDARY_Y);
-//     }
-
-//     // 设置数据点
-//     for (int i = 0; i < DATA_POINTS_PER_DAY; i++) {
-//         // 如果是无效值，设置为LV_CHART_POINT_NONE
-//         if (temp_data[i] == INVALID_VALUE) {
-//             ser_temperature->y_points[i] = LV_CHART_POINT_NONE;
-//         } else {
-//             ser_temperature->y_points[i] = (lv_coord_t)temp_data[i];
-//         }
-
-//         if (humi_data[i] == INVALID_VALUE) {
-//             ser_humidity->y_points[i] = LV_CHART_POINT_NONE;
-//         } else {
-//             ser_humidity->y_points[i] = (lv_coord_t)humi_data[i];
-//         }
-//     }
-
-//     lv_chart_refresh(ui_Chart1);
-// }
 
 // 年份下拉框值改变事件
 void OnDetailYearChange(lv_event_t *e) {
@@ -807,7 +747,6 @@ void OnDetailYearChange(lv_event_t *e) {
   }
 
   if (month_count > 0) {
-    // 直接使用月份列表中的选项，不需要再从下拉框获取
     time_t now = time(NULL);
     struct tm *tm_info = localtime(&now);
     int current_month = tm_info->tm_mon + 1;
@@ -858,7 +797,6 @@ void OnDetailMonthChange(lv_event_t *e) {
   }
 
   if (day_count > 0) {
-    // 直接使用日期列表中的选项
     time_t now = time(NULL);
     struct tm *tm_info = localtime(&now);
     int current_day = tm_info->tm_mday;
@@ -929,7 +867,6 @@ static void remove_all_chart_series(lv_obj_t *chart) {
   // 获取第一个系列
   lv_chart_series_t *series = lv_chart_get_series_next(chart, NULL);
 
-  // 循环移除所有系列
   while (series) {
     lv_chart_series_t *next_series = lv_chart_get_series_next(chart, series);
     lv_chart_remove_series(chart, series);
@@ -937,7 +874,6 @@ static void remove_all_chart_series(lv_obj_t *chart) {
   }
 }
 
-// 新的函数：更新单个图表的数据
 void update_chart_data(lv_obj_t *chart, sensor_type_t sensor_type, const char *date_str) {
   if (!chart || !data_loaded)
     return;
@@ -960,7 +896,6 @@ void update_chart_data(lv_obj_t *chart, sensor_type_t sensor_type, const char *d
   // 根据传感器类型添加系列
   switch (sensor_type) {
   case SENSOR_TEMP_HUMI:
-    // 温度湿度传感器：v1显示在主Y轴，v2显示在次Y轴
     {
       lv_chart_series_t *ser_temp = lv_chart_add_series(chart, lv_color_hex(0xFF3030), LV_CHART_AXIS_PRIMARY_Y);
       lv_chart_series_t *ser_humi = lv_chart_add_series(chart, lv_color_hex(0x3080FF), LV_CHART_AXIS_SECONDARY_Y);
@@ -973,7 +908,6 @@ void update_chart_data(lv_obj_t *chart, sensor_type_t sensor_type, const char *d
     break;
 
   case SENSOR_PH:
-    // PH传感器：只有v1，显示在主Y轴
     {
       lv_chart_series_t *ser_ph = lv_chart_add_series(chart, lv_color_hex(0x30FF30), LV_CHART_AXIS_PRIMARY_Y);
 
@@ -984,7 +918,6 @@ void update_chart_data(lv_obj_t *chart, sensor_type_t sensor_type, const char *d
     break;
 
   case SENSOR_ELEMENTS:
-    // 元素传感器：v1显示在主Y轴，v2和v3显示在次Y轴
     {
       lv_chart_series_t *ser_v1 = lv_chart_add_series(chart, lv_color_hex(0xFF3030), LV_CHART_AXIS_PRIMARY_Y);
       lv_chart_series_t *ser_v2 = lv_chart_add_series(chart, lv_color_hex(0x3080FF), LV_CHART_AXIS_SECONDARY_Y);
@@ -999,7 +932,6 @@ void update_chart_data(lv_obj_t *chart, sensor_type_t sensor_type, const char *d
     break;
 
   case SENSOR_LIGHT:
-    // 光照传感器：只有v1，显示在主Y轴
     {
       lv_chart_series_t *ser_light = lv_chart_add_series(chart, lv_color_hex(0xFFD700), LV_CHART_AXIS_PRIMARY_Y);
 
@@ -1010,7 +942,6 @@ void update_chart_data(lv_obj_t *chart, sensor_type_t sensor_type, const char *d
     break;
 
   case SENSOR_PM25:
-    // PM2.5传感器：只有v1，显示在主Y轴
     {
       lv_chart_series_t *ser_pm25 = lv_chart_add_series(chart, lv_color_hex(0xA9A9A9), LV_CHART_AXIS_PRIMARY_Y);
 
@@ -1021,7 +952,6 @@ void update_chart_data(lv_obj_t *chart, sensor_type_t sensor_type, const char *d
     break;
 
   case SENSOR_CO2:
-    // CO2传感器：只有v1，显示在主Y轴
     {
       lv_chart_series_t *ser_co2 = lv_chart_add_series(chart, lv_color_hex(0x8A2BE2), LV_CHART_AXIS_PRIMARY_Y);
 
@@ -1038,7 +968,6 @@ void update_chart_data(lv_obj_t *chart, sensor_type_t sensor_type, const char *d
   lv_chart_refresh(chart);
 }
 
-// 新的函数：清空所有图表
 void clear_all_charts() {
   remove_all_chart_series(ui_Chart1);
   remove_all_chart_series(ui_Chart2);

@@ -14,8 +14,8 @@ void FadeOutAni_Animation(lv_obj_t * TargetObject, int delay);
 // SCREEN: ui_LoginPage
 void ui_LoginPage_screen_init(void);
 lv_obj_t * ui_LoginPage;
-lv_obj_t * ui_TopLabel2;
-lv_obj_t * ui_Panel4;
+lv_obj_t * ui_BackGround3;
+lv_obj_t * ui_TopBar3;
 void ui_event_LoginSwitchBtn(lv_event_t * e);
 lv_obj_t * ui_LoginSwitchBtn;
 lv_obj_t * ui_LoginSwitchBtnLabel;
@@ -24,18 +24,9 @@ lv_obj_t * ui_MqttConfig1;
 lv_obj_t * ui_Panel5;
 lv_obj_t * ui_GatewayTitle;
 lv_obj_t * ui_LoginInputContainer;
-lv_obj_t * ui_UsernamePanel;
-lv_obj_t * ui_UsernameLabel;
-void ui_event_LoginUsernameTextArea(lv_event_t * e);
-lv_obj_t * ui_LoginUsernameTextArea;
-lv_obj_t * ui_PasswordPanel;
-lv_obj_t * ui_PasswordLabel;
-void ui_event_LoginPasswordArea(lv_event_t * e);
-lv_obj_t * ui_LoginPasswordArea;
-lv_obj_t * ui_PasswordRetypePanel;
-lv_obj_t * ui_PasswordRetypeLabel;
-void ui_event_LoginPasswordRetypeArea(lv_event_t * e);
-lv_obj_t * ui_LoginPasswordRetypeArea;
+lv_obj_t * ui_Username;
+lv_obj_t * ui_Password;
+lv_obj_t * ui_Password1;
 lv_obj_t * ui_LoginBtnArea;
 void ui_event_LoginConfirmBtn(lv_event_t * e);
 lv_obj_t * ui_LoginConfirmBtn;
@@ -52,9 +43,8 @@ lv_obj_t * ui_ErrorConfirmBtn;
 // SCREEN: ui_MainPage
 void ui_MainPage_screen_init(void);
 lv_obj_t * ui_MainPage;
-lv_obj_t * ui_TopLabel;
-void ui_event_Panel1(lv_event_t * e);
-lv_obj_t * ui_Panel1;
+lv_obj_t * ui_BackGround2;
+lv_obj_t * ui_TopBar2;
 lv_obj_t * ui_Time;
 void ui_event_Setting(lv_event_t * e);
 lv_obj_t * ui_Setting;
@@ -81,27 +71,22 @@ lv_obj_t * ui_SensorContainer1;
 lv_obj_t * ui_SensorDataNameLabel1;
 lv_obj_t * ui_BarHumidity;
 lv_obj_t * ui_LabelHumidity;
-lv_obj_t * ui_SensorContainer2;
-lv_obj_t * ui_SensorDataNameLabel2;
-lv_obj_t * ui_BarPH;
-lv_obj_t * ui_LabelPH;
 void ui_event_SensorPanel1(lv_event_t * e);
 lv_obj_t * ui_SensorPanel1;
-lv_obj_t * ui_SensorTitle;
-lv_obj_t * ui_SensorDataNameLabel6;
-lv_obj_t * ui_SensorDataLabel6;
-lv_obj_t * ui_SensorContainer3;
+lv_obj_t * ui_SensorTitle3;
 lv_obj_t * ui_SensorDataNameLabel3;
-lv_obj_t * ui_BarElemN;
-lv_obj_t * ui_LabelElemN;
-lv_obj_t * ui_SensorContainer4;
+lv_obj_t * ui_SensorContainer3;
 lv_obj_t * ui_SensorDataNameLabel4;
-lv_obj_t * ui_BarElemP;
-lv_obj_t * ui_LabelElemP;
-lv_obj_t * ui_SensorContainer5;
+lv_obj_t * ui_BarTempture1;
+lv_obj_t * ui_LabelTempture1;
+lv_obj_t * ui_SensorContainer4;
 lv_obj_t * ui_SensorDataNameLabel5;
-lv_obj_t * ui_BarElemK;
-lv_obj_t * ui_LabelElemK;
+lv_obj_t * ui_BarHumidity1;
+lv_obj_t * ui_LabelHumidity1;
+lv_obj_t * ui_SensorContainer5;
+lv_obj_t * ui_SensorDataNameLabel6;
+lv_obj_t * ui_BarPH1;
+lv_obj_t * ui_LabelPH1;
 lv_obj_t * ui_ControlPanel;
 lv_obj_t * ui_QuickControlerPump;
 lv_obj_t * ui_QuickControlerFertilizer;
@@ -198,8 +183,8 @@ lv_obj_t * ui_Keyboard1;
 // SCREEN: ui_SettingPage
 void ui_SettingPage_screen_init(void);
 lv_obj_t * ui_SettingPage;
-lv_obj_t * ui_TopLabel1;
-lv_obj_t * ui_Panel2;
+lv_obj_t * ui_BackGround;
+lv_obj_t * ui_TopBar;
 void ui_event_LogoutBtn(lv_event_t * e);
 lv_obj_t * ui_LogoutBtn;
 lv_obj_t * ui_Label11;
@@ -210,29 +195,11 @@ lv_obj_t * ui_SettingArea;
 lv_obj_t * ui_MqttConfig;
 lv_obj_t * ui_Panel3;
 lv_obj_t * ui_MQTTTitle;
-lv_obj_t * ui_MqttPanel1;
-lv_obj_t * ui_LabelMqtt1;
-void ui_event_MqttTextAreaServer(lv_event_t * e);
-lv_obj_t * ui_MqttTextAreaServer;
-lv_obj_t * ui_LabelMqtt3;
-void ui_event_MqttTextAreaPort(lv_event_t * e);
-lv_obj_t * ui_MqttTextAreaPort;
-lv_obj_t * ui_MqttPanel2;
-lv_obj_t * ui_LabelMqtt2;
-void ui_event_MqttTextAreaGatewayID(lv_event_t * e);
-lv_obj_t * ui_MqttTextAreaGatewayID;
-lv_obj_t * ui_MqttPanel3;
-lv_obj_t * ui_LabelMqtt4;
-void ui_event_MqttTextAreaGatewayToken(lv_event_t * e);
-lv_obj_t * ui_MqttTextAreaGatewayToken;
-lv_obj_t * ui_MqttPanel4;
-lv_obj_t * ui_LabelMqtt5;
-void ui_event_MqttTextAreaGatewayPwd(lv_event_t * e);
-lv_obj_t * ui_MqttTextAreaGatewayPwd;
-lv_obj_t * ui_MqttPanel5;
-lv_obj_t * ui_LabelMqtt6;
-void ui_event_MqttTextAreaTopic(lv_event_t * e);
-lv_obj_t * ui_MqttTextAreaTopic;
+lv_obj_t * ui_MqttServer;
+lv_obj_t * ui_MqttPort;
+lv_obj_t * ui_MqttGatewayID;
+lv_obj_t * ui_MqttGatewayToken;
+lv_obj_t * ui_MqttGatewayTopic;
 lv_obj_t * ui_Container10;
 void ui_event_ConnectMqttBtn(lv_event_t * e);
 lv_obj_t * ui_ConnectMqttBtn;
@@ -241,27 +208,34 @@ void ui_event_SaveMqttConfigBtn(lv_event_t * e);
 lv_obj_t * ui_SaveMqttConfigBtn;
 lv_obj_t * ui_CntLabel2;
 lv_obj_t * ui_SettingRightArea;
-lv_obj_t * ui_ConnectConfig;
-lv_obj_t * ui_Label5;
+lv_obj_t * ui_AgentConfig;
+lv_obj_t * ui_AgentCfgLabel;
+lv_obj_t * ui_SupplierCfg;
+lv_obj_t * ui_SupplierLabel;
+lv_obj_t * ui_ModelSupplier;
+lv_obj_t * ui_ApiKey;
+lv_obj_t * ui_ContainerCfgSave;
+void ui_event_SaveAgentCfgBtn(lv_event_t * e);
+lv_obj_t * ui_SaveAgentCfgBtn;
+lv_obj_t * ui_BtnLabel;
+lv_obj_t * ui_NetConnTestLabel;
 lv_obj_t * ui_Container2;
 void ui_event_TextAreaPingTarget(lv_event_t * e);
 lv_obj_t * ui_TextAreaPingTarget;
 void ui_event_PingBtn(lv_event_t * e);
 lv_obj_t * ui_PingBtn;
 lv_obj_t * ui_PingBtnLabel;
-lv_obj_t * ui_Container1;
 lv_obj_t * ui_LabelPingMessage;
-lv_obj_t * ui_Panel6;
+lv_obj_t * ui_Container13;
 lv_obj_t * ui_Label19;
-lv_obj_t * ui_Image2;
 lv_obj_t * ui_Keyboard2;
 
 
 // SCREEN: ui_DebugPage
 void ui_DebugPage_screen_init(void);
 lv_obj_t * ui_DebugPage;
-lv_obj_t * ui_TopLabel3;
-lv_obj_t * ui_Panel7;
+lv_obj_t * ui_BackGround4;
+lv_obj_t * ui_TopBar4;
 lv_obj_t * ui_Label6;
 void ui_event_BackBtn(lv_event_t * e);
 lv_obj_t * ui_BackBtn;
@@ -298,8 +272,8 @@ lv_obj_t * ui_Keyboard4;
 // SCREEN: ui_DetailPage
 void ui_DetailPage_screen_init(void);
 lv_obj_t * ui_DetailPage;
-lv_obj_t * ui_TopLabel4;
-lv_obj_t * ui_Panel9;
+lv_obj_t * ui_BackGround5;
+lv_obj_t * ui_TopBar5;
 lv_obj_t * ui_Label7;
 void ui_event_BackBtn1(lv_event_t * e);
 lv_obj_t * ui_BackBtn1;
@@ -358,9 +332,7 @@ lv_obj_t * ui_DropdownMonth;
 lv_obj_t * ui_Label18;
 void ui_event_DropdownDay(lv_event_t * e);
 lv_obj_t * ui_DropdownDay;
-lv_obj_t * ui_Keyboard5;
 lv_obj_t * ui____initial_actions0;
-const lv_image_dsc_t * ui_imgset_co[1] = {&ui_img_co2_png};
 
 ///////////////////// TEST LVGL SETTINGS ////////////////////
 #if LV_COLOR_DEPTH != 32
@@ -424,42 +396,6 @@ void ui_event_LoginSwitchBtn(lv_event_t * e)
         LoginSwitchBtnClick(e);
     }
 }
-void ui_event_LoginUsernameTextArea(lv_event_t * e)
-{
-    lv_event_code_t event_code = lv_event_get_code(e);
-    lv_obj_t * target = lv_event_get_target(e);
-    if(event_code == LV_EVENT_FOCUSED) {
-        _ui_flag_modify(ui_Keyboard3, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
-        _ui_keyboard_set_target(ui_Keyboard3,  ui_LoginUsernameTextArea);
-    }
-    if(event_code == LV_EVENT_DEFOCUSED) {
-        _ui_flag_modify(ui_Keyboard3, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
-    }
-}
-void ui_event_LoginPasswordArea(lv_event_t * e)
-{
-    lv_event_code_t event_code = lv_event_get_code(e);
-    lv_obj_t * target = lv_event_get_target(e);
-    if(event_code == LV_EVENT_FOCUSED) {
-        _ui_keyboard_set_target(ui_Keyboard3,  ui_LoginPasswordArea);
-        _ui_flag_modify(ui_Keyboard3, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
-    }
-    if(event_code == LV_EVENT_DEFOCUSED) {
-        _ui_flag_modify(ui_Keyboard3, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
-    }
-}
-void ui_event_LoginPasswordRetypeArea(lv_event_t * e)
-{
-    lv_event_code_t event_code = lv_event_get_code(e);
-    lv_obj_t * target = lv_event_get_target(e);
-    if(event_code == LV_EVENT_FOCUSED) {
-        _ui_keyboard_set_target(ui_Keyboard3,  ui_LoginPasswordRetypeArea);
-        _ui_flag_modify(ui_Keyboard3, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
-    }
-    if(event_code == LV_EVENT_DEFOCUSED) {
-        _ui_flag_modify(ui_Keyboard3, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
-    }
-}
 void ui_event_LoginConfirmBtn(lv_event_t * e)
 {
     lv_event_code_t event_code = lv_event_get_code(e);
@@ -474,14 +410,6 @@ void ui_event_CloseWindowsBtn(lv_event_t * e)
     lv_obj_t * target = lv_event_get_target(e);
     if(event_code == LV_EVENT_CLICKED) {
         _ui_flag_modify(ui_MessageWindows, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
-    }
-}
-void ui_event_Panel1(lv_event_t * e)
-{
-    lv_event_code_t event_code = lv_event_get_code(e);
-    lv_obj_t * target = lv_event_get_target(e);
-    if(event_code == LV_EVENT_LONG_PRESSED) {
-        _ui_screen_change(&ui_DebugPage, LV_SCR_LOAD_ANIM_MOVE_BOTTOM, 512, 0, &ui_DebugPage_screen_init);
     }
 }
 void ui_event_Setting(lv_event_t * e)
@@ -549,78 +477,6 @@ void ui_event_Setting1(lv_event_t * e)
         _ui_screen_change(&ui_MainPage, LV_SCR_LOAD_ANIM_MOVE_RIGHT, 250, 0, &ui_MainPage_screen_init);
     }
 }
-void ui_event_MqttTextAreaServer(lv_event_t * e)
-{
-    lv_event_code_t event_code = lv_event_get_code(e);
-    lv_obj_t * target = lv_event_get_target(e);
-    if(event_code == LV_EVENT_FOCUSED) {
-        _ui_flag_modify(ui_Keyboard2, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
-        _ui_keyboard_set_target(ui_Keyboard2,  ui_MqttTextAreaServer);
-    }
-    if(event_code == LV_EVENT_DEFOCUSED) {
-        _ui_flag_modify(ui_Keyboard2, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
-    }
-}
-void ui_event_MqttTextAreaPort(lv_event_t * e)
-{
-    lv_event_code_t event_code = lv_event_get_code(e);
-    lv_obj_t * target = lv_event_get_target(e);
-    if(event_code == LV_EVENT_FOCUSED) {
-        _ui_keyboard_set_target(ui_Keyboard2,  ui_MqttTextAreaPort);
-        _ui_flag_modify(ui_Keyboard2, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
-    }
-    if(event_code == LV_EVENT_DEFOCUSED) {
-        _ui_flag_modify(ui_Keyboard2, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
-    }
-}
-void ui_event_MqttTextAreaGatewayID(lv_event_t * e)
-{
-    lv_event_code_t event_code = lv_event_get_code(e);
-    lv_obj_t * target = lv_event_get_target(e);
-    if(event_code == LV_EVENT_FOCUSED) {
-        _ui_keyboard_set_target(ui_Keyboard2,  ui_MqttTextAreaGatewayID);
-        _ui_flag_modify(ui_Keyboard2, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
-    }
-    if(event_code == LV_EVENT_DEFOCUSED) {
-        _ui_flag_modify(ui_Keyboard2, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
-    }
-}
-void ui_event_MqttTextAreaGatewayToken(lv_event_t * e)
-{
-    lv_event_code_t event_code = lv_event_get_code(e);
-    lv_obj_t * target = lv_event_get_target(e);
-    if(event_code == LV_EVENT_FOCUSED) {
-        _ui_flag_modify(ui_Keyboard2, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
-        _ui_keyboard_set_target(ui_Keyboard2,  ui_MqttTextAreaGatewayToken);
-    }
-    if(event_code == LV_EVENT_DEFOCUSED) {
-        _ui_flag_modify(ui_Keyboard2, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
-    }
-}
-void ui_event_MqttTextAreaGatewayPwd(lv_event_t * e)
-{
-    lv_event_code_t event_code = lv_event_get_code(e);
-    lv_obj_t * target = lv_event_get_target(e);
-    if(event_code == LV_EVENT_FOCUSED) {
-        _ui_keyboard_set_target(ui_Keyboard2,  ui_MqttTextAreaGatewayPwd);
-        _ui_flag_modify(ui_Keyboard2, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
-    }
-    if(event_code == LV_EVENT_DEFOCUSED) {
-        _ui_flag_modify(ui_Keyboard2, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
-    }
-}
-void ui_event_MqttTextAreaTopic(lv_event_t * e)
-{
-    lv_event_code_t event_code = lv_event_get_code(e);
-    lv_obj_t * target = lv_event_get_target(e);
-    if(event_code == LV_EVENT_FOCUSED) {
-        _ui_keyboard_set_target(ui_Keyboard2,  ui_MqttTextAreaTopic);
-        _ui_flag_modify(ui_Keyboard2, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
-    }
-    if(event_code == LV_EVENT_DEFOCUSED) {
-        _ui_flag_modify(ui_Keyboard2, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
-    }
-}
 void ui_event_ConnectMqttBtn(lv_event_t * e)
 {
     lv_event_code_t event_code = lv_event_get_code(e);
@@ -635,6 +491,14 @@ void ui_event_SaveMqttConfigBtn(lv_event_t * e)
     lv_obj_t * target = lv_event_get_target(e);
     if(event_code == LV_EVENT_CLICKED) {
         OnSaveMqttConfigBtnClick(e);
+    }
+}
+void ui_event_SaveAgentCfgBtn(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        OnAgentCfgSaveBtnClick(e);
     }
 }
 void ui_event_TextAreaPingTarget(lv_event_t * e)

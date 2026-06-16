@@ -35,14 +35,14 @@ static bool load_mqtt_config_from_manager(config_manager_t *config) {
     }
     
     char buffer[256];
-    
+
     // 服务器地址
     if (!config_read_string(config, "mqtt_server", buffer, sizeof(buffer))) {
         strcpy(g_mqtt_ctx.config.server, "47.121.196.193");
     } else {
         strncpy(g_mqtt_ctx.config.server, buffer, sizeof(g_mqtt_ctx.config.server) - 1);
     }
-    
+
     // 端口
     int port = 0;
     if (!config_read_int(config, "mqtt_port", &port) || port <= 0) {
@@ -50,35 +50,35 @@ static bool load_mqtt_config_from_manager(config_manager_t *config) {
     } else {
         g_mqtt_ctx.config.port = port;
     }
-    
-    // 客户端ID
-    if (!config_read_string(config, "mqtt_client_id", buffer, sizeof(buffer))) {
+
+    // 客户端ID (网关ID)
+    if (!config_read_string(config, "mqtt_gateway_id", buffer, sizeof(buffer))) {
         strcpy(g_mqtt_ctx.config.client_id, "GateWay1");
     } else {
         strncpy(g_mqtt_ctx.config.client_id, buffer, sizeof(g_mqtt_ctx.config.client_id) - 1);
     }
-    
-    // 用户名
-    if (!config_read_string(config, "mqtt_username", buffer, sizeof(buffer))) {
-        strcpy(g_mqtt_ctx.config.username, "Yang");
+
+    // Token认证: 使用网关令牌作为MQTT用户名，密码留空
+    if (!config_read_string(config, "mqtt_gateway_token", buffer, sizeof(buffer))) {
+        g_mqtt_ctx.config.username[0] = '\0';
     } else {
         strncpy(g_mqtt_ctx.config.username, buffer, sizeof(g_mqtt_ctx.config.username) - 1);
     }
-    
-    // 密码
-    if (!config_read_string(config, "mqtt_password", buffer, sizeof(buffer))) {
-        strcpy(g_mqtt_ctx.config.password, "125890abc");
-    } else {
-        strncpy(g_mqtt_ctx.config.password, buffer, sizeof(g_mqtt_ctx.config.password) - 1);
-    }
-    
+    g_mqtt_ctx.config.password[0] = '\0';
+
     // 主题设置
-    strcpy(g_mqtt_ctx.config.telemetry_topic, "v1/gateway/telemetry");
+    if (!config_read_string(config, "mqtt_topic", buffer, sizeof(buffer))) {
+        strcpy(g_mqtt_ctx.config.telemetry_topic, "v1/gateway/telemetry");
+    } else {
+        strncpy(g_mqtt_ctx.config.telemetry_topic, buffer, sizeof(g_mqtt_ctx.config.telemetry_topic) - 1);
+    }
     strcpy(g_mqtt_ctx.config.attributes_topic, "v1/gateway/attributes");
     strcpy(g_mqtt_ctx.config.rpc_topic, "v1/gateway/rpc");
-    
+
     printf("MQTT配置加载完成:\n");
     printf("  服务器: %s:%d\n", g_mqtt_ctx.config.server, g_mqtt_ctx.config.port);
+    printf("  客户端ID: %s\n", g_mqtt_ctx.config.client_id);
+    printf("  Token: %s\n", g_mqtt_ctx.config.username[0] ? "已设置" : "未设置");
     printf("  RPC主题: %s\n", g_mqtt_ctx.config.rpc_topic);
     
     return true;

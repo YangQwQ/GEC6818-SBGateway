@@ -73,17 +73,12 @@ static void create_default_config_internal(cJSON* root) {
         cJSON_AddStringToObject(root, password_key, "");
     }
 
-    // MQTT配置
+    // MQTT配置 (Token认证)
     cJSON_AddStringToObject(root, "mqtt_server", "47.121.196.193");
     cJSON_AddNumberToObject(root, "mqtt_port", 1883);
     cJSON_AddStringToObject(root, "mqtt_gateway_id", "");
     cJSON_AddStringToObject(root, "mqtt_gateway_token", "");
-    cJSON_AddStringToObject(root, "mqtt_gateway_pwd", "");
     cJSON_AddStringToObject(root, "mqtt_topic", "v1/gateway/telemetry");
-    cJSON_AddStringToObject(root, "mqtt_client_id", "GateWay1");
-    cJSON_AddStringToObject(root, "mqtt_username", "Yang");
-    cJSON_AddStringToObject(root, "mqtt_password", "125890abc");
-    cJSON_AddStringToObject(root, "mqtt_telemetry_topic", "v1/gateway/telemetry");
     
     // REST API配置
     cJSON_AddStringToObject(root, "rest_server_url", "http://localhost:8080");

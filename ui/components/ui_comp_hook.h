@@ -10,7 +10,7 @@
 extern "C" {
 #endif
 
-void ui_comp_MqttConfig_create_hook(lv_obj_t * comp);
+void ui_comp_LineEdit_create_hook(lv_obj_t * comp);
 void ui_comp_QuickControler_create_hook(lv_obj_t * comp);
 void ui_comp_SingleDevicePanel_create_hook(lv_obj_t * comp);
 

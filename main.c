@@ -145,9 +145,22 @@ static void lv_io_init(void) {
   }
 }
 
+// 长按顶栏进入调试页面
+static void on_topbar_long_press(lv_event_t *e) {
+  lv_event_code_t code = lv_event_get_code(e);
+  if (code == LV_EVENT_LONG_PRESSED) {
+    _ui_screen_change(&ui_DebugPage, LV_SCR_LOAD_ANIM_MOVE_BOTTOM, 512, 0, &ui_DebugPage_screen_init);
+  }
+}
+
 static void ex_custom_style() {
   if (ui_LogDisplayer) {
     lv_obj_set_style_text_font(ui_LogDisplayer, font, 0);
+  }
+
+  // 长按顶栏进入调试页
+  if (ui_TopBar2) {
+    lv_obj_add_event_cb(ui_TopBar2, on_topbar_long_press, LV_EVENT_ALL, NULL);
   }
 
   lv_obj_t *infoLabels[7] = {ui_LabelInfoPump, ui_LabelInfoFertilizer, ui_LabelInfoPesticide, ui_LabelInfoLight, ui_LabelInfoCurlDoor, ui_LabelInfoDustDown, ui_LabelInfoCO2};

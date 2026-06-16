@@ -24,8 +24,8 @@ void FadeOutAni_Animation(lv_obj_t * TargetObject, int delay);
 // SCREEN: ui_LoginPage
 void ui_LoginPage_screen_init(void);
 extern lv_obj_t * ui_LoginPage;
-extern lv_obj_t * ui_TopLabel2;
-extern lv_obj_t * ui_Panel4;
+extern lv_obj_t * ui_BackGround3;
+extern lv_obj_t * ui_TopBar3;
 void ui_event_LoginSwitchBtn(lv_event_t * e);
 extern lv_obj_t * ui_LoginSwitchBtn;
 extern lv_obj_t * ui_LoginSwitchBtnLabel;
@@ -34,18 +34,9 @@ extern lv_obj_t * ui_MqttConfig1;
 extern lv_obj_t * ui_Panel5;
 extern lv_obj_t * ui_GatewayTitle;
 extern lv_obj_t * ui_LoginInputContainer;
-extern lv_obj_t * ui_UsernamePanel;
-extern lv_obj_t * ui_UsernameLabel;
-void ui_event_LoginUsernameTextArea(lv_event_t * e);
-extern lv_obj_t * ui_LoginUsernameTextArea;
-extern lv_obj_t * ui_PasswordPanel;
-extern lv_obj_t * ui_PasswordLabel;
-void ui_event_LoginPasswordArea(lv_event_t * e);
-extern lv_obj_t * ui_LoginPasswordArea;
-extern lv_obj_t * ui_PasswordRetypePanel;
-extern lv_obj_t * ui_PasswordRetypeLabel;
-void ui_event_LoginPasswordRetypeArea(lv_event_t * e);
-extern lv_obj_t * ui_LoginPasswordRetypeArea;
+extern lv_obj_t * ui_Username;
+extern lv_obj_t * ui_Password;
+extern lv_obj_t * ui_Password1;
 extern lv_obj_t * ui_LoginBtnArea;
 void ui_event_LoginConfirmBtn(lv_event_t * e);
 extern lv_obj_t * ui_LoginConfirmBtn;
@@ -60,9 +51,8 @@ extern lv_obj_t * ui_ErrorConfirmBtn;
 // SCREEN: ui_MainPage
 void ui_MainPage_screen_init(void);
 extern lv_obj_t * ui_MainPage;
-extern lv_obj_t * ui_TopLabel;
-void ui_event_Panel1(lv_event_t * e);
-extern lv_obj_t * ui_Panel1;
+extern lv_obj_t * ui_BackGround2;
+extern lv_obj_t * ui_TopBar2;
 extern lv_obj_t * ui_Time;
 void ui_event_Setting(lv_event_t * e);
 extern lv_obj_t * ui_Setting;
@@ -89,27 +79,22 @@ extern lv_obj_t * ui_SensorContainer1;
 extern lv_obj_t * ui_SensorDataNameLabel1;
 extern lv_obj_t * ui_BarHumidity;
 extern lv_obj_t * ui_LabelHumidity;
-extern lv_obj_t * ui_SensorContainer2;
-extern lv_obj_t * ui_SensorDataNameLabel2;
-extern lv_obj_t * ui_BarPH;
-extern lv_obj_t * ui_LabelPH;
 void ui_event_SensorPanel1(lv_event_t * e);
 extern lv_obj_t * ui_SensorPanel1;
-extern lv_obj_t * ui_SensorTitle;
-extern lv_obj_t * ui_SensorDataNameLabel6;
-extern lv_obj_t * ui_SensorDataLabel6;
-extern lv_obj_t * ui_SensorContainer3;
+extern lv_obj_t * ui_SensorTitle3;
 extern lv_obj_t * ui_SensorDataNameLabel3;
-extern lv_obj_t * ui_BarElemN;
-extern lv_obj_t * ui_LabelElemN;
-extern lv_obj_t * ui_SensorContainer4;
+extern lv_obj_t * ui_SensorContainer3;
 extern lv_obj_t * ui_SensorDataNameLabel4;
-extern lv_obj_t * ui_BarElemP;
-extern lv_obj_t * ui_LabelElemP;
-extern lv_obj_t * ui_SensorContainer5;
+extern lv_obj_t * ui_BarTempture1;
+extern lv_obj_t * ui_LabelTempture1;
+extern lv_obj_t * ui_SensorContainer4;
 extern lv_obj_t * ui_SensorDataNameLabel5;
-extern lv_obj_t * ui_BarElemK;
-extern lv_obj_t * ui_LabelElemK;
+extern lv_obj_t * ui_BarHumidity1;
+extern lv_obj_t * ui_LabelHumidity1;
+extern lv_obj_t * ui_SensorContainer5;
+extern lv_obj_t * ui_SensorDataNameLabel6;
+extern lv_obj_t * ui_BarPH1;
+extern lv_obj_t * ui_LabelPH1;
 extern lv_obj_t * ui_ControlPanel;
 extern lv_obj_t * ui_QuickControlerPump;
 extern lv_obj_t * ui_QuickControlerFertilizer;
@@ -204,8 +189,8 @@ extern lv_obj_t * ui_Keyboard1;
 // SCREEN: ui_SettingPage
 void ui_SettingPage_screen_init(void);
 extern lv_obj_t * ui_SettingPage;
-extern lv_obj_t * ui_TopLabel1;
-extern lv_obj_t * ui_Panel2;
+extern lv_obj_t * ui_BackGround;
+extern lv_obj_t * ui_TopBar;
 void ui_event_LogoutBtn(lv_event_t * e);
 extern lv_obj_t * ui_LogoutBtn;
 extern lv_obj_t * ui_Label11;
@@ -216,29 +201,11 @@ extern lv_obj_t * ui_SettingArea;
 extern lv_obj_t * ui_MqttConfig;
 extern lv_obj_t * ui_Panel3;
 extern lv_obj_t * ui_MQTTTitle;
-extern lv_obj_t * ui_MqttPanel1;
-extern lv_obj_t * ui_LabelMqtt1;
-void ui_event_MqttTextAreaServer(lv_event_t * e);
-extern lv_obj_t * ui_MqttTextAreaServer;
-extern lv_obj_t * ui_LabelMqtt3;
-void ui_event_MqttTextAreaPort(lv_event_t * e);
-extern lv_obj_t * ui_MqttTextAreaPort;
-extern lv_obj_t * ui_MqttPanel2;
-extern lv_obj_t * ui_LabelMqtt2;
-void ui_event_MqttTextAreaGatewayID(lv_event_t * e);
-extern lv_obj_t * ui_MqttTextAreaGatewayID;
-extern lv_obj_t * ui_MqttPanel3;
-extern lv_obj_t * ui_LabelMqtt4;
-void ui_event_MqttTextAreaGatewayToken(lv_event_t * e);
-extern lv_obj_t * ui_MqttTextAreaGatewayToken;
-extern lv_obj_t * ui_MqttPanel4;
-extern lv_obj_t * ui_LabelMqtt5;
-void ui_event_MqttTextAreaGatewayPwd(lv_event_t * e);
-extern lv_obj_t * ui_MqttTextAreaGatewayPwd;
-extern lv_obj_t * ui_MqttPanel5;
-extern lv_obj_t * ui_LabelMqtt6;
-void ui_event_MqttTextAreaTopic(lv_event_t * e);
-extern lv_obj_t * ui_MqttTextAreaTopic;
+extern lv_obj_t * ui_MqttServer;
+extern lv_obj_t * ui_MqttPort;
+extern lv_obj_t * ui_MqttGatewayID;
+extern lv_obj_t * ui_MqttGatewayToken;
+extern lv_obj_t * ui_MqttGatewayTopic;
 extern lv_obj_t * ui_Container10;
 void ui_event_ConnectMqttBtn(lv_event_t * e);
 extern lv_obj_t * ui_ConnectMqttBtn;
@@ -247,25 +214,32 @@ void ui_event_SaveMqttConfigBtn(lv_event_t * e);
 extern lv_obj_t * ui_SaveMqttConfigBtn;
 extern lv_obj_t * ui_CntLabel2;
 extern lv_obj_t * ui_SettingRightArea;
-extern lv_obj_t * ui_ConnectConfig;
-extern lv_obj_t * ui_Label5;
+extern lv_obj_t * ui_AgentConfig;
+extern lv_obj_t * ui_AgentCfgLabel;
+extern lv_obj_t * ui_SupplierCfg;
+extern lv_obj_t * ui_SupplierLabel;
+extern lv_obj_t * ui_ModelSupplier;
+extern lv_obj_t * ui_ApiKey;
+extern lv_obj_t * ui_ContainerCfgSave;
+void ui_event_SaveAgentCfgBtn(lv_event_t * e);
+extern lv_obj_t * ui_SaveAgentCfgBtn;
+extern lv_obj_t * ui_BtnLabel;
+extern lv_obj_t * ui_NetConnTestLabel;
 extern lv_obj_t * ui_Container2;
 void ui_event_TextAreaPingTarget(lv_event_t * e);
 extern lv_obj_t * ui_TextAreaPingTarget;
 void ui_event_PingBtn(lv_event_t * e);
 extern lv_obj_t * ui_PingBtn;
 extern lv_obj_t * ui_PingBtnLabel;
-extern lv_obj_t * ui_Container1;
 extern lv_obj_t * ui_LabelPingMessage;
-extern lv_obj_t * ui_Panel6;
+extern lv_obj_t * ui_Container13;
 extern lv_obj_t * ui_Label19;
-extern lv_obj_t * ui_Image2;
 extern lv_obj_t * ui_Keyboard2;
 // SCREEN: ui_DebugPage
 void ui_DebugPage_screen_init(void);
 extern lv_obj_t * ui_DebugPage;
-extern lv_obj_t * ui_TopLabel3;
-extern lv_obj_t * ui_Panel7;
+extern lv_obj_t * ui_BackGround4;
+extern lv_obj_t * ui_TopBar4;
 extern lv_obj_t * ui_Label6;
 void ui_event_BackBtn(lv_event_t * e);
 extern lv_obj_t * ui_BackBtn;
@@ -300,8 +274,8 @@ extern lv_obj_t * ui_Keyboard4;
 // SCREEN: ui_DetailPage
 void ui_DetailPage_screen_init(void);
 extern lv_obj_t * ui_DetailPage;
-extern lv_obj_t * ui_TopLabel4;
-extern lv_obj_t * ui_Panel9;
+extern lv_obj_t * ui_BackGround5;
+extern lv_obj_t * ui_TopBar5;
 extern lv_obj_t * ui_Label7;
 void ui_event_BackBtn1(lv_event_t * e);
 extern lv_obj_t * ui_BackBtn1;
@@ -360,23 +334,14 @@ extern lv_obj_t * ui_DropdownMonth;
 extern lv_obj_t * ui_Label18;
 void ui_event_DropdownDay(lv_event_t * e);
 extern lv_obj_t * ui_DropdownDay;
-extern lv_obj_t * ui_Keyboard5;
 extern lv_obj_t * ui____initial_actions0;
 
 
 LV_IMG_DECLARE(ui__temporary_image);
-LV_IMG_DECLARE(ui_img_430608910);    // assets/水泵.png
-LV_IMG_DECLARE(ui_img_1232414939);    // assets/肥料.png
-LV_IMG_DECLARE(ui_img_1554221632);    // assets/农药.png
-LV_IMG_DECLARE(ui_img_873229290);    // assets/补光灯.png
-LV_IMG_DECLARE(ui_img_523486646);    // assets/卷帘.png
-LV_IMG_DECLARE(ui_img_1424953391);    // assets/洒水飞机.png
-LV_IMG_DECLARE(ui_img_co2_png);    // assets/CO2.png
-LV_IMG_DECLARE(ui_img_700230362);    // assets/表情.png
 
 
 
-LV_FONT_DECLARE(ui_font_zhunyuan);
+LV_FONT_DECLARE(ui_font_Maple);
 
 
 
