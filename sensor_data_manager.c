@@ -82,12 +82,12 @@ int load_sensor_data(const char *filename) {
             int sensor_index = -1;
             
             // 根据传感器名称确定索引
-            if (strcmp(sensor_name, "Sensor1") == 0) sensor_index = SENSOR_TEMP_HUMI - 1;
-            else if (strcmp(sensor_name, "Sensor2") == 0) sensor_index = SENSOR_PH - 1;
-            else if (strcmp(sensor_name, "Sensor3") == 0) sensor_index = SENSOR_ELEMENTS - 1;
-            else if (strcmp(sensor_name, "Sensor4") == 0) sensor_index = SENSOR_LIGHT - 1;
-            else if (strcmp(sensor_name, "Sensor5") == 0) sensor_index = SENSOR_PM25 - 1;
-            else if (strcmp(sensor_name, "Sensor6") == 0) sensor_index = SENSOR_CO2 - 1;
+            if (strcmp(sensor_name, "Sensor1") == 0) sensor_index = SENSOR_TEMPERATURE - 1;
+            else if (strcmp(sensor_name, "Sensor2") == 0) sensor_index = SENSOR_HUMIDITY - 1;
+            else if (strcmp(sensor_name, "Sensor3") == 0) sensor_index = SENSOR_LIGHT - 1;
+            else if (strcmp(sensor_name, "Sensor4") == 0) sensor_index = SENSOR_DISSOLVED_OXYGEN - 1;
+            else if (strcmp(sensor_name, "Sensor5") == 0) sensor_index = SENSOR_PH - 1;
+            else if (strcmp(sensor_name, "Sensor6") == 0) sensor_index = SENSOR_TURBIDITY - 1;
             
             if (sensor_index >= 0 && sensor_index < MAX_SENSORS) {
                 // 扩展天数数组
@@ -225,12 +225,12 @@ int save_sensor_data(const char *filename) {
                     // 根据传感器索引确定名称
                     char sensor_name[20];
                     switch (s + 1) {
-                        case SENSOR_TEMP_HUMI: strcpy(sensor_name, "Sensor1"); break;
-                        case SENSOR_PH: strcpy(sensor_name, "Sensor2"); break;
-                        case SENSOR_ELEMENTS: strcpy(sensor_name, "Sensor3"); break;
-                        case SENSOR_LIGHT: strcpy(sensor_name, "Sensor4"); break;
-                        case SENSOR_PM25: strcpy(sensor_name, "Sensor5"); break;
-                        case SENSOR_CO2: strcpy(sensor_name, "Sensor6"); break;
+                        case SENSOR_TEMPERATURE:      strcpy(sensor_name, "Sensor1"); break;
+                        case SENSOR_HUMIDITY:         strcpy(sensor_name, "Sensor2"); break;
+                        case SENSOR_LIGHT:            strcpy(sensor_name, "Sensor3"); break;
+                        case SENSOR_DISSOLVED_OXYGEN: strcpy(sensor_name, "Sensor4"); break;
+                        case SENSOR_PH:               strcpy(sensor_name, "Sensor5"); break;
+                        case SENSOR_TURBIDITY:        strcpy(sensor_name, "Sensor6"); break;
                         default: strcpy(sensor_name, "Unknown");
                     }
                     
@@ -266,7 +266,7 @@ int get_data_index_by_hour(int hour) {
 
 // 更新传感器数据
 void update_sensor_data(sensor_type_t sensor_type, float v1, float v2, float v3) {
-    if (sensor_type < SENSOR_TEMP_HUMI || sensor_type > SENSOR_CO2) return;
+    if (sensor_type < SENSOR_TEMPERATURE || sensor_type > SENSOR_TURBIDITY) return;
     
     int sensor_index = sensor_type - 1;
     

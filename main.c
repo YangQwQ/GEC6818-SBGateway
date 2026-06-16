@@ -165,19 +165,10 @@ static void ex_custom_style() {
 
   lv_obj_t *infoLabels[7] = {ui_LabelInfoPump, ui_LabelInfoFertilizer, ui_LabelInfoPesticide, ui_LabelInfoLight, ui_LabelInfoCurlDoor, ui_LabelInfoDustDown, ui_LabelInfoCO2};
 
-  lv_obj_t *quick_controls[7] = {ui_QuickControlerPump, ui_QuickControlerFertilizer, ui_QuickControlerPesticide, ui_QuickControlerLight, ui_QuickControlerCurlDoor, ui_QuickControlerDustDown, ui_QuickControlerCO2};
-
-  lv_obj_t *tab_switches[7] = {ui_Tab4Switch1, ui_Tab4Switch2, ui_Tab4Switch3, ui_Tab4Switch4, ui_Tab4Switch5, ui_Tab4Switch6, ui_Tab4Switch7};
-
   for (int i = 0; i < 7; i++) {
-    if (quick_controls[i] && tab_switches[i] && infoLabels[i]) {
-      lv_obj_t *quick_switch = ui_comp_get_child(quick_controls[i], 2);
-      if (quick_switch) {
-        lv_obj_add_event_cb(quick_switch, (lv_event_cb_t)switch_sync_event_handler, LV_EVENT_VALUE_CHANGED, tab_switches[i]);
-        lv_obj_add_event_cb(tab_switches[i], (lv_event_cb_t)switch_sync_event_handler, LV_EVENT_VALUE_CHANGED, quick_switch);
-        lv_obj_set_style_text_font(infoLabels[i], font, 0);
-        lv_label_set_text(infoLabels[i], "设备描述");
-      }
+    if (infoLabels[i]) {
+      lv_obj_set_style_text_font(infoLabels[i], font, 0);
+      lv_label_set_text(infoLabels[i], "设备描述");
     }
   }
 }

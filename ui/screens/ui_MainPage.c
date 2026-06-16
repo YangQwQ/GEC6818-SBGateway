@@ -218,7 +218,7 @@ void ui_MainPage_screen_init(void)
 
     ui_SensorPanel = lv_obj_create(ui_Tab1);
     lv_obj_set_width(ui_SensorPanel, lv_pct(100));
-    lv_obj_set_height(ui_SensorPanel, lv_pct(33));
+    lv_obj_set_height(ui_SensorPanel, LV_SIZE_CONTENT);    /// 33
     lv_obj_set_align(ui_SensorPanel, LV_ALIGN_CENTER);
     lv_obj_set_flex_flow(ui_SensorPanel, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(ui_SensorPanel, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
@@ -228,111 +228,38 @@ void ui_MainPage_screen_init(void)
     ui_object_set_themeable_style_property(ui_SensorPanel, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
                                            _ui_theme_alpha_LightGrey);
 
-    ui_SensorTitle0 = lv_obj_create(ui_SensorPanel);
-    lv_obj_remove_style_all(ui_SensorTitle0);
-    lv_obj_set_height(ui_SensorTitle0, 30);
-    lv_obj_set_width(ui_SensorTitle0, lv_pct(100));
-    lv_obj_set_align(ui_SensorTitle0, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_SensorTitle0, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_SensorTitle0, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
-    lv_obj_remove_flag(ui_SensorTitle0, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    ui_TempHumiLabel = lv_label_create(ui_SensorPanel);
+    lv_obj_set_height(ui_TempHumiLabel, 30);
+    lv_obj_set_width(ui_TempHumiLabel, lv_pct(97));
+    lv_obj_set_x(ui_TempHumiLabel, -8);
+    lv_obj_set_y(ui_TempHumiLabel, -10);
+    lv_label_set_text(ui_TempHumiLabel, "温湿度传感器");
+    lv_obj_set_style_text_color(ui_TempHumiLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_TempHumiLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_TempHumiLabel, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_SensorDataNameLabel7 = lv_label_create(ui_SensorTitle0);
-    lv_obj_set_width(ui_SensorDataNameLabel7, lv_pct(97));
-    lv_obj_set_height(ui_SensorDataNameLabel7, lv_pct(100));
-    lv_obj_set_x(ui_SensorDataNameLabel7, -8);
-    lv_obj_set_y(ui_SensorDataNameLabel7, -10);
-    lv_label_set_text(ui_SensorDataNameLabel7, "温湿度传感器");
-    lv_obj_set_style_text_color(ui_SensorDataNameLabel7, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_SensorDataNameLabel7, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_SensorDataNameLabel7, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_Temp = ui_SensorKV_create(ui_SensorPanel);
+    lv_obj_set_x(ui_Temp, 0);
+    lv_obj_set_y(ui_Temp, 0);
 
-    ui_SensorContainer = lv_obj_create(ui_SensorPanel);
-    lv_obj_remove_style_all(ui_SensorContainer);
-    lv_obj_set_height(ui_SensorContainer, 20);
-    lv_obj_set_width(ui_SensorContainer, lv_pct(100));
-    lv_obj_set_align(ui_SensorContainer, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_SensorContainer, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_SensorContainer, LV_FLEX_ALIGN_SPACE_AROUND, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
-    lv_obj_add_flag(ui_SensorContainer, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_remove_flag(ui_SensorContainer,
-                       LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_CLICK_FOCUSABLE | LV_OBJ_FLAG_SCROLLABLE);    /// Flags
 
-    ui_SensorDataNameLabel = lv_label_create(ui_SensorContainer);
-    lv_obj_set_width(ui_SensorDataNameLabel, lv_pct(15));
-    lv_obj_set_height(ui_SensorDataNameLabel, lv_pct(100));
-    lv_label_set_text(ui_SensorDataNameLabel, "温度");
-    lv_obj_add_flag(ui_SensorDataNameLabel, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_set_style_text_color(ui_SensorDataNameLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_SensorDataNameLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_align(ui_SensorDataNameLabel, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_SensorDataNameLabel, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_BarTempture = lv_bar_create(ui_SensorContainer);
-    lv_bar_set_range(ui_BarTempture, -10, 80);
-    lv_bar_set_value(ui_BarTempture, 35, LV_ANIM_OFF);
-    lv_bar_set_start_value(ui_BarTempture, 0, LV_ANIM_OFF);
-    lv_obj_set_width(ui_BarTempture, lv_pct(60));
-    lv_obj_set_height(ui_BarTempture, lv_pct(80));
-    lv_obj_set_align(ui_BarTempture, LV_ALIGN_CENTER);
-    lv_obj_add_flag(ui_BarTempture, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_remove_flag(ui_BarTempture, LV_OBJ_FLAG_CLICK_FOCUSABLE | LV_OBJ_FLAG_SNAPPABLE);      /// Flags
+    lv_bar_set_range(ui_comp_get_child(ui_Temp, UI_COMP_SENSORKV_VALUEBAR), 0, 50);
 
     //Compensating for LVGL9.1 draw crash with bar/slider max value when top-padding is nonzero and right-padding is 0
-    if(lv_obj_get_style_pad_top(ui_BarTempture, LV_PART_MAIN) > 0) lv_obj_set_style_pad_right(ui_BarTempture,
-                                                                                                  lv_obj_get_style_pad_right(ui_BarTempture, LV_PART_MAIN) + 1, LV_PART_MAIN);
-    ui_LabelTempture = lv_label_create(ui_SensorContainer);
-    lv_obj_set_width(ui_LabelTempture, lv_pct(20));
-    lv_obj_set_height(ui_LabelTempture, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_LabelTempture, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_LabelTempture, "25");
-    lv_obj_add_flag(ui_LabelTempture, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_set_style_text_align(ui_LabelTempture, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_LabelTempture, &lv_font_montserrat_12, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_SensorContainer1 = lv_obj_create(ui_SensorPanel);
-    lv_obj_remove_style_all(ui_SensorContainer1);
-    lv_obj_set_height(ui_SensorContainer1, 20);
-    lv_obj_set_width(ui_SensorContainer1, lv_pct(100));
-    lv_obj_set_align(ui_SensorContainer1, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_SensorContainer1, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_SensorContainer1, LV_FLEX_ALIGN_SPACE_AROUND, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
-    lv_obj_add_flag(ui_SensorContainer1, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_remove_flag(ui_SensorContainer1, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    ui_Humi = ui_SensorKV_create(ui_SensorPanel);
+    lv_obj_set_x(ui_Humi, 0);
+    lv_obj_set_y(ui_Humi, 0);
 
-    ui_SensorDataNameLabel1 = lv_label_create(ui_SensorContainer1);
-    lv_obj_set_width(ui_SensorDataNameLabel1, lv_pct(15));
-    lv_obj_set_height(ui_SensorDataNameLabel1, lv_pct(100));
-    lv_label_set_text(ui_SensorDataNameLabel1, "湿度");
-    lv_obj_add_flag(ui_SensorDataNameLabel1, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_set_style_text_color(ui_SensorDataNameLabel1, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_SensorDataNameLabel1, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_align(ui_SensorDataNameLabel1, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_SensorDataNameLabel1, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_label_set_text(ui_comp_get_child(ui_Humi, UI_COMP_SENSORKV_KEYLABEL), "湿度");
 
-    ui_BarHumidity = lv_bar_create(ui_SensorContainer1);
-    lv_bar_set_value(ui_BarHumidity, 75, LV_ANIM_OFF);
-    lv_bar_set_start_value(ui_BarHumidity, 0, LV_ANIM_OFF);
-    lv_obj_set_width(ui_BarHumidity, lv_pct(60));
-    lv_obj_set_height(ui_BarHumidity, lv_pct(80));
-    lv_obj_set_align(ui_BarHumidity, LV_ALIGN_CENTER);
-    lv_obj_add_flag(ui_BarHumidity, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
+    lv_bar_set_range(ui_comp_get_child(ui_Humi, UI_COMP_SENSORKV_VALUEBAR), 20, 90);
 
     //Compensating for LVGL9.1 draw crash with bar/slider max value when top-padding is nonzero and right-padding is 0
-    if(lv_obj_get_style_pad_top(ui_BarHumidity, LV_PART_MAIN) > 0) lv_obj_set_style_pad_right(ui_BarHumidity,
-                                                                                                  lv_obj_get_style_pad_right(ui_BarHumidity, LV_PART_MAIN) + 1, LV_PART_MAIN);
-    ui_LabelHumidity = lv_label_create(ui_SensorContainer1);
-    lv_obj_set_width(ui_LabelHumidity, lv_pct(20));
-    lv_obj_set_height(ui_LabelHumidity, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_LabelHumidity, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_LabelHumidity, "75");
-    lv_obj_add_flag(ui_LabelHumidity, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_set_style_text_align(ui_LabelHumidity, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_LabelHumidity, &lv_font_montserrat_12, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_SensorPanel1 = lv_obj_create(ui_Tab1);
     lv_obj_set_width(ui_SensorPanel1, lv_pct(100));
-    lv_obj_set_height(ui_SensorPanel1, lv_pct(33));
+    lv_obj_set_height(ui_SensorPanel1, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_SensorPanel1, LV_ALIGN_CENTER);
     lv_obj_set_flex_flow(ui_SensorPanel1, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(ui_SensorPanel1, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
@@ -342,502 +269,772 @@ void ui_MainPage_screen_init(void)
     ui_object_set_themeable_style_property(ui_SensorPanel1, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
                                            _ui_theme_alpha_LightGrey);
 
-    ui_SensorTitle3 = lv_obj_create(ui_SensorPanel1);
-    lv_obj_remove_style_all(ui_SensorTitle3);
-    lv_obj_set_height(ui_SensorTitle3, 30);
-    lv_obj_set_width(ui_SensorTitle3, lv_pct(100));
-    lv_obj_set_align(ui_SensorTitle3, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_SensorTitle3, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_SensorTitle3, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
-    lv_obj_remove_flag(ui_SensorTitle3, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    ui_LightLabel = lv_label_create(ui_SensorPanel1);
+    lv_obj_set_height(ui_LightLabel, 30);
+    lv_obj_set_width(ui_LightLabel, lv_pct(97));
+    lv_obj_set_x(ui_LightLabel, -8);
+    lv_obj_set_y(ui_LightLabel, -10);
+    lv_label_set_text(ui_LightLabel, "光照传感器");
+    lv_obj_set_style_text_color(ui_LightLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_LightLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_LightLabel, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_SensorDataNameLabel3 = lv_label_create(ui_SensorTitle3);
-    lv_obj_set_width(ui_SensorDataNameLabel3, lv_pct(97));
-    lv_obj_set_height(ui_SensorDataNameLabel3, lv_pct(100));
-    lv_obj_set_x(ui_SensorDataNameLabel3, -8);
-    lv_obj_set_y(ui_SensorDataNameLabel3, -10);
-    lv_label_set_text(ui_SensorDataNameLabel3, "温度及PH传感器");
-    lv_obj_set_style_text_color(ui_SensorDataNameLabel3, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_SensorDataNameLabel3, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_SensorDataNameLabel3, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_Light = ui_SensorKV_create(ui_SensorPanel1);
+    lv_obj_set_x(ui_Light, 0);
+    lv_obj_set_y(ui_Light, 0);
 
-    ui_SensorContainer3 = lv_obj_create(ui_SensorPanel1);
-    lv_obj_remove_style_all(ui_SensorContainer3);
-    lv_obj_set_height(ui_SensorContainer3, 20);
-    lv_obj_set_width(ui_SensorContainer3, lv_pct(100));
-    lv_obj_set_align(ui_SensorContainer3, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_SensorContainer3, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_SensorContainer3, LV_FLEX_ALIGN_SPACE_AROUND, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
-    lv_obj_add_flag(ui_SensorContainer3, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_remove_flag(ui_SensorContainer3,
-                       LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_CLICK_FOCUSABLE | LV_OBJ_FLAG_SCROLLABLE);    /// Flags
+    lv_label_set_text(ui_comp_get_child(ui_Light, UI_COMP_SENSORKV_KEYLABEL), "光照");
 
-    ui_SensorDataNameLabel4 = lv_label_create(ui_SensorContainer3);
-    lv_obj_set_width(ui_SensorDataNameLabel4, lv_pct(15));
-    lv_obj_set_height(ui_SensorDataNameLabel4, lv_pct(100));
-    lv_label_set_text(ui_SensorDataNameLabel4, "温度");
-    lv_obj_add_flag(ui_SensorDataNameLabel4, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_set_style_text_color(ui_SensorDataNameLabel4, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_SensorDataNameLabel4, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_align(ui_SensorDataNameLabel4, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_SensorDataNameLabel4, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_BarTempture1 = lv_bar_create(ui_SensorContainer3);
-    lv_bar_set_range(ui_BarTempture1, -10, 80);
-    lv_bar_set_value(ui_BarTempture1, 35, LV_ANIM_OFF);
-    lv_bar_set_start_value(ui_BarTempture1, 0, LV_ANIM_OFF);
-    lv_obj_set_width(ui_BarTempture1, lv_pct(60));
-    lv_obj_set_height(ui_BarTempture1, lv_pct(80));
-    lv_obj_set_align(ui_BarTempture1, LV_ALIGN_CENTER);
-    lv_obj_add_flag(ui_BarTempture1, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_remove_flag(ui_BarTempture1, LV_OBJ_FLAG_CLICK_FOCUSABLE | LV_OBJ_FLAG_SNAPPABLE);      /// Flags
+    lv_bar_set_range(ui_comp_get_child(ui_Light, UI_COMP_SENSORKV_VALUEBAR), 0, 100);
 
     //Compensating for LVGL9.1 draw crash with bar/slider max value when top-padding is nonzero and right-padding is 0
-    if(lv_obj_get_style_pad_top(ui_BarTempture1, LV_PART_MAIN) > 0) lv_obj_set_style_pad_right(ui_BarTempture1,
-                                                                                                   lv_obj_get_style_pad_right(ui_BarTempture1, LV_PART_MAIN) + 1, LV_PART_MAIN);
-    ui_LabelTempture1 = lv_label_create(ui_SensorContainer3);
-    lv_obj_set_width(ui_LabelTempture1, lv_pct(20));
-    lv_obj_set_height(ui_LabelTempture1, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_LabelTempture1, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_LabelTempture1, "25");
-    lv_obj_add_flag(ui_LabelTempture1, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_set_style_text_align(ui_LabelTempture1, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_LabelTempture1, &lv_font_montserrat_12, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_SensorContainer4 = lv_obj_create(ui_SensorPanel1);
-    lv_obj_remove_style_all(ui_SensorContainer4);
-    lv_obj_set_height(ui_SensorContainer4, 20);
-    lv_obj_set_width(ui_SensorContainer4, lv_pct(100));
-    lv_obj_set_align(ui_SensorContainer4, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_SensorContainer4, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_SensorContainer4, LV_FLEX_ALIGN_SPACE_AROUND, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
-    lv_obj_add_flag(ui_SensorContainer4, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_remove_flag(ui_SensorContainer4, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    ui_SensorPanel2 = lv_obj_create(ui_Tab1);
+    lv_obj_set_width(ui_SensorPanel2, lv_pct(100));
+    lv_obj_set_height(ui_SensorPanel2, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_SensorPanel2, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_SensorPanel2, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(ui_SensorPanel2, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+    lv_obj_remove_flag(ui_SensorPanel2, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    ui_object_set_themeable_style_property(ui_SensorPanel2, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
+                                           _ui_theme_color_LightGrey);
+    ui_object_set_themeable_style_property(ui_SensorPanel2, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
+                                           _ui_theme_alpha_LightGrey);
 
-    ui_SensorDataNameLabel5 = lv_label_create(ui_SensorContainer4);
-    lv_obj_set_width(ui_SensorDataNameLabel5, lv_pct(15));
-    lv_obj_set_height(ui_SensorDataNameLabel5, lv_pct(100));
-    lv_label_set_text(ui_SensorDataNameLabel5, "湿度");
-    lv_obj_add_flag(ui_SensorDataNameLabel5, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_set_style_text_color(ui_SensorDataNameLabel5, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_SensorDataNameLabel5, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_align(ui_SensorDataNameLabel5, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_SensorDataNameLabel5, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_DissolvedOxygenLabel = lv_label_create(ui_SensorPanel2);
+    lv_obj_set_height(ui_DissolvedOxygenLabel, 30);
+    lv_obj_set_width(ui_DissolvedOxygenLabel, lv_pct(97));
+    lv_obj_set_x(ui_DissolvedOxygenLabel, -8);
+    lv_obj_set_y(ui_DissolvedOxygenLabel, -10);
+    lv_label_set_text(ui_DissolvedOxygenLabel, "溶解氧传感器");
+    lv_obj_set_style_text_color(ui_DissolvedOxygenLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_DissolvedOxygenLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_DissolvedOxygenLabel, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_BarHumidity1 = lv_bar_create(ui_SensorContainer4);
-    lv_bar_set_value(ui_BarHumidity1, 75, LV_ANIM_OFF);
-    lv_bar_set_start_value(ui_BarHumidity1, 0, LV_ANIM_OFF);
-    lv_obj_set_width(ui_BarHumidity1, lv_pct(60));
-    lv_obj_set_height(ui_BarHumidity1, lv_pct(80));
-    lv_obj_set_align(ui_BarHumidity1, LV_ALIGN_CENTER);
-    lv_obj_add_flag(ui_BarHumidity1, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
+    ui_DissolvedOxygen = ui_SensorKV_create(ui_SensorPanel2);
+    lv_obj_set_x(ui_DissolvedOxygen, 0);
+    lv_obj_set_y(ui_DissolvedOxygen, 0);
+
+    lv_label_set_text(ui_comp_get_child(ui_DissolvedOxygen, UI_COMP_SENSORKV_KEYLABEL), "溶解氧");
+
+    lv_bar_set_range(ui_comp_get_child(ui_DissolvedOxygen, UI_COMP_SENSORKV_VALUEBAR), 0, 50);
 
     //Compensating for LVGL9.1 draw crash with bar/slider max value when top-padding is nonzero and right-padding is 0
-    if(lv_obj_get_style_pad_top(ui_BarHumidity1, LV_PART_MAIN) > 0) lv_obj_set_style_pad_right(ui_BarHumidity1,
-                                                                                                   lv_obj_get_style_pad_right(ui_BarHumidity1, LV_PART_MAIN) + 1, LV_PART_MAIN);
-    ui_LabelHumidity1 = lv_label_create(ui_SensorContainer4);
-    lv_obj_set_width(ui_LabelHumidity1, lv_pct(20));
-    lv_obj_set_height(ui_LabelHumidity1, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_LabelHumidity1, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_LabelHumidity1, "75");
-    lv_obj_add_flag(ui_LabelHumidity1, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_set_style_text_align(ui_LabelHumidity1, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_LabelHumidity1, &lv_font_montserrat_12, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_SensorContainer5 = lv_obj_create(ui_SensorPanel1);
-    lv_obj_remove_style_all(ui_SensorContainer5);
-    lv_obj_set_height(ui_SensorContainer5, 20);
-    lv_obj_set_width(ui_SensorContainer5, lv_pct(100));
-    lv_obj_set_align(ui_SensorContainer5, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_SensorContainer5, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_SensorContainer5, LV_FLEX_ALIGN_SPACE_AROUND, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
-    lv_obj_add_flag(ui_SensorContainer5, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_remove_flag(ui_SensorContainer5, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    ui_SensorPanel3 = lv_obj_create(ui_Tab1);
+    lv_obj_set_width(ui_SensorPanel3, lv_pct(100));
+    lv_obj_set_height(ui_SensorPanel3, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_SensorPanel3, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_SensorPanel3, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(ui_SensorPanel3, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+    lv_obj_remove_flag(ui_SensorPanel3, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    ui_object_set_themeable_style_property(ui_SensorPanel3, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
+                                           _ui_theme_color_LightGrey);
+    ui_object_set_themeable_style_property(ui_SensorPanel3, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
+                                           _ui_theme_alpha_LightGrey);
 
-    ui_SensorDataNameLabel6 = lv_label_create(ui_SensorContainer5);
-    lv_obj_set_width(ui_SensorDataNameLabel6, lv_pct(15));
-    lv_obj_set_height(ui_SensorDataNameLabel6, lv_pct(100));
-    lv_label_set_text(ui_SensorDataNameLabel6, "PH");
-    lv_obj_add_flag(ui_SensorDataNameLabel6, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_set_style_text_color(ui_SensorDataNameLabel6, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_SensorDataNameLabel6, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_align(ui_SensorDataNameLabel6, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_SensorDataNameLabel6, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_PHLabel = lv_label_create(ui_SensorPanel3);
+    lv_obj_set_height(ui_PHLabel, 30);
+    lv_obj_set_width(ui_PHLabel, lv_pct(97));
+    lv_obj_set_x(ui_PHLabel, -8);
+    lv_obj_set_y(ui_PHLabel, -10);
+    lv_label_set_text(ui_PHLabel, "PH传感器");
+    lv_obj_set_style_text_color(ui_PHLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_PHLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_PHLabel, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_BarPH1 = lv_bar_create(ui_SensorContainer5);
-    lv_bar_set_range(ui_BarPH1, 0, 14);
-    lv_bar_set_value(ui_BarPH1, 5, LV_ANIM_OFF);
-    lv_bar_set_start_value(ui_BarPH1, 0, LV_ANIM_OFF);
-    lv_obj_set_width(ui_BarPH1, lv_pct(60));
-    lv_obj_set_height(ui_BarPH1, lv_pct(80));
-    lv_obj_set_align(ui_BarPH1, LV_ALIGN_CENTER);
-    lv_obj_add_flag(ui_BarPH1, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
+    ui_PHSensor = ui_SensorKV_create(ui_SensorPanel3);
+    lv_obj_set_x(ui_PHSensor, 0);
+    lv_obj_set_y(ui_PHSensor, 0);
+
+    lv_label_set_text(ui_comp_get_child(ui_PHSensor, UI_COMP_SENSORKV_KEYLABEL), "PH");
+
+    lv_bar_set_range(ui_comp_get_child(ui_PHSensor, UI_COMP_SENSORKV_VALUEBAR), 0, 14);
 
     //Compensating for LVGL9.1 draw crash with bar/slider max value when top-padding is nonzero and right-padding is 0
-    if(lv_obj_get_style_pad_top(ui_BarPH1, LV_PART_MAIN) > 0) lv_obj_set_style_pad_right(ui_BarPH1,
-                                                                                             lv_obj_get_style_pad_right(ui_BarPH1, LV_PART_MAIN) + 1, LV_PART_MAIN);
-    ui_LabelPH1 = lv_label_create(ui_SensorContainer5);
-    lv_obj_set_width(ui_LabelPH1, lv_pct(20));
-    lv_obj_set_height(ui_LabelPH1, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_LabelPH1, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_LabelPH1, "5");
-    lv_obj_add_flag(ui_LabelPH1, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_set_style_text_align(ui_LabelPH1, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_LabelPH1, &lv_font_montserrat_12, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_ControlPanel = lv_obj_create(ui_Tab1);
-    lv_obj_set_width(ui_ControlPanel, lv_pct(100));
-    lv_obj_set_height(ui_ControlPanel, LV_SIZE_CONTENT);    /// 120
-    lv_obj_set_align(ui_ControlPanel, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_ControlPanel, LV_FLEX_FLOW_ROW_WRAP);
-    lv_obj_set_flex_align(ui_ControlPanel, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
-    lv_obj_remove_flag(ui_ControlPanel, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_ControlPanel, lv_color_hex(0x20384B), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_ControlPanel, 40, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_SensorPanel4 = lv_obj_create(ui_Tab1);
+    lv_obj_set_width(ui_SensorPanel4, lv_pct(100));
+    lv_obj_set_height(ui_SensorPanel4, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_SensorPanel4, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_SensorPanel4, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(ui_SensorPanel4, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+    lv_obj_remove_flag(ui_SensorPanel4, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    ui_object_set_themeable_style_property(ui_SensorPanel4, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
+                                           _ui_theme_color_LightGrey);
+    ui_object_set_themeable_style_property(ui_SensorPanel4, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
+                                           _ui_theme_alpha_LightGrey);
 
-    ui_QuickControlerPump = ui_QuickControler_create(ui_ControlPanel);
-    lv_obj_set_x(ui_QuickControlerPump, 0);
-    lv_obj_set_y(ui_QuickControlerPump, 0);
+    ui_TurbidityLabel = lv_label_create(ui_SensorPanel4);
+    lv_obj_set_height(ui_TurbidityLabel, 30);
+    lv_obj_set_width(ui_TurbidityLabel, lv_pct(97));
+    lv_obj_set_x(ui_TurbidityLabel, -8);
+    lv_obj_set_y(ui_TurbidityLabel, -10);
+    lv_label_set_text(ui_TurbidityLabel, "水体浊度传感器");
+    lv_obj_set_style_text_color(ui_TurbidityLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_TurbidityLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_TurbidityLabel, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    lv_image_set_src(ui_comp_get_child(ui_QuickControlerPump, UI_COMP_QUICKCONTROLER_TAB1IMAGE1), &ui__temporary_image);
-    lv_image_set_scale(ui_comp_get_child(ui_QuickControlerPump, UI_COMP_QUICKCONTROLER_TAB1IMAGE1), 128);
+    ui_Turbidity = ui_SensorKV_create(ui_SensorPanel4);
+    lv_obj_set_x(ui_Turbidity, 0);
+    lv_obj_set_y(ui_Turbidity, 0);
 
+    lv_label_set_text(ui_comp_get_child(ui_Turbidity, UI_COMP_SENSORKV_KEYLABEL), "浊度");
 
+    lv_bar_set_range(ui_comp_get_child(ui_Turbidity, UI_COMP_SENSORKV_VALUEBAR), 0, 1000);
 
-    ui_QuickControlerFertilizer = ui_QuickControler_create(ui_ControlPanel);
-    lv_obj_set_x(ui_QuickControlerFertilizer, 0);
-    lv_obj_set_y(ui_QuickControlerFertilizer, 0);
-
-    lv_image_set_src(ui_comp_get_child(ui_QuickControlerFertilizer, UI_COMP_QUICKCONTROLER_TAB1IMAGE1),
-                     &ui__temporary_image);
-
-
-
-    ui_QuickControlerPesticide = ui_QuickControler_create(ui_ControlPanel);
-    lv_obj_set_x(ui_QuickControlerPesticide, 0);
-    lv_obj_set_y(ui_QuickControlerPesticide, 0);
-
-    lv_image_set_src(ui_comp_get_child(ui_QuickControlerPesticide, UI_COMP_QUICKCONTROLER_TAB1IMAGE1),
-                     &ui__temporary_image);
-
-
+    //Compensating for LVGL9.1 draw crash with bar/slider max value when top-padding is nonzero and right-padding is 0
 
     ui_Tab2 = lv_tabview_add_tab(ui_TabView, "数据");
     lv_obj_set_flex_flow(ui_Tab2, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(ui_Tab2, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
     lv_obj_set_scrollbar_mode(ui_Tab2, LV_SCROLLBAR_MODE_OFF);
 
-    ui_TempHumiPanel2 = lv_obj_create(ui_Tab2);
-    lv_obj_set_width(ui_TempHumiPanel2, lv_pct(100));
-    lv_obj_set_height(ui_TempHumiPanel2, lv_pct(23));
-    lv_obj_set_align(ui_TempHumiPanel2, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_TempHumiPanel2, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_flex_align(ui_TempHumiPanel2, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
-    lv_obj_remove_flag(ui_TempHumiPanel2, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    ui_object_set_themeable_style_property(ui_TempHumiPanel2, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
+    ui_TempChart = lv_obj_create(ui_Tab2);
+    lv_obj_set_width(ui_TempChart, lv_pct(100));
+    lv_obj_set_height(ui_TempChart, LV_SIZE_CONTENT);    /// 23
+    lv_obj_set_align(ui_TempChart, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_TempChart, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(ui_TempChart, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
+    lv_obj_remove_flag(ui_TempChart, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    ui_object_set_themeable_style_property(ui_TempChart, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
                                            _ui_theme_color_LightGrey);
-    ui_object_set_themeable_style_property(ui_TempHumiPanel2, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
+    ui_object_set_themeable_style_property(ui_TempChart, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
                                            _ui_theme_alpha_LightGrey);
-    lv_obj_set_style_pad_left(ui_TempHumiPanel2, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_right(ui_TempHumiPanel2, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_top(ui_TempHumiPanel2, 6, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_bottom(ui_TempHumiPanel2, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_left(ui_TempChart, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_TempChart, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_TempChart, 6, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_TempChart, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_SensorTitle2 = lv_obj_create(ui_TempHumiPanel2);
-    lv_obj_remove_style_all(ui_SensorTitle2);
-    lv_obj_set_height(ui_SensorTitle2, 20);
-    lv_obj_set_width(ui_SensorTitle2, lv_pct(100));
-    lv_obj_set_align(ui_SensorTitle2, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_SensorTitle2, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_SensorTitle2, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
-    lv_obj_add_flag(ui_SensorTitle2, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_remove_flag(ui_SensorTitle2, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    ui_ChartTitle = lv_obj_create(ui_TempChart);
+    lv_obj_remove_style_all(ui_ChartTitle);
+    lv_obj_set_height(ui_ChartTitle, 20);
+    lv_obj_set_width(ui_ChartTitle, lv_pct(100));
+    lv_obj_set_align(ui_ChartTitle, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_ChartTitle, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_ChartTitle, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
+    lv_obj_add_flag(ui_ChartTitle, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
+    lv_obj_remove_flag(ui_ChartTitle, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
 
-    ui_SensorDataNameLabel9 = lv_label_create(ui_SensorTitle2);
-    lv_obj_set_width(ui_SensorDataNameLabel9, lv_pct(50));
-    lv_obj_set_height(ui_SensorDataNameLabel9, lv_pct(100));
-    lv_label_set_long_mode(ui_SensorDataNameLabel9, LV_LABEL_LONG_DOT);
-    lv_label_set_text(ui_SensorDataNameLabel9, "光照传感器");
-    lv_obj_add_flag(ui_SensorDataNameLabel9, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_set_style_text_color(ui_SensorDataNameLabel9, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_SensorDataNameLabel9, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_SensorDataNameLabel9, &lv_font_montserrat_8, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_SensorNameLabel = lv_label_create(ui_ChartTitle);
+    lv_obj_set_width(ui_SensorNameLabel, lv_pct(50));
+    lv_obj_set_height(ui_SensorNameLabel, lv_pct(100));
+    lv_label_set_long_mode(ui_SensorNameLabel, LV_LABEL_LONG_DOT);
+    lv_label_set_text(ui_SensorNameLabel, "温度传感器");
+    lv_obj_add_flag(ui_SensorNameLabel, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
+    lv_obj_set_style_text_color(ui_SensorNameLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_SensorNameLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_SensorNameLabel, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_SensorDataLabel8 = lv_label_create(ui_SensorTitle2);
-    lv_obj_set_width(ui_SensorDataLabel8, lv_pct(20));
-    lv_obj_set_height(ui_SensorDataLabel8, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_SensorDataLabel8, LV_ALIGN_RIGHT_MID);
-    lv_label_set_long_mode(ui_SensorDataLabel8, LV_LABEL_LONG_CLIP);
-    lv_label_set_text(ui_SensorDataLabel8, "LUX");
-    lv_obj_add_flag(ui_SensorDataLabel8, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_set_style_text_align(ui_SensorDataLabel8, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_SensorDataLabel8, &lv_font_montserrat_12, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_SensorUnitLabel = lv_label_create(ui_ChartTitle);
+    lv_obj_set_width(ui_SensorUnitLabel, lv_pct(20));
+    lv_obj_set_height(ui_SensorUnitLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_SensorUnitLabel, LV_ALIGN_RIGHT_MID);
+    lv_label_set_long_mode(ui_SensorUnitLabel, LV_LABEL_LONG_CLIP);
+    lv_label_set_text(ui_SensorUnitLabel, "°C");
+    lv_obj_add_flag(ui_SensorUnitLabel, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
+    lv_obj_set_style_text_align(ui_SensorUnitLabel, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_SensorUnitLabel, &lv_font_montserrat_12, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_Container7 = lv_obj_create(ui_TempHumiPanel2);
-    lv_obj_remove_style_all(ui_Container7);
-    lv_obj_set_height(ui_Container7, 24);
-    lv_obj_set_width(ui_Container7, lv_pct(100));
-    lv_obj_set_align(ui_Container7, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_Container7, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_Container7, LV_FLEX_ALIGN_SPACE_AROUND, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-    lv_obj_add_flag(ui_Container7, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_remove_flag(ui_Container7, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    ui_Chart = lv_chart_create(ui_TempChart);
+    lv_obj_set_height(ui_Chart, 150);
+    lv_obj_set_width(ui_Chart, lv_pct(85));
+    lv_obj_set_align(ui_Chart, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_Chart, LV_OBJ_FLAG_OVERFLOW_VISIBLE);     /// Flags
+    lv_obj_remove_flag(ui_Chart, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_add_flag(ui_Chart, LV_OBJ_FLAG_OVERFLOW_VISIBLE);      //make scales visible - Should it be forced to True?
+    //lv_obj_remove_flag( ui_Chart, LV_OBJ_FLAG_SCROLLABLE );    //no chart-zoom in LVGL9 - Shouldn't it be forced to False?
+    lv_chart_set_type(ui_Chart, LV_CHART_TYPE_LINE);
 
-    ui_Label8 = lv_label_create(ui_Container7);
-    lv_obj_set_width(ui_Label8, lv_pct(15));
-    lv_obj_set_height(ui_Label8, lv_pct(100));
-    lv_label_set_text(ui_Label8, "光照");
-    lv_obj_add_flag(ui_Label8, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_set_style_text_color(ui_Label8, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_Label8, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_Label8, &lv_font_montserrat_8, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_BarLight = lv_bar_create(ui_Container7);
-    lv_bar_set_range(ui_BarLight, 0, 10000);
-    lv_bar_set_value(ui_BarLight, 5000, LV_ANIM_OFF);
-    lv_bar_set_start_value(ui_BarLight, 0, LV_ANIM_OFF);
-    lv_obj_set_height(ui_BarLight, 16);
-    lv_obj_set_width(ui_BarLight, lv_pct(60));
-    lv_obj_set_align(ui_BarLight, LV_ALIGN_CENTER);
-    lv_obj_add_flag(ui_BarLight, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-
-    //Compensating for LVGL9.1 draw crash with bar/slider max value when top-padding is nonzero and right-padding is 0
-    if(lv_obj_get_style_pad_top(ui_BarLight, LV_PART_MAIN) > 0) lv_obj_set_style_pad_right(ui_BarLight,
-                                                                                               lv_obj_get_style_pad_right(ui_BarLight, LV_PART_MAIN) + 1, LV_PART_MAIN);
-    ui_LabelLight = lv_label_create(ui_Container7);
-    lv_obj_set_width(ui_LabelLight, lv_pct(20));
-    lv_obj_set_height(ui_LabelLight, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_LabelLight, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_LabelLight, "5000");
-    lv_obj_add_flag(ui_LabelLight, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_set_style_text_align(ui_LabelLight, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_ControlPanel2 = lv_obj_create(ui_Tab2);
-    lv_obj_set_width(ui_ControlPanel2, lv_pct(100));
-    lv_obj_set_height(ui_ControlPanel2, LV_SIZE_CONTENT);    /// 120
-    lv_obj_set_align(ui_ControlPanel2, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_ControlPanel2, LV_FLEX_FLOW_ROW_WRAP);
-    lv_obj_set_flex_align(ui_ControlPanel2, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
-    lv_obj_remove_flag(ui_ControlPanel2, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_ControlPanel2, lv_color_hex(0x20384B), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_ControlPanel2, 40, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_QuickControlerLight = ui_QuickControler_create(ui_ControlPanel2);
-    lv_obj_set_x(ui_QuickControlerLight, 0);
-    lv_obj_set_y(ui_QuickControlerLight, 0);
-
-    lv_image_set_src(ui_comp_get_child(ui_QuickControlerLight, UI_COMP_QUICKCONTROLER_TAB1IMAGE1), &ui__temporary_image);
-
-
-
-    ui_QuickControlerCurlDoor = ui_QuickControler_create(ui_ControlPanel2);
-    lv_obj_set_x(ui_QuickControlerCurlDoor, 0);
-    lv_obj_set_y(ui_QuickControlerCurlDoor, 0);
-
-    lv_image_set_src(ui_comp_get_child(ui_QuickControlerCurlDoor, UI_COMP_QUICKCONTROLER_TAB1IMAGE1), &ui__temporary_image);
+    ui_Chart_Xaxis = lv_scale_create(ui_Chart);
+    lv_scale_set_mode(ui_Chart_Xaxis, LV_SCALE_MODE_HORIZONTAL_BOTTOM);
+    lv_obj_set_size(ui_Chart_Xaxis, lv_pct(100), 50);
+    lv_obj_set_align(ui_Chart_Xaxis, LV_ALIGN_BOTTOM_MID);
+    lv_obj_set_y(ui_Chart_Xaxis, 50 + lv_obj_get_style_pad_bottom(ui_Chart,
+                                                                  LV_PART_MAIN) + lv_obj_get_style_border_width(ui_Chart, LV_PART_MAIN));
+    lv_obj_set_style_line_width(ui_Chart_Xaxis, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_Chart_Xaxis, 1, LV_PART_ITEMS);   //LVGL-9.1 ticks are thicker by default
+    lv_obj_set_style_line_width(ui_Chart_Xaxis, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_Chart_Xaxis, 5, LV_PART_ITEMS);      //minor tick length
+    lv_obj_set_style_length(ui_Chart_Xaxis, 10, LV_PART_INDICATOR);      //major tick length
+    lv_scale_set_range(ui_Chart_Xaxis, 0, 5 > 0 ? 5 - 1 : 0);
+    lv_scale_set_total_tick_count(ui_Chart_Xaxis, (5 > 0 ? 5 - 1 : 0) * 2 + 1);
+    lv_scale_set_major_tick_every(ui_Chart_Xaxis, 2 >= 1 ? 2 : 1);
+    ui_Chart_Yaxis1 = lv_scale_create(ui_Chart);
+    lv_scale_set_mode(ui_Chart_Yaxis1, LV_SCALE_MODE_VERTICAL_LEFT);
+    lv_obj_set_size(ui_Chart_Yaxis1, 50, lv_pct(100));
+    lv_obj_set_align(ui_Chart_Yaxis1, LV_ALIGN_LEFT_MID);
+    lv_obj_set_x(ui_Chart_Yaxis1, -50 - lv_obj_get_style_pad_left(ui_Chart,
+                                                                  LV_PART_MAIN) - lv_obj_get_style_border_width(ui_Chart, LV_PART_MAIN) + 2);
+    lv_obj_set_style_line_width(ui_Chart_Yaxis1, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_Chart_Yaxis1, 1, LV_PART_ITEMS);
+    lv_obj_set_style_line_width(ui_Chart_Yaxis1, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_Chart_Yaxis1, 5, LV_PART_ITEMS);   //minor tick length
+    lv_obj_set_style_length(ui_Chart_Yaxis1, 10, LV_PART_INDICATOR);   //major tick length
+    lv_scale_set_total_tick_count(ui_Chart_Yaxis1, (5 > 0 ? 5 - 1 : 0) * 2 + 1);
+    lv_scale_set_major_tick_every(ui_Chart_Yaxis1, 2 >= 1 ? 2 : 1);
+    ui_Chart_Yaxis2 = lv_scale_create(ui_Chart);
+    lv_scale_set_mode(ui_Chart_Yaxis2, LV_SCALE_MODE_VERTICAL_RIGHT);
+    lv_obj_set_size(ui_Chart_Yaxis2, 25, lv_pct(100));
+    lv_obj_set_align(ui_Chart_Yaxis2, LV_ALIGN_RIGHT_MID);
+    lv_obj_set_x(ui_Chart_Yaxis2, 25 + lv_obj_get_style_pad_right(ui_Chart,
+                                                                  LV_PART_MAIN) + lv_obj_get_style_border_width(ui_Chart, LV_PART_MAIN) + 1);
+    lv_obj_set_style_line_width(ui_Chart_Yaxis2, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_Chart_Yaxis2, 1, LV_PART_ITEMS);
+    lv_obj_set_style_line_width(ui_Chart_Yaxis2, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_Chart_Yaxis2, 5, LV_PART_ITEMS);   //minor tick length
+    lv_obj_set_style_length(ui_Chart_Yaxis2, 10, LV_PART_INDICATOR);   //major tick length
+    lv_scale_set_total_tick_count(ui_Chart_Yaxis2, (5 > 0 ? 5 - 1 : 0) * 2 + 1);
+    lv_scale_set_major_tick_every(ui_Chart_Yaxis2, 2 >= 1 ? 2 : 1);
+    lv_chart_series_t * ui_Chart_series_1 = lv_chart_add_series(ui_Chart, lv_color_hex(0x808080), LV_CHART_AXIS_PRIMARY_Y);
+    static lv_coord_t ui_Chart_series_1_array[] = { 0, 10, 20, 40, 80, 80, 40, 20, 10, 0 };
+    lv_chart_set_ext_y_array(ui_Chart, ui_Chart_series_1, ui_Chart_series_1_array);
 
 
 
+    //This workaround (an invisible outline) is needed because without it chart overflow-visible doesn't work in LVGL-9.1
+    lv_obj_set_style_outline_pad(ui_Chart, LV_MAX3(50, 50, 25),
+                                 LV_PART_MAIN | LV_STATE_DEFAULT);   //workaround for ineffective 'overflow visible' flag
+    lv_obj_set_style_outline_width(ui_Chart, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_HumiChart = lv_obj_create(ui_Tab2);
+    lv_obj_set_width(ui_HumiChart, lv_pct(100));
+    lv_obj_set_height(ui_HumiChart, LV_SIZE_CONTENT);    /// 23
+    lv_obj_set_align(ui_HumiChart, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_HumiChart, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(ui_HumiChart, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
+    lv_obj_remove_flag(ui_HumiChart, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    ui_object_set_themeable_style_property(ui_HumiChart, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
+                                           _ui_theme_color_LightGrey);
+    ui_object_set_themeable_style_property(ui_HumiChart, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
+                                           _ui_theme_alpha_LightGrey);
+    lv_obj_set_style_pad_left(ui_HumiChart, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_HumiChart, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_HumiChart, 6, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_HumiChart, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_ChartTitle1 = lv_obj_create(ui_HumiChart);
+    lv_obj_remove_style_all(ui_ChartTitle1);
+    lv_obj_set_height(ui_ChartTitle1, 20);
+    lv_obj_set_width(ui_ChartTitle1, lv_pct(100));
+    lv_obj_set_align(ui_ChartTitle1, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_ChartTitle1, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_ChartTitle1, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
+    lv_obj_add_flag(ui_ChartTitle1, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
+    lv_obj_remove_flag(ui_ChartTitle1, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+
+    ui_SensorNameLabel1 = lv_label_create(ui_ChartTitle1);
+    lv_obj_set_width(ui_SensorNameLabel1, lv_pct(50));
+    lv_obj_set_height(ui_SensorNameLabel1, lv_pct(100));
+    lv_label_set_long_mode(ui_SensorNameLabel1, LV_LABEL_LONG_DOT);
+    lv_label_set_text(ui_SensorNameLabel1, "湿度传感器");
+    lv_obj_add_flag(ui_SensorNameLabel1, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
+    lv_obj_set_style_text_color(ui_SensorNameLabel1, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_SensorNameLabel1, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_SensorNameLabel1, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_SensorUnitLabel1 = lv_label_create(ui_ChartTitle1);
+    lv_obj_set_width(ui_SensorUnitLabel1, lv_pct(20));
+    lv_obj_set_height(ui_SensorUnitLabel1, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_SensorUnitLabel1, LV_ALIGN_RIGHT_MID);
+    lv_label_set_long_mode(ui_SensorUnitLabel1, LV_LABEL_LONG_CLIP);
+    lv_label_set_text(ui_SensorUnitLabel1, "%RH");
+    lv_obj_add_flag(ui_SensorUnitLabel1, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
+    lv_obj_set_style_text_align(ui_SensorUnitLabel1, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_SensorUnitLabel1, &lv_font_montserrat_12, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_Chart7 = lv_chart_create(ui_HumiChart);
+    lv_obj_set_height(ui_Chart7, 150);
+    lv_obj_set_width(ui_Chart7, lv_pct(85));
+    lv_obj_set_align(ui_Chart7, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_Chart7, LV_OBJ_FLAG_OVERFLOW_VISIBLE);     /// Flags
+    lv_obj_remove_flag(ui_Chart7, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_add_flag(ui_Chart7, LV_OBJ_FLAG_OVERFLOW_VISIBLE);      //make scales visible - Should it be forced to True?
+    //lv_obj_remove_flag( ui_Chart7, LV_OBJ_FLAG_SCROLLABLE );    //no chart-zoom in LVGL9 - Shouldn't it be forced to False?
+    lv_chart_set_type(ui_Chart7, LV_CHART_TYPE_LINE);
+
+    ui_Chart7_Xaxis = lv_scale_create(ui_Chart7);
+    lv_scale_set_mode(ui_Chart7_Xaxis, LV_SCALE_MODE_HORIZONTAL_BOTTOM);
+    lv_obj_set_size(ui_Chart7_Xaxis, lv_pct(100), 50);
+    lv_obj_set_align(ui_Chart7_Xaxis, LV_ALIGN_BOTTOM_MID);
+    lv_obj_set_y(ui_Chart7_Xaxis, 50 + lv_obj_get_style_pad_bottom(ui_Chart7,
+                                                                   LV_PART_MAIN) + lv_obj_get_style_border_width(ui_Chart7, LV_PART_MAIN));
+    lv_obj_set_style_line_width(ui_Chart7_Xaxis, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_Chart7_Xaxis, 1, LV_PART_ITEMS);   //LVGL-9.1 ticks are thicker by default
+    lv_obj_set_style_line_width(ui_Chart7_Xaxis, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_Chart7_Xaxis, 5, LV_PART_ITEMS);      //minor tick length
+    lv_obj_set_style_length(ui_Chart7_Xaxis, 10, LV_PART_INDICATOR);      //major tick length
+    lv_scale_set_range(ui_Chart7_Xaxis, 0, 5 > 0 ? 5 - 1 : 0);
+    lv_scale_set_total_tick_count(ui_Chart7_Xaxis, (5 > 0 ? 5 - 1 : 0) * 2 + 1);
+    lv_scale_set_major_tick_every(ui_Chart7_Xaxis, 2 >= 1 ? 2 : 1);
+    ui_Chart7_Yaxis1 = lv_scale_create(ui_Chart7);
+    lv_scale_set_mode(ui_Chart7_Yaxis1, LV_SCALE_MODE_VERTICAL_LEFT);
+    lv_obj_set_size(ui_Chart7_Yaxis1, 50, lv_pct(100));
+    lv_obj_set_align(ui_Chart7_Yaxis1, LV_ALIGN_LEFT_MID);
+    lv_obj_set_x(ui_Chart7_Yaxis1, -50 - lv_obj_get_style_pad_left(ui_Chart7,
+                                                                   LV_PART_MAIN) - lv_obj_get_style_border_width(ui_Chart7, LV_PART_MAIN) + 2);
+    lv_obj_set_style_line_width(ui_Chart7_Yaxis1, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_Chart7_Yaxis1, 1, LV_PART_ITEMS);
+    lv_obj_set_style_line_width(ui_Chart7_Yaxis1, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_Chart7_Yaxis1, 5, LV_PART_ITEMS);   //minor tick length
+    lv_obj_set_style_length(ui_Chart7_Yaxis1, 10, LV_PART_INDICATOR);   //major tick length
+    lv_scale_set_total_tick_count(ui_Chart7_Yaxis1, (5 > 0 ? 5 - 1 : 0) * 2 + 1);
+    lv_scale_set_major_tick_every(ui_Chart7_Yaxis1, 2 >= 1 ? 2 : 1);
+    ui_Chart7_Yaxis2 = lv_scale_create(ui_Chart7);
+    lv_scale_set_mode(ui_Chart7_Yaxis2, LV_SCALE_MODE_VERTICAL_RIGHT);
+    lv_obj_set_size(ui_Chart7_Yaxis2, 25, lv_pct(100));
+    lv_obj_set_align(ui_Chart7_Yaxis2, LV_ALIGN_RIGHT_MID);
+    lv_obj_set_x(ui_Chart7_Yaxis2, 25 + lv_obj_get_style_pad_right(ui_Chart7,
+                                                                   LV_PART_MAIN) + lv_obj_get_style_border_width(ui_Chart7, LV_PART_MAIN) + 1);
+    lv_obj_set_style_line_width(ui_Chart7_Yaxis2, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_Chart7_Yaxis2, 1, LV_PART_ITEMS);
+    lv_obj_set_style_line_width(ui_Chart7_Yaxis2, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_Chart7_Yaxis2, 5, LV_PART_ITEMS);   //minor tick length
+    lv_obj_set_style_length(ui_Chart7_Yaxis2, 10, LV_PART_INDICATOR);   //major tick length
+    lv_scale_set_total_tick_count(ui_Chart7_Yaxis2, (5 > 0 ? 5 - 1 : 0) * 2 + 1);
+    lv_scale_set_major_tick_every(ui_Chart7_Yaxis2, 2 >= 1 ? 2 : 1);
+    lv_chart_series_t * ui_Chart7_series_1 = lv_chart_add_series(ui_Chart7, lv_color_hex(0x808080),
+                                                                 LV_CHART_AXIS_PRIMARY_Y);
+    static lv_coord_t ui_Chart7_series_1_array[] = { 0, 10, 20, 40, 80, 80, 40, 20, 10, 0 };
+    lv_chart_set_ext_y_array(ui_Chart7, ui_Chart7_series_1, ui_Chart7_series_1_array);
+
+
+
+    //This workaround (an invisible outline) is needed because without it chart overflow-visible doesn't work in LVGL-9.1
+    lv_obj_set_style_outline_pad(ui_Chart7, LV_MAX3(50, 50, 25),
+                                 LV_PART_MAIN | LV_STATE_DEFAULT);   //workaround for ineffective 'overflow visible' flag
+    lv_obj_set_style_outline_width(ui_Chart7, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_LightChart = lv_obj_create(ui_Tab2);
+    lv_obj_set_width(ui_LightChart, lv_pct(100));
+    lv_obj_set_height(ui_LightChart, LV_SIZE_CONTENT);    /// 23
+    lv_obj_set_align(ui_LightChart, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_LightChart, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(ui_LightChart, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
+    lv_obj_remove_flag(ui_LightChart, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    ui_object_set_themeable_style_property(ui_LightChart, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
+                                           _ui_theme_color_LightGrey);
+    ui_object_set_themeable_style_property(ui_LightChart, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
+                                           _ui_theme_alpha_LightGrey);
+    lv_obj_set_style_pad_left(ui_LightChart, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_LightChart, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_LightChart, 6, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_LightChart, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_ChartTitle2 = lv_obj_create(ui_LightChart);
+    lv_obj_remove_style_all(ui_ChartTitle2);
+    lv_obj_set_height(ui_ChartTitle2, 20);
+    lv_obj_set_width(ui_ChartTitle2, lv_pct(100));
+    lv_obj_set_align(ui_ChartTitle2, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_ChartTitle2, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_ChartTitle2, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
+    lv_obj_add_flag(ui_ChartTitle2, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
+    lv_obj_remove_flag(ui_ChartTitle2, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+
+    ui_SensorNameLabel2 = lv_label_create(ui_ChartTitle2);
+    lv_obj_set_width(ui_SensorNameLabel2, lv_pct(50));
+    lv_obj_set_height(ui_SensorNameLabel2, lv_pct(100));
+    lv_label_set_long_mode(ui_SensorNameLabel2, LV_LABEL_LONG_DOT);
+    lv_label_set_text(ui_SensorNameLabel2, "光照传感器");
+    lv_obj_add_flag(ui_SensorNameLabel2, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
+    lv_obj_set_style_text_color(ui_SensorNameLabel2, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_SensorNameLabel2, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_SensorNameLabel2, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_SensorUnitLabel2 = lv_label_create(ui_ChartTitle2);
+    lv_obj_set_width(ui_SensorUnitLabel2, lv_pct(20));
+    lv_obj_set_height(ui_SensorUnitLabel2, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_SensorUnitLabel2, LV_ALIGN_RIGHT_MID);
+    lv_label_set_long_mode(ui_SensorUnitLabel2, LV_LABEL_LONG_CLIP);
+    lv_label_set_text(ui_SensorUnitLabel2, "LUX");
+    lv_obj_add_flag(ui_SensorUnitLabel2, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
+    lv_obj_set_style_text_align(ui_SensorUnitLabel2, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_SensorUnitLabel2, &lv_font_montserrat_12, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_Chart8 = lv_chart_create(ui_LightChart);
+    lv_obj_set_height(ui_Chart8, 150);
+    lv_obj_set_width(ui_Chart8, lv_pct(85));
+    lv_obj_set_align(ui_Chart8, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_Chart8, LV_OBJ_FLAG_OVERFLOW_VISIBLE);     /// Flags
+    lv_obj_remove_flag(ui_Chart8, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_add_flag(ui_Chart8, LV_OBJ_FLAG_OVERFLOW_VISIBLE);      //make scales visible - Should it be forced to True?
+    //lv_obj_remove_flag( ui_Chart8, LV_OBJ_FLAG_SCROLLABLE );    //no chart-zoom in LVGL9 - Shouldn't it be forced to False?
+    lv_chart_set_type(ui_Chart8, LV_CHART_TYPE_LINE);
+
+    ui_Chart8_Xaxis = lv_scale_create(ui_Chart8);
+    lv_scale_set_mode(ui_Chart8_Xaxis, LV_SCALE_MODE_HORIZONTAL_BOTTOM);
+    lv_obj_set_size(ui_Chart8_Xaxis, lv_pct(100), 50);
+    lv_obj_set_align(ui_Chart8_Xaxis, LV_ALIGN_BOTTOM_MID);
+    lv_obj_set_y(ui_Chart8_Xaxis, 50 + lv_obj_get_style_pad_bottom(ui_Chart8,
+                                                                   LV_PART_MAIN) + lv_obj_get_style_border_width(ui_Chart8, LV_PART_MAIN));
+    lv_obj_set_style_line_width(ui_Chart8_Xaxis, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_Chart8_Xaxis, 1, LV_PART_ITEMS);   //LVGL-9.1 ticks are thicker by default
+    lv_obj_set_style_line_width(ui_Chart8_Xaxis, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_Chart8_Xaxis, 5, LV_PART_ITEMS);      //minor tick length
+    lv_obj_set_style_length(ui_Chart8_Xaxis, 10, LV_PART_INDICATOR);      //major tick length
+    lv_scale_set_range(ui_Chart8_Xaxis, 0, 5 > 0 ? 5 - 1 : 0);
+    lv_scale_set_total_tick_count(ui_Chart8_Xaxis, (5 > 0 ? 5 - 1 : 0) * 2 + 1);
+    lv_scale_set_major_tick_every(ui_Chart8_Xaxis, 2 >= 1 ? 2 : 1);
+    ui_Chart8_Yaxis1 = lv_scale_create(ui_Chart8);
+    lv_scale_set_mode(ui_Chart8_Yaxis1, LV_SCALE_MODE_VERTICAL_LEFT);
+    lv_obj_set_size(ui_Chart8_Yaxis1, 50, lv_pct(100));
+    lv_obj_set_align(ui_Chart8_Yaxis1, LV_ALIGN_LEFT_MID);
+    lv_obj_set_x(ui_Chart8_Yaxis1, -50 - lv_obj_get_style_pad_left(ui_Chart8,
+                                                                   LV_PART_MAIN) - lv_obj_get_style_border_width(ui_Chart8, LV_PART_MAIN) + 2);
+    lv_obj_set_style_line_width(ui_Chart8_Yaxis1, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_Chart8_Yaxis1, 1, LV_PART_ITEMS);
+    lv_obj_set_style_line_width(ui_Chart8_Yaxis1, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_Chart8_Yaxis1, 5, LV_PART_ITEMS);   //minor tick length
+    lv_obj_set_style_length(ui_Chart8_Yaxis1, 10, LV_PART_INDICATOR);   //major tick length
+    lv_scale_set_total_tick_count(ui_Chart8_Yaxis1, (5 > 0 ? 5 - 1 : 0) * 2 + 1);
+    lv_scale_set_major_tick_every(ui_Chart8_Yaxis1, 2 >= 1 ? 2 : 1);
+    ui_Chart8_Yaxis2 = lv_scale_create(ui_Chart8);
+    lv_scale_set_mode(ui_Chart8_Yaxis2, LV_SCALE_MODE_VERTICAL_RIGHT);
+    lv_obj_set_size(ui_Chart8_Yaxis2, 25, lv_pct(100));
+    lv_obj_set_align(ui_Chart8_Yaxis2, LV_ALIGN_RIGHT_MID);
+    lv_obj_set_x(ui_Chart8_Yaxis2, 25 + lv_obj_get_style_pad_right(ui_Chart8,
+                                                                   LV_PART_MAIN) + lv_obj_get_style_border_width(ui_Chart8, LV_PART_MAIN) + 1);
+    lv_obj_set_style_line_width(ui_Chart8_Yaxis2, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_Chart8_Yaxis2, 1, LV_PART_ITEMS);
+    lv_obj_set_style_line_width(ui_Chart8_Yaxis2, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_Chart8_Yaxis2, 5, LV_PART_ITEMS);   //minor tick length
+    lv_obj_set_style_length(ui_Chart8_Yaxis2, 10, LV_PART_INDICATOR);   //major tick length
+    lv_scale_set_total_tick_count(ui_Chart8_Yaxis2, (5 > 0 ? 5 - 1 : 0) * 2 + 1);
+    lv_scale_set_major_tick_every(ui_Chart8_Yaxis2, 2 >= 1 ? 2 : 1);
+    lv_chart_series_t * ui_Chart8_series_1 = lv_chart_add_series(ui_Chart8, lv_color_hex(0x808080),
+                                                                 LV_CHART_AXIS_PRIMARY_Y);
+    static lv_coord_t ui_Chart8_series_1_array[] = { 0, 10, 20, 40, 80, 80, 40, 20, 10, 0 };
+    lv_chart_set_ext_y_array(ui_Chart8, ui_Chart8_series_1, ui_Chart8_series_1_array);
+
+
+
+    //This workaround (an invisible outline) is needed because without it chart overflow-visible doesn't work in LVGL-9.1
+    lv_obj_set_style_outline_pad(ui_Chart8, LV_MAX3(50, 50, 25),
+                                 LV_PART_MAIN | LV_STATE_DEFAULT);   //workaround for ineffective 'overflow visible' flag
+    lv_obj_set_style_outline_width(ui_Chart8, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_DissolvedOxygenChart = lv_obj_create(ui_Tab2);
+    lv_obj_set_width(ui_DissolvedOxygenChart, lv_pct(100));
+    lv_obj_set_height(ui_DissolvedOxygenChart, LV_SIZE_CONTENT);    /// 23
+    lv_obj_set_align(ui_DissolvedOxygenChart, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_DissolvedOxygenChart, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(ui_DissolvedOxygenChart, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
+    lv_obj_remove_flag(ui_DissolvedOxygenChart, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    ui_object_set_themeable_style_property(ui_DissolvedOxygenChart, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
+                                           _ui_theme_color_LightGrey);
+    ui_object_set_themeable_style_property(ui_DissolvedOxygenChart, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
+                                           _ui_theme_alpha_LightGrey);
+    lv_obj_set_style_pad_left(ui_DissolvedOxygenChart, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_DissolvedOxygenChart, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_DissolvedOxygenChart, 6, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_DissolvedOxygenChart, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_ChartTitle3 = lv_obj_create(ui_DissolvedOxygenChart);
+    lv_obj_remove_style_all(ui_ChartTitle3);
+    lv_obj_set_height(ui_ChartTitle3, 20);
+    lv_obj_set_width(ui_ChartTitle3, lv_pct(100));
+    lv_obj_set_align(ui_ChartTitle3, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_ChartTitle3, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_ChartTitle3, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
+    lv_obj_add_flag(ui_ChartTitle3, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
+    lv_obj_remove_flag(ui_ChartTitle3, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+
+    ui_SensorNameLabel3 = lv_label_create(ui_ChartTitle3);
+    lv_obj_set_width(ui_SensorNameLabel3, lv_pct(50));
+    lv_obj_set_height(ui_SensorNameLabel3, lv_pct(100));
+    lv_label_set_long_mode(ui_SensorNameLabel3, LV_LABEL_LONG_DOT);
+    lv_label_set_text(ui_SensorNameLabel3, "溶解氧传感器");
+    lv_obj_add_flag(ui_SensorNameLabel3, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
+    lv_obj_set_style_text_color(ui_SensorNameLabel3, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_SensorNameLabel3, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_SensorNameLabel3, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_SensorUnitLabel3 = lv_label_create(ui_ChartTitle3);
+    lv_obj_set_width(ui_SensorUnitLabel3, lv_pct(20));
+    lv_obj_set_height(ui_SensorUnitLabel3, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_SensorUnitLabel3, LV_ALIGN_RIGHT_MID);
+    lv_label_set_long_mode(ui_SensorUnitLabel3, LV_LABEL_LONG_CLIP);
+    lv_label_set_text(ui_SensorUnitLabel3, "mg/L");
+    lv_obj_add_flag(ui_SensorUnitLabel3, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
+    lv_obj_set_style_text_align(ui_SensorUnitLabel3, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_SensorUnitLabel3, &lv_font_montserrat_12, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_Chart9 = lv_chart_create(ui_DissolvedOxygenChart);
+    lv_obj_set_height(ui_Chart9, 150);
+    lv_obj_set_width(ui_Chart9, lv_pct(85));
+    lv_obj_set_align(ui_Chart9, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_Chart9, LV_OBJ_FLAG_OVERFLOW_VISIBLE);     /// Flags
+    lv_obj_remove_flag(ui_Chart9, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_add_flag(ui_Chart9, LV_OBJ_FLAG_OVERFLOW_VISIBLE);      //make scales visible - Should it be forced to True?
+    //lv_obj_remove_flag( ui_Chart9, LV_OBJ_FLAG_SCROLLABLE );    //no chart-zoom in LVGL9 - Shouldn't it be forced to False?
+    lv_chart_set_type(ui_Chart9, LV_CHART_TYPE_LINE);
+
+    ui_Chart9_Xaxis = lv_scale_create(ui_Chart9);
+    lv_scale_set_mode(ui_Chart9_Xaxis, LV_SCALE_MODE_HORIZONTAL_BOTTOM);
+    lv_obj_set_size(ui_Chart9_Xaxis, lv_pct(100), 50);
+    lv_obj_set_align(ui_Chart9_Xaxis, LV_ALIGN_BOTTOM_MID);
+    lv_obj_set_y(ui_Chart9_Xaxis, 50 + lv_obj_get_style_pad_bottom(ui_Chart9,
+                                                                   LV_PART_MAIN) + lv_obj_get_style_border_width(ui_Chart9, LV_PART_MAIN));
+    lv_obj_set_style_line_width(ui_Chart9_Xaxis, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_Chart9_Xaxis, 1, LV_PART_ITEMS);   //LVGL-9.1 ticks are thicker by default
+    lv_obj_set_style_line_width(ui_Chart9_Xaxis, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_Chart9_Xaxis, 5, LV_PART_ITEMS);      //minor tick length
+    lv_obj_set_style_length(ui_Chart9_Xaxis, 10, LV_PART_INDICATOR);      //major tick length
+    lv_scale_set_range(ui_Chart9_Xaxis, 0, 5 > 0 ? 5 - 1 : 0);
+    lv_scale_set_total_tick_count(ui_Chart9_Xaxis, (5 > 0 ? 5 - 1 : 0) * 2 + 1);
+    lv_scale_set_major_tick_every(ui_Chart9_Xaxis, 2 >= 1 ? 2 : 1);
+    ui_Chart9_Yaxis1 = lv_scale_create(ui_Chart9);
+    lv_scale_set_mode(ui_Chart9_Yaxis1, LV_SCALE_MODE_VERTICAL_LEFT);
+    lv_obj_set_size(ui_Chart9_Yaxis1, 50, lv_pct(100));
+    lv_obj_set_align(ui_Chart9_Yaxis1, LV_ALIGN_LEFT_MID);
+    lv_obj_set_x(ui_Chart9_Yaxis1, -50 - lv_obj_get_style_pad_left(ui_Chart9,
+                                                                   LV_PART_MAIN) - lv_obj_get_style_border_width(ui_Chart9, LV_PART_MAIN) + 2);
+    lv_obj_set_style_line_width(ui_Chart9_Yaxis1, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_Chart9_Yaxis1, 1, LV_PART_ITEMS);
+    lv_obj_set_style_line_width(ui_Chart9_Yaxis1, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_Chart9_Yaxis1, 5, LV_PART_ITEMS);   //minor tick length
+    lv_obj_set_style_length(ui_Chart9_Yaxis1, 10, LV_PART_INDICATOR);   //major tick length
+    lv_scale_set_total_tick_count(ui_Chart9_Yaxis1, (5 > 0 ? 5 - 1 : 0) * 2 + 1);
+    lv_scale_set_major_tick_every(ui_Chart9_Yaxis1, 2 >= 1 ? 2 : 1);
+    ui_Chart9_Yaxis2 = lv_scale_create(ui_Chart9);
+    lv_scale_set_mode(ui_Chart9_Yaxis2, LV_SCALE_MODE_VERTICAL_RIGHT);
+    lv_obj_set_size(ui_Chart9_Yaxis2, 25, lv_pct(100));
+    lv_obj_set_align(ui_Chart9_Yaxis2, LV_ALIGN_RIGHT_MID);
+    lv_obj_set_x(ui_Chart9_Yaxis2, 25 + lv_obj_get_style_pad_right(ui_Chart9,
+                                                                   LV_PART_MAIN) + lv_obj_get_style_border_width(ui_Chart9, LV_PART_MAIN) + 1);
+    lv_obj_set_style_line_width(ui_Chart9_Yaxis2, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_Chart9_Yaxis2, 1, LV_PART_ITEMS);
+    lv_obj_set_style_line_width(ui_Chart9_Yaxis2, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_Chart9_Yaxis2, 5, LV_PART_ITEMS);   //minor tick length
+    lv_obj_set_style_length(ui_Chart9_Yaxis2, 10, LV_PART_INDICATOR);   //major tick length
+    lv_scale_set_total_tick_count(ui_Chart9_Yaxis2, (5 > 0 ? 5 - 1 : 0) * 2 + 1);
+    lv_scale_set_major_tick_every(ui_Chart9_Yaxis2, 2 >= 1 ? 2 : 1);
+    lv_chart_series_t * ui_Chart9_series_1 = lv_chart_add_series(ui_Chart9, lv_color_hex(0x808080),
+                                                                 LV_CHART_AXIS_PRIMARY_Y);
+    static lv_coord_t ui_Chart9_series_1_array[] = { 0, 10, 20, 40, 80, 80, 40, 20, 10, 0 };
+    lv_chart_set_ext_y_array(ui_Chart9, ui_Chart9_series_1, ui_Chart9_series_1_array);
+
+
+
+    //This workaround (an invisible outline) is needed because without it chart overflow-visible doesn't work in LVGL-9.1
+    lv_obj_set_style_outline_pad(ui_Chart9, LV_MAX3(50, 50, 25),
+                                 LV_PART_MAIN | LV_STATE_DEFAULT);   //workaround for ineffective 'overflow visible' flag
+    lv_obj_set_style_outline_width(ui_Chart9, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_PHChart = lv_obj_create(ui_Tab2);
+    lv_obj_set_width(ui_PHChart, lv_pct(100));
+    lv_obj_set_height(ui_PHChart, LV_SIZE_CONTENT);    /// 23
+    lv_obj_set_align(ui_PHChart, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_PHChart, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(ui_PHChart, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
+    lv_obj_remove_flag(ui_PHChart, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    ui_object_set_themeable_style_property(ui_PHChart, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
+                                           _ui_theme_color_LightGrey);
+    ui_object_set_themeable_style_property(ui_PHChart, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
+                                           _ui_theme_alpha_LightGrey);
+    lv_obj_set_style_pad_left(ui_PHChart, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_PHChart, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_PHChart, 6, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_PHChart, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_ChartTitle4 = lv_obj_create(ui_PHChart);
+    lv_obj_remove_style_all(ui_ChartTitle4);
+    lv_obj_set_height(ui_ChartTitle4, 20);
+    lv_obj_set_width(ui_ChartTitle4, lv_pct(100));
+    lv_obj_set_align(ui_ChartTitle4, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_ChartTitle4, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_ChartTitle4, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
+    lv_obj_add_flag(ui_ChartTitle4, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
+    lv_obj_remove_flag(ui_ChartTitle4, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+
+    ui_SensorNameLabel4 = lv_label_create(ui_ChartTitle4);
+    lv_obj_set_width(ui_SensorNameLabel4, lv_pct(50));
+    lv_obj_set_height(ui_SensorNameLabel4, lv_pct(100));
+    lv_label_set_long_mode(ui_SensorNameLabel4, LV_LABEL_LONG_DOT);
+    lv_label_set_text(ui_SensorNameLabel4, "酸碱度传感器");
+    lv_obj_add_flag(ui_SensorNameLabel4, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
+    lv_obj_set_style_text_color(ui_SensorNameLabel4, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_SensorNameLabel4, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_SensorNameLabel4, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_SensorUnitLabel4 = lv_label_create(ui_ChartTitle4);
+    lv_obj_set_width(ui_SensorUnitLabel4, lv_pct(20));
+    lv_obj_set_height(ui_SensorUnitLabel4, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_SensorUnitLabel4, LV_ALIGN_RIGHT_MID);
+    lv_label_set_long_mode(ui_SensorUnitLabel4, LV_LABEL_LONG_CLIP);
+    lv_label_set_text(ui_SensorUnitLabel4, "");
+    lv_obj_add_flag(ui_SensorUnitLabel4, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
+    lv_obj_set_style_text_align(ui_SensorUnitLabel4, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_SensorUnitLabel4, &lv_font_montserrat_12, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_Chart10 = lv_chart_create(ui_PHChart);
+    lv_obj_set_height(ui_Chart10, 150);
+    lv_obj_set_width(ui_Chart10, lv_pct(85));
+    lv_obj_set_align(ui_Chart10, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_Chart10, LV_OBJ_FLAG_OVERFLOW_VISIBLE);     /// Flags
+    lv_obj_remove_flag(ui_Chart10, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_add_flag(ui_Chart10, LV_OBJ_FLAG_OVERFLOW_VISIBLE);      //make scales visible - Should it be forced to True?
+    //lv_obj_remove_flag( ui_Chart10, LV_OBJ_FLAG_SCROLLABLE );    //no chart-zoom in LVGL9 - Shouldn't it be forced to False?
+    lv_chart_set_type(ui_Chart10, LV_CHART_TYPE_LINE);
+
+    ui_Chart10_Xaxis = lv_scale_create(ui_Chart10);
+    lv_scale_set_mode(ui_Chart10_Xaxis, LV_SCALE_MODE_HORIZONTAL_BOTTOM);
+    lv_obj_set_size(ui_Chart10_Xaxis, lv_pct(100), 50);
+    lv_obj_set_align(ui_Chart10_Xaxis, LV_ALIGN_BOTTOM_MID);
+    lv_obj_set_y(ui_Chart10_Xaxis, 50 + lv_obj_get_style_pad_bottom(ui_Chart10,
+                                                                    LV_PART_MAIN) + lv_obj_get_style_border_width(ui_Chart10, LV_PART_MAIN));
+    lv_obj_set_style_line_width(ui_Chart10_Xaxis, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_Chart10_Xaxis, 1, LV_PART_ITEMS);   //LVGL-9.1 ticks are thicker by default
+    lv_obj_set_style_line_width(ui_Chart10_Xaxis, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_Chart10_Xaxis, 5, LV_PART_ITEMS);      //minor tick length
+    lv_obj_set_style_length(ui_Chart10_Xaxis, 10, LV_PART_INDICATOR);      //major tick length
+    lv_scale_set_range(ui_Chart10_Xaxis, 0, 5 > 0 ? 5 - 1 : 0);
+    lv_scale_set_total_tick_count(ui_Chart10_Xaxis, (5 > 0 ? 5 - 1 : 0) * 2 + 1);
+    lv_scale_set_major_tick_every(ui_Chart10_Xaxis, 2 >= 1 ? 2 : 1);
+    ui_Chart10_Yaxis1 = lv_scale_create(ui_Chart10);
+    lv_scale_set_mode(ui_Chart10_Yaxis1, LV_SCALE_MODE_VERTICAL_LEFT);
+    lv_obj_set_size(ui_Chart10_Yaxis1, 50, lv_pct(100));
+    lv_obj_set_align(ui_Chart10_Yaxis1, LV_ALIGN_LEFT_MID);
+    lv_obj_set_x(ui_Chart10_Yaxis1, -50 - lv_obj_get_style_pad_left(ui_Chart10,
+                                                                    LV_PART_MAIN) - lv_obj_get_style_border_width(ui_Chart10, LV_PART_MAIN) + 2);
+    lv_obj_set_style_line_width(ui_Chart10_Yaxis1, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_Chart10_Yaxis1, 1, LV_PART_ITEMS);
+    lv_obj_set_style_line_width(ui_Chart10_Yaxis1, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_Chart10_Yaxis1, 5, LV_PART_ITEMS);   //minor tick length
+    lv_obj_set_style_length(ui_Chart10_Yaxis1, 10, LV_PART_INDICATOR);   //major tick length
+    lv_scale_set_total_tick_count(ui_Chart10_Yaxis1, (5 > 0 ? 5 - 1 : 0) * 2 + 1);
+    lv_scale_set_major_tick_every(ui_Chart10_Yaxis1, 2 >= 1 ? 2 : 1);
+    ui_Chart10_Yaxis2 = lv_scale_create(ui_Chart10);
+    lv_scale_set_mode(ui_Chart10_Yaxis2, LV_SCALE_MODE_VERTICAL_RIGHT);
+    lv_obj_set_size(ui_Chart10_Yaxis2, 25, lv_pct(100));
+    lv_obj_set_align(ui_Chart10_Yaxis2, LV_ALIGN_RIGHT_MID);
+    lv_obj_set_x(ui_Chart10_Yaxis2, 25 + lv_obj_get_style_pad_right(ui_Chart10,
+                                                                    LV_PART_MAIN) + lv_obj_get_style_border_width(ui_Chart10, LV_PART_MAIN) + 1);
+    lv_obj_set_style_line_width(ui_Chart10_Yaxis2, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_Chart10_Yaxis2, 1, LV_PART_ITEMS);
+    lv_obj_set_style_line_width(ui_Chart10_Yaxis2, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_Chart10_Yaxis2, 5, LV_PART_ITEMS);   //minor tick length
+    lv_obj_set_style_length(ui_Chart10_Yaxis2, 10, LV_PART_INDICATOR);   //major tick length
+    lv_scale_set_total_tick_count(ui_Chart10_Yaxis2, (5 > 0 ? 5 - 1 : 0) * 2 + 1);
+    lv_scale_set_major_tick_every(ui_Chart10_Yaxis2, 2 >= 1 ? 2 : 1);
+    lv_chart_series_t * ui_Chart10_series_1 = lv_chart_add_series(ui_Chart10, lv_color_hex(0x808080),
+                                                                  LV_CHART_AXIS_PRIMARY_Y);
+    static lv_coord_t ui_Chart10_series_1_array[] = { 0, 10, 20, 40, 80, 80, 40, 20, 10, 0 };
+    lv_chart_set_ext_y_array(ui_Chart10, ui_Chart10_series_1, ui_Chart10_series_1_array);
+
+
+
+    //This workaround (an invisible outline) is needed because without it chart overflow-visible doesn't work in LVGL-9.1
+    lv_obj_set_style_outline_pad(ui_Chart10, LV_MAX3(50, 50, 25),
+                                 LV_PART_MAIN | LV_STATE_DEFAULT);   //workaround for ineffective 'overflow visible' flag
+    lv_obj_set_style_outline_width(ui_Chart10, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_TurbidityChart = lv_obj_create(ui_Tab2);
+    lv_obj_set_width(ui_TurbidityChart, lv_pct(100));
+    lv_obj_set_height(ui_TurbidityChart, LV_SIZE_CONTENT);    /// 23
+    lv_obj_set_align(ui_TurbidityChart, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_TurbidityChart, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(ui_TurbidityChart, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
+    lv_obj_remove_flag(ui_TurbidityChart, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    ui_object_set_themeable_style_property(ui_TurbidityChart, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
+                                           _ui_theme_color_LightGrey);
+    ui_object_set_themeable_style_property(ui_TurbidityChart, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
+                                           _ui_theme_alpha_LightGrey);
+    lv_obj_set_style_pad_left(ui_TurbidityChart, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_TurbidityChart, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_TurbidityChart, 6, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_TurbidityChart, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_ChartTitle5 = lv_obj_create(ui_TurbidityChart);
+    lv_obj_remove_style_all(ui_ChartTitle5);
+    lv_obj_set_height(ui_ChartTitle5, 20);
+    lv_obj_set_width(ui_ChartTitle5, lv_pct(100));
+    lv_obj_set_align(ui_ChartTitle5, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_ChartTitle5, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_ChartTitle5, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
+    lv_obj_add_flag(ui_ChartTitle5, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
+    lv_obj_remove_flag(ui_ChartTitle5, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+
+    ui_SensorNameLabel5 = lv_label_create(ui_ChartTitle5);
+    lv_obj_set_width(ui_SensorNameLabel5, lv_pct(50));
+    lv_obj_set_height(ui_SensorNameLabel5, lv_pct(100));
+    lv_label_set_long_mode(ui_SensorNameLabel5, LV_LABEL_LONG_DOT);
+    lv_label_set_text(ui_SensorNameLabel5, "水体浊度");
+    lv_obj_add_flag(ui_SensorNameLabel5, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
+    lv_obj_set_style_text_color(ui_SensorNameLabel5, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_SensorNameLabel5, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_SensorNameLabel5, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_SensorUnitLabel5 = lv_label_create(ui_ChartTitle5);
+    lv_obj_set_width(ui_SensorUnitLabel5, lv_pct(20));
+    lv_obj_set_height(ui_SensorUnitLabel5, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_SensorUnitLabel5, LV_ALIGN_RIGHT_MID);
+    lv_label_set_long_mode(ui_SensorUnitLabel5, LV_LABEL_LONG_CLIP);
+    lv_label_set_text(ui_SensorUnitLabel5, "NTC");
+    lv_obj_add_flag(ui_SensorUnitLabel5, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
+    lv_obj_set_style_text_align(ui_SensorUnitLabel5, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_SensorUnitLabel5, &lv_font_montserrat_12, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_Chart11 = lv_chart_create(ui_TurbidityChart);
+    lv_obj_set_height(ui_Chart11, 150);
+    lv_obj_set_width(ui_Chart11, lv_pct(85));
+    lv_obj_set_align(ui_Chart11, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_Chart11, LV_OBJ_FLAG_OVERFLOW_VISIBLE);     /// Flags
+    lv_obj_remove_flag(ui_Chart11, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_add_flag(ui_Chart11, LV_OBJ_FLAG_OVERFLOW_VISIBLE);      //make scales visible - Should it be forced to True?
+    //lv_obj_remove_flag( ui_Chart11, LV_OBJ_FLAG_SCROLLABLE );    //no chart-zoom in LVGL9 - Shouldn't it be forced to False?
+    lv_chart_set_type(ui_Chart11, LV_CHART_TYPE_LINE);
+
+    ui_Chart11_Xaxis = lv_scale_create(ui_Chart11);
+    lv_scale_set_mode(ui_Chart11_Xaxis, LV_SCALE_MODE_HORIZONTAL_BOTTOM);
+    lv_obj_set_size(ui_Chart11_Xaxis, lv_pct(100), 50);
+    lv_obj_set_align(ui_Chart11_Xaxis, LV_ALIGN_BOTTOM_MID);
+    lv_obj_set_y(ui_Chart11_Xaxis, 50 + lv_obj_get_style_pad_bottom(ui_Chart11,
+                                                                    LV_PART_MAIN) + lv_obj_get_style_border_width(ui_Chart11, LV_PART_MAIN));
+    lv_obj_set_style_line_width(ui_Chart11_Xaxis, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_Chart11_Xaxis, 1, LV_PART_ITEMS);   //LVGL-9.1 ticks are thicker by default
+    lv_obj_set_style_line_width(ui_Chart11_Xaxis, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_Chart11_Xaxis, 5, LV_PART_ITEMS);      //minor tick length
+    lv_obj_set_style_length(ui_Chart11_Xaxis, 10, LV_PART_INDICATOR);      //major tick length
+    lv_scale_set_range(ui_Chart11_Xaxis, 0, 5 > 0 ? 5 - 1 : 0);
+    lv_scale_set_total_tick_count(ui_Chart11_Xaxis, (5 > 0 ? 5 - 1 : 0) * 2 + 1);
+    lv_scale_set_major_tick_every(ui_Chart11_Xaxis, 2 >= 1 ? 2 : 1);
+    ui_Chart11_Yaxis1 = lv_scale_create(ui_Chart11);
+    lv_scale_set_mode(ui_Chart11_Yaxis1, LV_SCALE_MODE_VERTICAL_LEFT);
+    lv_obj_set_size(ui_Chart11_Yaxis1, 50, lv_pct(100));
+    lv_obj_set_align(ui_Chart11_Yaxis1, LV_ALIGN_LEFT_MID);
+    lv_obj_set_x(ui_Chart11_Yaxis1, -50 - lv_obj_get_style_pad_left(ui_Chart11,
+                                                                    LV_PART_MAIN) - lv_obj_get_style_border_width(ui_Chart11, LV_PART_MAIN) + 2);
+    lv_obj_set_style_line_width(ui_Chart11_Yaxis1, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_Chart11_Yaxis1, 1, LV_PART_ITEMS);
+    lv_obj_set_style_line_width(ui_Chart11_Yaxis1, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_Chart11_Yaxis1, 5, LV_PART_ITEMS);   //minor tick length
+    lv_obj_set_style_length(ui_Chart11_Yaxis1, 10, LV_PART_INDICATOR);   //major tick length
+    lv_scale_set_total_tick_count(ui_Chart11_Yaxis1, (5 > 0 ? 5 - 1 : 0) * 2 + 1);
+    lv_scale_set_major_tick_every(ui_Chart11_Yaxis1, 2 >= 1 ? 2 : 1);
+    ui_Chart11_Yaxis2 = lv_scale_create(ui_Chart11);
+    lv_scale_set_mode(ui_Chart11_Yaxis2, LV_SCALE_MODE_VERTICAL_RIGHT);
+    lv_obj_set_size(ui_Chart11_Yaxis2, 25, lv_pct(100));
+    lv_obj_set_align(ui_Chart11_Yaxis2, LV_ALIGN_RIGHT_MID);
+    lv_obj_set_x(ui_Chart11_Yaxis2, 25 + lv_obj_get_style_pad_right(ui_Chart11,
+                                                                    LV_PART_MAIN) + lv_obj_get_style_border_width(ui_Chart11, LV_PART_MAIN) + 1);
+    lv_obj_set_style_line_width(ui_Chart11_Yaxis2, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_Chart11_Yaxis2, 1, LV_PART_ITEMS);
+    lv_obj_set_style_line_width(ui_Chart11_Yaxis2, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_Chart11_Yaxis2, 5, LV_PART_ITEMS);   //minor tick length
+    lv_obj_set_style_length(ui_Chart11_Yaxis2, 10, LV_PART_INDICATOR);   //major tick length
+    lv_scale_set_total_tick_count(ui_Chart11_Yaxis2, (5 > 0 ? 5 - 1 : 0) * 2 + 1);
+    lv_scale_set_major_tick_every(ui_Chart11_Yaxis2, 2 >= 1 ? 2 : 1);
+    lv_chart_series_t * ui_Chart11_series_1 = lv_chart_add_series(ui_Chart11, lv_color_hex(0x808080),
+                                                                  LV_CHART_AXIS_PRIMARY_Y);
+    static lv_coord_t ui_Chart11_series_1_array[] = { 0, 10, 20, 40, 80, 80, 40, 20, 10, 0 };
+    lv_chart_set_ext_y_array(ui_Chart11, ui_Chart11_series_1, ui_Chart11_series_1_array);
+
+
+
+    //This workaround (an invisible outline) is needed because without it chart overflow-visible doesn't work in LVGL-9.1
+    lv_obj_set_style_outline_pad(ui_Chart11, LV_MAX3(50, 50, 25),
+                                 LV_PART_MAIN | LV_STATE_DEFAULT);   //workaround for ineffective 'overflow visible' flag
+    lv_obj_set_style_outline_width(ui_Chart11, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
     ui_Tab3 = lv_tabview_add_tab(ui_TabView, "分析");
     lv_obj_set_flex_flow(ui_Tab3, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(ui_Tab3, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
     lv_obj_set_scrollbar_mode(ui_Tab3, LV_SCROLLBAR_MODE_OFF);
-
-    ui_TempHumiPanel5 = lv_obj_create(ui_Tab3);
-    lv_obj_set_width(ui_TempHumiPanel5, lv_pct(100));
-    lv_obj_set_height(ui_TempHumiPanel5, lv_pct(23));
-    lv_obj_set_align(ui_TempHumiPanel5, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_TempHumiPanel5, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_flex_align(ui_TempHumiPanel5, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
-    lv_obj_remove_flag(ui_TempHumiPanel5, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    ui_object_set_themeable_style_property(ui_TempHumiPanel5, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
-                                           _ui_theme_color_LightGrey);
-    ui_object_set_themeable_style_property(ui_TempHumiPanel5, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
-                                           _ui_theme_alpha_LightGrey);
-    lv_obj_set_style_pad_left(ui_TempHumiPanel5, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_right(ui_TempHumiPanel5, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_top(ui_TempHumiPanel5, 6, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_bottom(ui_TempHumiPanel5, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_SensorTitle4 = lv_obj_create(ui_TempHumiPanel5);
-    lv_obj_remove_style_all(ui_SensorTitle4);
-    lv_obj_set_height(ui_SensorTitle4, 20);
-    lv_obj_set_width(ui_SensorTitle4, lv_pct(100));
-    lv_obj_set_align(ui_SensorTitle4, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_SensorTitle4, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_SensorTitle4, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
-    lv_obj_add_flag(ui_SensorTitle4, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_remove_flag(ui_SensorTitle4, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-
-    ui_SensorDataNameLabel11 = lv_label_create(ui_SensorTitle4);
-    lv_obj_set_width(ui_SensorDataNameLabel11, lv_pct(50));
-    lv_obj_set_height(ui_SensorDataNameLabel11, lv_pct(100));
-    lv_label_set_long_mode(ui_SensorDataNameLabel11, LV_LABEL_LONG_DOT);
-    lv_label_set_text(ui_SensorDataNameLabel11, "PM2.5传感器");
-    lv_obj_add_flag(ui_SensorDataNameLabel11, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_set_style_text_color(ui_SensorDataNameLabel11, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_SensorDataNameLabel11, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_SensorDataNameLabel11, &lv_font_montserrat_8, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_SensorDataLabel10 = lv_label_create(ui_SensorTitle4);
-    lv_obj_set_width(ui_SensorDataLabel10, lv_pct(20));
-    lv_obj_set_height(ui_SensorDataLabel10, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_SensorDataLabel10, LV_ALIGN_RIGHT_MID);
-    lv_label_set_long_mode(ui_SensorDataLabel10, LV_LABEL_LONG_CLIP);
-    lv_label_set_text(ui_SensorDataLabel10, "ug/m3");
-    lv_obj_add_flag(ui_SensorDataLabel10, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_set_style_text_align(ui_SensorDataLabel10, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_SensorDataLabel10, &lv_font_montserrat_12, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_Container5 = lv_obj_create(ui_TempHumiPanel5);
-    lv_obj_remove_style_all(ui_Container5);
-    lv_obj_set_height(ui_Container5, 24);
-    lv_obj_set_width(ui_Container5, lv_pct(100));
-    lv_obj_set_align(ui_Container5, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_Container5, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_Container5, LV_FLEX_ALIGN_SPACE_AROUND, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-    lv_obj_add_flag(ui_Container5, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_remove_flag(ui_Container5, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-
-    ui_Label3 = lv_label_create(ui_Container5);
-    lv_obj_set_width(ui_Label3, lv_pct(17));
-    lv_obj_set_height(ui_Label3, lv_pct(100));
-    lv_label_set_text(ui_Label3, "PM2.5");
-    lv_obj_add_flag(ui_Label3, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_set_style_text_color(ui_Label3, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_Label3, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_Label3, &lv_font_montserrat_8, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_BarPM25 = lv_bar_create(ui_Container5);
-    lv_bar_set_range(ui_BarPM25, 0, 1000);
-    lv_bar_set_value(ui_BarPM25, 500, LV_ANIM_OFF);
-    lv_bar_set_start_value(ui_BarPM25, 0, LV_ANIM_OFF);
-    lv_obj_set_height(ui_BarPM25, 16);
-    lv_obj_set_width(ui_BarPM25, lv_pct(60));
-    lv_obj_set_align(ui_BarPM25, LV_ALIGN_CENTER);
-    lv_obj_add_flag(ui_BarPM25, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-
-    //Compensating for LVGL9.1 draw crash with bar/slider max value when top-padding is nonzero and right-padding is 0
-    if(lv_obj_get_style_pad_top(ui_BarPM25, LV_PART_MAIN) > 0) lv_obj_set_style_pad_right(ui_BarPM25,
-                                                                                              lv_obj_get_style_pad_right(ui_BarPM25, LV_PART_MAIN) + 1, LV_PART_MAIN);
-    ui_LabelPM25 = lv_label_create(ui_Container5);
-    lv_obj_set_width(ui_LabelPM25, lv_pct(20));
-    lv_obj_set_height(ui_LabelPM25, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_LabelPM25, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_LabelPM25, "500");
-    lv_obj_add_flag(ui_LabelPM25, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_set_style_text_align(ui_LabelPM25, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_TempHumiPanel1 = lv_obj_create(ui_Tab3);
-    lv_obj_set_width(ui_TempHumiPanel1, lv_pct(100));
-    lv_obj_set_height(ui_TempHumiPanel1, lv_pct(23));
-    lv_obj_set_align(ui_TempHumiPanel1, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_TempHumiPanel1, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_flex_align(ui_TempHumiPanel1, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
-    lv_obj_remove_flag(ui_TempHumiPanel1, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    ui_object_set_themeable_style_property(ui_TempHumiPanel1, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
-                                           _ui_theme_color_LightGrey);
-    ui_object_set_themeable_style_property(ui_TempHumiPanel1, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
-                                           _ui_theme_alpha_LightGrey);
-    lv_obj_set_style_pad_left(ui_TempHumiPanel1, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_right(ui_TempHumiPanel1, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_top(ui_TempHumiPanel1, 6, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_bottom(ui_TempHumiPanel1, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_SensorTitle1 = lv_obj_create(ui_TempHumiPanel1);
-    lv_obj_remove_style_all(ui_SensorTitle1);
-    lv_obj_set_height(ui_SensorTitle1, 20);
-    lv_obj_set_width(ui_SensorTitle1, lv_pct(100));
-    lv_obj_set_align(ui_SensorTitle1, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_SensorTitle1, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_SensorTitle1, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
-    lv_obj_add_flag(ui_SensorTitle1, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_remove_flag(ui_SensorTitle1, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-
-    ui_SensorDataNameLabel8 = lv_label_create(ui_SensorTitle1);
-    lv_obj_set_width(ui_SensorDataNameLabel8, lv_pct(50));
-    lv_obj_set_height(ui_SensorDataNameLabel8, lv_pct(100));
-    lv_label_set_long_mode(ui_SensorDataNameLabel8, LV_LABEL_LONG_DOT);
-    lv_label_set_text(ui_SensorDataNameLabel8, "气压传感器");
-    lv_obj_add_flag(ui_SensorDataNameLabel8, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_set_style_text_color(ui_SensorDataNameLabel8, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_SensorDataNameLabel8, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_SensorDataNameLabel8, &lv_font_montserrat_8, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_SensorDataLabel7 = lv_label_create(ui_SensorTitle1);
-    lv_obj_set_width(ui_SensorDataLabel7, lv_pct(20));
-    lv_obj_set_height(ui_SensorDataLabel7, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_SensorDataLabel7, LV_ALIGN_RIGHT_MID);
-    lv_label_set_long_mode(ui_SensorDataLabel7, LV_LABEL_LONG_CLIP);
-    lv_label_set_text(ui_SensorDataLabel7, "PSIA");
-    lv_obj_add_flag(ui_SensorDataLabel7, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_set_style_text_align(ui_SensorDataLabel7, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_SensorDataLabel7, &lv_font_montserrat_12, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_Container3 = lv_obj_create(ui_TempHumiPanel1);
-    lv_obj_remove_style_all(ui_Container3);
-    lv_obj_set_height(ui_Container3, 24);
-    lv_obj_set_width(ui_Container3, lv_pct(100));
-    lv_obj_set_align(ui_Container3, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_Container3, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_Container3, LV_FLEX_ALIGN_SPACE_AROUND, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-    lv_obj_add_flag(ui_Container3, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_remove_flag(ui_Container3, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-
-    ui_Label2 = lv_label_create(ui_Container3);
-    lv_obj_set_width(ui_Label2, lv_pct(17));
-    lv_obj_set_height(ui_Label2, lv_pct(100));
-    lv_label_set_text(ui_Label2, "气压");
-    lv_obj_add_flag(ui_Label2, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_set_style_text_color(ui_Label2, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_Label2, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_Label2, &lv_font_montserrat_8, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_BarCO2 = lv_bar_create(ui_Container3);
-    lv_bar_set_range(ui_BarCO2, 0, 18);
-    lv_bar_set_value(ui_BarCO2, 5, LV_ANIM_OFF);
-    lv_bar_set_start_value(ui_BarCO2, 0, LV_ANIM_OFF);
-    lv_obj_set_height(ui_BarCO2, 16);
-    lv_obj_set_width(ui_BarCO2, lv_pct(60));
-    lv_obj_set_align(ui_BarCO2, LV_ALIGN_CENTER);
-    lv_obj_add_flag(ui_BarCO2, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-
-    //Compensating for LVGL9.1 draw crash with bar/slider max value when top-padding is nonzero and right-padding is 0
-    if(lv_obj_get_style_pad_top(ui_BarCO2, LV_PART_MAIN) > 0) lv_obj_set_style_pad_right(ui_BarCO2,
-                                                                                             lv_obj_get_style_pad_right(ui_BarCO2, LV_PART_MAIN) + 1, LV_PART_MAIN);
-    ui_LabelCO2 = lv_label_create(ui_Container3);
-    lv_obj_set_width(ui_LabelCO2, lv_pct(20));
-    lv_obj_set_height(ui_LabelCO2, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_LabelCO2, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_LabelCO2, "18");
-    lv_obj_add_flag(ui_LabelCO2, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
-    lv_obj_set_style_text_align(ui_LabelCO2, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_ControlPanel4 = lv_obj_create(ui_Tab3);
-    lv_obj_set_width(ui_ControlPanel4, lv_pct(100));
-    lv_obj_set_height(ui_ControlPanel4, LV_SIZE_CONTENT);    /// 120
-    lv_obj_set_align(ui_ControlPanel4, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_ControlPanel4, LV_FLEX_FLOW_ROW_WRAP);
-    lv_obj_set_flex_align(ui_ControlPanel4, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
-    lv_obj_remove_flag(ui_ControlPanel4, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_ControlPanel4, lv_color_hex(0x20384B), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_ControlPanel4, 40, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_QuickControlerDustDown = ui_QuickControler_create(ui_ControlPanel4);
-    lv_obj_set_x(ui_QuickControlerDustDown, 0);
-    lv_obj_set_y(ui_QuickControlerDustDown, 0);
-
-    lv_image_set_src(ui_comp_get_child(ui_QuickControlerDustDown, UI_COMP_QUICKCONTROLER_TAB1IMAGE1), &ui__temporary_image);
-
-
-
-    ui_QuickControlerCO2 = ui_QuickControler_create(ui_ControlPanel4);
-    lv_obj_set_x(ui_QuickControlerCO2, 0);
-    lv_obj_set_y(ui_QuickControlerCO2, 0);
-
-    lv_image_set_src(ui_comp_get_child(ui_QuickControlerCO2, UI_COMP_QUICKCONTROLER_TAB1IMAGE1), &ui__temporary_image);
-
-
 
     ui_Tab4 = lv_tabview_add_tab(ui_TabView, "控制");
     lv_obj_set_flex_flow(ui_Tab4, LV_FLEX_FLOW_COLUMN);
@@ -1516,8 +1713,14 @@ void ui_MainPage_screen_init(void)
     lv_obj_add_event_cb(ui_Setting, ui_event_Setting, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_SensorPanel, ui_event_SensorPanel, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_SensorPanel1, ui_event_SensorPanel1, LV_EVENT_ALL, NULL);
-    lv_obj_add_event_cb(ui_TempHumiPanel2, ui_event_TempHumiPanel2, LV_EVENT_ALL, NULL);
-    lv_obj_add_event_cb(ui_TempHumiPanel5, ui_event_TempHumiPanel5, LV_EVENT_ALL, NULL);
-    lv_obj_add_event_cb(ui_TempHumiPanel1, ui_event_TempHumiPanel1, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_SensorPanel2, ui_event_SensorPanel2, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_SensorPanel3, ui_event_SensorPanel3, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_SensorPanel4, ui_event_SensorPanel4, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_TempChart, ui_event_TempChart, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_HumiChart, ui_event_HumiChart, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_LightChart, ui_event_LightChart, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_DissolvedOxygenChart, ui_event_DissolvedOxygenChart, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_PHChart, ui_event_PHChart, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_TurbidityChart, ui_event_TurbidityChart, LV_EVENT_ALL, NULL);
 
 }

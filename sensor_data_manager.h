@@ -26,14 +26,14 @@ typedef struct {
 
 extern sensor_history_t sensors[MAX_SENSORS];
 
-// 传感器类型枚举
+// 传感器类型枚举（定义见 ui_global.h）
 // typedef enum {
-//     SENSOR_TEMP_HUMI = 1,  // 温度湿度传感器
-//     SENSOR_PH = 2,         // PH传感器
-//     SENSOR_ELEMENTS = 3,   // 元素传感器
-//     SENSOR_LIGHT = 4,      // 光照传感器
-//     SENSOR_PM25 = 5,       // PM2.5传感器
-//     SENSOR_CO2 = 6         // CO2传感器
+//     SENSOR_TEMPERATURE = 1,      // 温度传感器
+//     SENSOR_HUMIDITY = 2,         // 湿度传感器
+//     SENSOR_LIGHT = 3,            // 光照传感器
+//     SENSOR_DISSOLVED_OXYGEN = 4, // 溶解氧传感器
+//     SENSOR_PH = 5,               // PH传感器
+//     SENSOR_TURBIDITY = 6         // 浊度传感器
 // } sensor_type_t;
 
 // 函数声明

@@ -649,24 +649,16 @@ void DebugChangeSensor(lv_event_t *e) {
   sensor_type_t selectedSensorType = lv_dropdown_get_selected(ui_DropdownSensorType) + 1;
 
   switch (selectedSensorType) {
-  case SENSOR_TEMP_HUMI:
-    lv_obj_remove_flag(ui_ValuePanel2, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_add_flag(ui_ValuePanel3, LV_OBJ_FLAG_HIDDEN);
-    break;
-  case SENSOR_ELEMENTS:
-    lv_obj_remove_flag(ui_ValuePanel2, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_remove_flag(ui_ValuePanel3, LV_OBJ_FLAG_HIDDEN);
-    break;
-  case SENSOR_PH:
+  case SENSOR_TEMPERATURE:
+  case SENSOR_HUMIDITY:
   case SENSOR_LIGHT:
-  case SENSOR_PM25:
-  case SENSOR_CO2:
+  case SENSOR_DISSOLVED_OXYGEN:
+  case SENSOR_PH:
+  case SENSOR_TURBIDITY:
+  default:
+    // 新UI中所有传感器都是单值类型，只需要一个输入框
     lv_obj_add_flag(ui_ValuePanel2, LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(ui_ValuePanel3, LV_OBJ_FLAG_HIDDEN);
-    break;
-  default:
-    lv_obj_remove_flag(ui_ValuePanel2, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_remove_flag(ui_ValuePanel3, LV_OBJ_FLAG_HIDDEN);
     break;
   }
 }
@@ -851,13 +843,13 @@ void update_all_charts() {
   char date_str[11];
   snprintf(date_str, sizeof(date_str), "%s-%s-%s", year_buf, month_buf, day_buf);
 
-  // 更新所有6个图表
-  update_chart_data(ui_Chart1, SENSOR_TEMP_HUMI, date_str);
-  update_chart_data(ui_Chart2, SENSOR_PH, date_str);
-  update_chart_data(ui_Chart3, SENSOR_ELEMENTS, date_str);
-  update_chart_data(ui_Chart4, SENSOR_LIGHT, date_str);
-  update_chart_data(ui_Chart5, SENSOR_PM25, date_str);
-  update_chart_data(ui_Chart6, SENSOR_CO2, date_str);
+  // 更新 MainPage Tab2 的 6 个图表
+  update_chart_data(ui_Chart,   SENSOR_TEMPERATURE,      date_str);
+  update_chart_data(ui_Chart7,  SENSOR_HUMIDITY,         date_str);
+  update_chart_data(ui_Chart8,  SENSOR_LIGHT,            date_str);
+  update_chart_data(ui_Chart9,  SENSOR_DISSOLVED_OXYGEN, date_str);
+  update_chart_data(ui_Chart10, SENSOR_PH,               date_str);
+  update_chart_data(ui_Chart11, SENSOR_TURBIDITY,        date_str);
 }
 
 static void remove_all_chart_series(lv_obj_t *chart) {
@@ -895,68 +887,56 @@ void update_chart_data(lv_obj_t *chart, sensor_type_t sensor_type, const char *d
 
   // 根据传感器类型添加系列
   switch (sensor_type) {
-  case SENSOR_TEMP_HUMI:
+  case SENSOR_TEMPERATURE:
     {
-      lv_chart_series_t *ser_temp = lv_chart_add_series(chart, lv_color_hex(0xFF3030), LV_CHART_AXIS_PRIMARY_Y);
-      lv_chart_series_t *ser_humi = lv_chart_add_series(chart, lv_color_hex(0x3080FF), LV_CHART_AXIS_SECONDARY_Y);
-
+      lv_chart_series_t *ser = lv_chart_add_series(chart, lv_color_hex(0xFF3030), LV_CHART_AXIS_PRIMARY_Y);
       for (int i = 0; i < DATA_POINTS_PER_DAY; i++) {
-        ser_temp->y_points[i] = (v1_data[i] == INVALID_VALUE) ? LV_CHART_POINT_NONE : (lv_coord_t)v1_data[i];
-        ser_humi->y_points[i] = (v2_data[i] == INVALID_VALUE) ? LV_CHART_POINT_NONE : (lv_coord_t)v2_data[i];
+        ser->y_points[i] = (v1_data[i] == INVALID_VALUE) ? LV_CHART_POINT_NONE : (lv_coord_t)v1_data[i];
       }
     }
     break;
 
-  case SENSOR_PH:
+  case SENSOR_HUMIDITY:
     {
-      lv_chart_series_t *ser_ph = lv_chart_add_series(chart, lv_color_hex(0x30FF30), LV_CHART_AXIS_PRIMARY_Y);
-
+      lv_chart_series_t *ser = lv_chart_add_series(chart, lv_color_hex(0x3080FF), LV_CHART_AXIS_PRIMARY_Y);
       for (int i = 0; i < DATA_POINTS_PER_DAY; i++) {
-        ser_ph->y_points[i] = (v1_data[i] == INVALID_VALUE) ? LV_CHART_POINT_NONE : (lv_coord_t)v1_data[i];
-      }
-    }
-    break;
-
-  case SENSOR_ELEMENTS:
-    {
-      lv_chart_series_t *ser_v1 = lv_chart_add_series(chart, lv_color_hex(0xFF3030), LV_CHART_AXIS_PRIMARY_Y);
-      lv_chart_series_t *ser_v2 = lv_chart_add_series(chart, lv_color_hex(0x3080FF), LV_CHART_AXIS_SECONDARY_Y);
-      lv_chart_series_t *ser_v3 = lv_chart_add_series(chart, lv_color_hex(0xFFA030), LV_CHART_AXIS_SECONDARY_Y);
-
-      for (int i = 0; i < DATA_POINTS_PER_DAY; i++) {
-        ser_v1->y_points[i] = (v1_data[i] == INVALID_VALUE) ? LV_CHART_POINT_NONE : (lv_coord_t)v1_data[i];
-        ser_v2->y_points[i] = (v2_data[i] == INVALID_VALUE) ? LV_CHART_POINT_NONE : (lv_coord_t)v2_data[i];
-        ser_v3->y_points[i] = (v3_data[i] == INVALID_VALUE) ? LV_CHART_POINT_NONE : (lv_coord_t)v3_data[i];
+        ser->y_points[i] = (v1_data[i] == INVALID_VALUE) ? LV_CHART_POINT_NONE : (lv_coord_t)v1_data[i];
       }
     }
     break;
 
   case SENSOR_LIGHT:
     {
-      lv_chart_series_t *ser_light = lv_chart_add_series(chart, lv_color_hex(0xFFD700), LV_CHART_AXIS_PRIMARY_Y);
-
+      lv_chart_series_t *ser = lv_chart_add_series(chart, lv_color_hex(0xFFD700), LV_CHART_AXIS_PRIMARY_Y);
       for (int i = 0; i < DATA_POINTS_PER_DAY; i++) {
-        ser_light->y_points[i] = (v1_data[i] == INVALID_VALUE) ? LV_CHART_POINT_NONE : (lv_coord_t)v1_data[i];
+        ser->y_points[i] = (v1_data[i] == INVALID_VALUE) ? LV_CHART_POINT_NONE : (lv_coord_t)v1_data[i];
       }
     }
     break;
 
-  case SENSOR_PM25:
+  case SENSOR_DISSOLVED_OXYGEN:
     {
-      lv_chart_series_t *ser_pm25 = lv_chart_add_series(chart, lv_color_hex(0xA9A9A9), LV_CHART_AXIS_PRIMARY_Y);
-
+      lv_chart_series_t *ser = lv_chart_add_series(chart, lv_color_hex(0x30FF30), LV_CHART_AXIS_PRIMARY_Y);
       for (int i = 0; i < DATA_POINTS_PER_DAY; i++) {
-        ser_pm25->y_points[i] = (v1_data[i] == INVALID_VALUE) ? LV_CHART_POINT_NONE : (lv_coord_t)v1_data[i];
+        ser->y_points[i] = (v1_data[i] == INVALID_VALUE) ? LV_CHART_POINT_NONE : (lv_coord_t)v1_data[i];
       }
     }
     break;
 
-  case SENSOR_CO2:
+  case SENSOR_PH:
     {
-      lv_chart_series_t *ser_co2 = lv_chart_add_series(chart, lv_color_hex(0x8A2BE2), LV_CHART_AXIS_PRIMARY_Y);
-
+      lv_chart_series_t *ser = lv_chart_add_series(chart, lv_color_hex(0xFFA030), LV_CHART_AXIS_PRIMARY_Y);
       for (int i = 0; i < DATA_POINTS_PER_DAY; i++) {
-        ser_co2->y_points[i] = (v1_data[i] == INVALID_VALUE) ? LV_CHART_POINT_NONE : (lv_coord_t)v1_data[i];
+        ser->y_points[i] = (v1_data[i] == INVALID_VALUE) ? LV_CHART_POINT_NONE : (lv_coord_t)v1_data[i];
+      }
+    }
+    break;
+
+  case SENSOR_TURBIDITY:
+    {
+      lv_chart_series_t *ser = lv_chart_add_series(chart, lv_color_hex(0xA9A9A9), LV_CHART_AXIS_PRIMARY_Y);
+      for (int i = 0; i < DATA_POINTS_PER_DAY; i++) {
+        ser->y_points[i] = (v1_data[i] == INVALID_VALUE) ? LV_CHART_POINT_NONE : (lv_coord_t)v1_data[i];
       }
     }
     break;
@@ -969,17 +949,19 @@ void update_chart_data(lv_obj_t *chart, sensor_type_t sensor_type, const char *d
 }
 
 void clear_all_charts() {
-  remove_all_chart_series(ui_Chart1);
-  remove_all_chart_series(ui_Chart2);
-  remove_all_chart_series(ui_Chart3);
-  remove_all_chart_series(ui_Chart4);
-  remove_all_chart_series(ui_Chart5);
-  remove_all_chart_series(ui_Chart6);
+  // MainPage Tab2 的图表
+  lv_obj_t *charts[] = { ui_Chart, ui_Chart7, ui_Chart8, ui_Chart9, ui_Chart10, ui_Chart11, NULL };
+  for (int i = 0; charts[i] != NULL; i++) {
+    remove_all_chart_series(charts[i]);
+    lv_chart_refresh(charts[i]);
+  }
 
-  lv_chart_refresh(ui_Chart1);
-  lv_chart_refresh(ui_Chart2);
-  lv_chart_refresh(ui_Chart3);
-  lv_chart_refresh(ui_Chart4);
-  lv_chart_refresh(ui_Chart5);
-  lv_chart_refresh(ui_Chart6);
+  // DetailPage 的图表（如果存在）
+  lv_obj_t *detail_charts[] = { ui_Chart1, ui_Chart2, ui_Chart3, ui_Chart4, ui_Chart5, ui_Chart6, NULL };
+  for (int i = 0; detail_charts[i] != NULL; i++) {
+    if (detail_charts[i]) {
+      remove_all_chart_series(detail_charts[i]);
+      lv_chart_refresh(detail_charts[i]);
+    }
+  }
 }

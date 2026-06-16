@@ -9,7 +9,7 @@ void ui_comp_LineEdit_create_hook(lv_obj_t * comp)
 {
 }
 
-void ui_comp_QuickControler_create_hook(lv_obj_t * comp)
+void ui_comp_SensorKV_create_hook(lv_obj_t * comp)
 {
 }
 

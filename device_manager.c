@@ -5,6 +5,46 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+/*********************************** 传感器类型 → UI 对象映射 ***********************************/
+static lv_obj_t *get_sensor_kv(sensor_type_t type)
+{
+    switch (type) {
+    case SENSOR_TEMPERATURE:      return ui_Temp;
+    case SENSOR_HUMIDITY:         return ui_Humi;
+    case SENSOR_LIGHT:            return ui_Light;
+    case SENSOR_DISSOLVED_OXYGEN: return ui_DissolvedOxygen;
+    case SENSOR_PH:               return ui_PHSensor;
+    case SENSOR_TURBIDITY:        return ui_Turbidity;
+    default: return NULL;
+    }
+}
+
+static const char *get_sensor_name(sensor_type_t type)
+{
+    switch (type) {
+    case SENSOR_TEMPERATURE:      return "温度";
+    case SENSOR_HUMIDITY:         return "湿度";
+    case SENSOR_LIGHT:            return "光照";
+    case SENSOR_DISSOLVED_OXYGEN: return "溶解氧";
+    case SENSOR_PH:               return "PH";
+    case SENSOR_TURBIDITY:        return "浊度";
+    default: return "未知";
+    }
+}
+
+static const char *get_sensor_unit(sensor_type_t type)
+{
+    switch (type) {
+    case SENSOR_TEMPERATURE:      return "°C";
+    case SENSOR_HUMIDITY:         return "%";
+    case SENSOR_LIGHT:            return "Lux";
+    case SENSOR_DISSOLVED_OXYGEN: return "mg/L";
+    case SENSOR_PH:               return "";
+    case SENSOR_TURBIDITY:        return "NTU";
+    default: return "";
+    }
+}
+
 /*********************************** 设备管理 ***********************************/
 void add_device(sensor_type_t deviceType) {
   int index = device_count;
@@ -24,9 +64,8 @@ void add_device(sensor_type_t deviceType) {
   sprintf(message, "添加设备%d\n", index + 1);
   add_log(message);
 
-  // 创建设备
+  // 创建设备面板
   lv_obj_t *device_panel = ui_SingleDevicePanel_create(ui_DeviceList);
-  char name[24] = {0};
   devices[index].name = ui_comp_get_child(device_panel, 1);
   devices[index].status = ui_comp_get_child(device_panel, 2);
   devices[index].goBtn = ui_comp_get_child(device_panel, 3);
@@ -38,89 +77,33 @@ void add_device(sensor_type_t deviceType) {
   lv_subject_init_int(&devices[index].value[1], 0);
   lv_subject_init_int(&devices[index].value[2], 0);
 
-  switch (deviceType) {
-  case SENSOR_TEMP_HUMI:
-    sprintf(name, "温湿");
-    lv_label_bind_text(ui_LabelTempture, &devices[index].value[0], "%d°C");
-    lv_bar_bind_value(ui_BarTempture, &devices[index].value[0]);
-    lv_label_bind_text(ui_LabelHumidity, &devices[index].value[1], "%d\%");
-    lv_bar_bind_value(ui_BarHumidity, &devices[index].value[1]);
-    lv_obj_add_event_cb(devices[index].goBtn, btn_change_tab_cb, LV_EVENT_CLICKED, (void *)0);
-    break;
-  case SENSOR_PH:
-    sprintf(name, "酸碱");
-    lv_label_bind_text(ui_LabelPH1, &devices[index].value[0], "%d");
-    lv_bar_bind_value(ui_BarPH1, &devices[index].value[0]);
-    lv_obj_add_event_cb(devices[index].goBtn, btn_change_tab_cb, LV_EVENT_CLICKED, (void *)0);
-    break;
-  case SENSOR_ELEMENTS:
-    sprintf(name, "元素");
-    lv_label_bind_text(ui_LabelTempture1, &devices[index].value[0], "%d");
-    lv_bar_bind_value(ui_BarTempture1, &devices[index].value[0]);
-    lv_label_bind_text(ui_LabelHumidity1, &devices[index].value[1], "%d");
-    lv_bar_bind_value(ui_BarHumidity1, &devices[index].value[1]);
-    lv_label_bind_text(ui_LabelPH1, &devices[index].value[2], "%d");
-    lv_bar_bind_value(ui_BarPH1, &devices[index].value[2]);
-    lv_obj_add_event_cb(devices[index].goBtn, btn_change_tab_cb, LV_EVENT_CLICKED, (void *)0);
-    break;
-  case SENSOR_LIGHT:
-    sprintf(name, "光照");
-    lv_label_bind_text(ui_LabelLight, &devices[index].value[0], "%d");
-    lv_bar_bind_value(ui_BarLight, &devices[index].value[0]);
-    lv_obj_add_event_cb(devices[index].goBtn, btn_change_tab_cb, LV_EVENT_CLICKED, (void *)1);
-    break;
-  case SENSOR_PM25:
-    sprintf(name, "尘埃");
-    lv_label_bind_text(ui_LabelPM25, &devices[index].value[0], "%d");
-    lv_bar_bind_value(ui_BarPM25, &devices[index].value[0]);
-    lv_obj_add_event_cb(devices[index].goBtn, btn_change_tab_cb, LV_EVENT_CLICKED, (void *)2);
-    break;
-  case SENSOR_CO2:
-    sprintf(name, "气压");
-    lv_label_bind_text(ui_LabelCO2, &devices[index].value[0], "%d");
-    lv_bar_bind_value(ui_BarCO2, &devices[index].value[0]);
-    lv_obj_add_event_cb(devices[index].goBtn, btn_change_tab_cb, LV_EVENT_CLICKED, (void *)2);
-    break;
-  }
-
-  lv_label_set_text(devices[index].name, name);
+  const char *short_name = get_sensor_name(deviceType);
+  lv_label_set_text(devices[index].name, short_name);
   device_count++;
 }
 
 void device_set_value(sensor_type_t deviceType, int32_t value1, int32_t value2, int32_t value3) {
+  // 更新 SensorKV 组件
+  lv_obj_t *kv = get_sensor_kv(deviceType);
+  if (kv) {
+    ui_SensorKV_set_value(kv, value1);
+  }
+
+  // 查找或创建设备记录
   for (int i = 0; i < MAX_DEVICES; i++) {
     if (devices[i].type == deviceType) {
-      if (lv_subject_get_int(&devices[i].value[0]) == value1 && lv_subject_get_int(&devices[i].value[1]) == value2 && lv_subject_get_int(&devices[i].value[2]) == value3)
+      if (lv_subject_get_int(&devices[i].value[0]) == value1
+          && lv_subject_get_int(&devices[i].value[1]) == value2
+          && lv_subject_get_int(&devices[i].value[2]) == value3)
         return;
 
       devices[i].last_update_time = 0;
       lv_subject_set_int(&devices[i].value[0], value1);
       lv_subject_set_int(&devices[i].value[1], value2);
       lv_subject_set_int(&devices[i].value[2], value3);
-      add_log("数据更新: ");
-      switch (deviceType) {
-      case SENSOR_TEMP_HUMI:
-        add_log("温度湿度: %d°C, %d%%\n", value1, value2);
-        break;
-      case SENSOR_PH:
-        add_log("PH: %d\n", value1);
-        break;
-      case SENSOR_ELEMENTS:
-        add_log("氮磷钾: %d, %d, %d\n", value1, value2, value3);
-        break;
-      case SENSOR_LIGHT:
-        add_log("光照强度: %d\n", value1);
-        break;
-      case SENSOR_PM25:
-        add_log("PM2.5: %d\n", value1);
-        break;
-      case SENSOR_CO2:
-        add_log("气压: %d\n", value1);
-        break;
-      default:
-        add_log("未知设备\n");
-        break;
-      }
+
+      add_log("数据更新: %s: %d%s\n",
+              get_sensor_name(deviceType), value1, get_sensor_unit(deviceType));
       return;
     } else if (devices[i].type == None) {
       add_device(deviceType);
@@ -153,7 +136,7 @@ void device_time_update(void) {
   }
 }
 
-void device_init(void) { add_device(SENSOR_TEMP_HUMI); }
+void device_init(void) { add_device(SENSOR_TEMPERATURE); }
 
 /*********************************** 观察者回调 ***********************************/
 static void bar_value_observer_cb(lv_observer_t *observer, lv_subject_t *subject) {
@@ -161,15 +144,19 @@ static void bar_value_observer_cb(lv_observer_t *observer, lv_subject_t *subject
   int32_t new_value = lv_subject_get_int(subject);
   lv_bar_set_value(bar, new_value, LV_ANIM_ON);
 
-  int32_t val = lv_bar_get_value(bar);
+  int32_t min = lv_bar_get_min_value(bar);
   int32_t max = lv_bar_get_max_value(bar);
-  int32_t percent = (val * 100) / max;
+  int32_t range = max - min;
 
-  uint16_t h;
-  uint8_t s = 100, l = 80;
-  h = (uint16_t)((float)(50 - abs(percent - 50)) / 50 * 120);
-  lv_color_t color = lv_color_hsv_to_rgb(h, s, l);
-  lv_obj_set_style_bg_color(bar, color, LV_PART_INDICATOR);
+  if (range > 0) {
+    int32_t percent = (new_value - min) * 100 / range;
+    if (percent < 0) percent = 0;
+    if (percent > 100) percent = 100;
+    // 绿色(120°) → 红色(0°)，低值绿色，高值红色
+    uint16_t h = (uint16_t)(120 - (percent * 120 / 100));
+    lv_color_t color = lv_color_hsv_to_rgb(h, 100, 75);
+    lv_obj_set_style_bg_color(bar, color, LV_PART_INDICATOR);
+  }
 }
 
 lv_observer_t *lv_bar_bind_value(lv_obj_t *bar, lv_subject_t *subject) {

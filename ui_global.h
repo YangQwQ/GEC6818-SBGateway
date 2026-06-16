@@ -12,14 +12,14 @@
 #define MAX_UI_UPDATES 32  // UI更新队列最大容量
 
 /*********************************** 类型定义 ***********************************/
-typedef enum { 
-    None, 
-    SENSOR_TEMP_HUMI, 
-    SENSOR_PH, 
-    SENSOR_ELEMENTS, 
-    SENSOR_LIGHT, 
-    SENSOR_PM25, 
-    SENSOR_CO2 
+typedef enum {
+    None,
+    SENSOR_TEMPERATURE,       // 1 温度
+    SENSOR_HUMIDITY,          // 2 湿度
+    SENSOR_LIGHT,             // 3 光照
+    SENSOR_DISSOLVED_OXYGEN,  // 4 溶解氧
+    SENSOR_PH,                // 5 PH
+    SENSOR_TURBIDITY          // 6 浊度
 } sensor_type_t;
 
 // UI更新消息类型
@@ -91,9 +91,6 @@ extern lv_obj_t *ui_Time;
 extern lv_obj_t *ui_TabView;
 extern lv_obj_t *ui_Tab4Switch1, *ui_Tab4Switch2, *ui_Tab4Switch3;
 extern lv_obj_t *ui_Tab4Switch4, *ui_Tab4Switch5, *ui_Tab4Switch6, *ui_Tab4Switch7;
-extern lv_obj_t *ui_QuickControlerPump, *ui_QuickControlerFertilizer;
-extern lv_obj_t *ui_QuickControlerPesticide, *ui_QuickControlerLight;
-extern lv_obj_t *ui_QuickControlerCurlDoor, *ui_QuickControlerDustDown, *ui_QuickControlerCO2;
 
 extern bool data_loaded;
 

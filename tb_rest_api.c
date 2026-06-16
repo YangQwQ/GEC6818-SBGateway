@@ -34,12 +34,12 @@ typedef struct {
 
 // 传感器字段映射表
 static const sensor_field_mapping_t sensor_mappings[] = {
-    {SENSOR_TEMP_HUMI, "Sensor1", "temperature", "humidity", NULL},
-    {SENSOR_PH,        "Sensor2", "ph",          NULL,       NULL},
-    {SENSOR_ELEMENTS,  "Sensor3", "element1",    "element2", "element3"},
-    {SENSOR_LIGHT,     "Sensor4", "light_intensity", NULL,   NULL},
-    {SENSOR_PM25,      "Sensor5", "pm25",        NULL,       NULL},
-    {SENSOR_CO2,       "Sensor6", "co2",         NULL,       NULL},
+    {SENSOR_TEMPERATURE,      "Sensor1", "temperature",      NULL,       NULL},
+    {SENSOR_HUMIDITY,         "Sensor2", "humidity",         NULL,       NULL},
+    {SENSOR_LIGHT,            "Sensor3", "light_intensity",  NULL,       NULL},
+    {SENSOR_DISSOLVED_OXYGEN, "Sensor4", "dissolved_oxygen", NULL,       NULL},
+    {SENSOR_PH,               "Sensor5", "ph",               NULL,       NULL},
+    {SENSOR_TURBIDITY,        "Sensor6", "turbidity",        NULL,       NULL},
     {None, NULL, NULL, NULL, NULL} // 结束标记
 };
 
@@ -208,26 +208,22 @@ static bool safe_fetch_device_telemetry(const char *device_name, sensor_telemetr
     telemetry->temperature = extract_value_from_array(cJSON_GetObjectItem(data_root, "temperature"));
     telemetry->humidity = extract_value_from_array(cJSON_GetObjectItem(data_root, "humidity"));
     telemetry->ph = extract_value_from_array(cJSON_GetObjectItem(data_root, "ph"));
-    telemetry->nitrogen = extract_value_from_array(cJSON_GetObjectItem(data_root, "element1"));
-    telemetry->phosphorus = extract_value_from_array(cJSON_GetObjectItem(data_root, "element2"));
-    telemetry->potassium = extract_value_from_array(cJSON_GetObjectItem(data_root, "element3"));
+    telemetry->dissolved_oxygen = extract_value_from_array(cJSON_GetObjectItem(data_root, "dissolved_oxygen"));
     telemetry->light = extract_value_from_array(cJSON_GetObjectItem(data_root, "light_intensity"));
-    telemetry->pm25 = extract_value_from_array(cJSON_GetObjectItem(data_root, "pm25"));
-    telemetry->co2 = extract_value_from_array(cJSON_GetObjectItem(data_root, "co2"));
-    
+    telemetry->turbidity = extract_value_from_array(cJSON_GetObjectItem(data_root, "turbidity"));
+
     // 设置标志
-    telemetry->has_temp_humi = (telemetry->temperature >= 0 && telemetry->humidity >= 0);
+    telemetry->has_temperature = (telemetry->temperature >= 0);
+    telemetry->has_humidity = (telemetry->humidity >= 0);
     telemetry->has_ph = (telemetry->ph >= 0);
-    telemetry->has_elements = (telemetry->nitrogen >= 0 || telemetry->phosphorus >= 0 || telemetry->potassium >= 0);
+    telemetry->has_dissolved_oxygen = (telemetry->dissolved_oxygen >= 0);
     telemetry->has_light = (telemetry->light >= 0);
-    telemetry->has_pm25 = (telemetry->pm25 >= 0);
-    telemetry->has_co2 = (telemetry->co2 >= 0);
-    
+    telemetry->has_turbidity = (telemetry->turbidity >= 0);
+
     printf("解析结果:\n");
     printf("  temperature: %.2f, humidity: %.2f\n", telemetry->temperature, telemetry->humidity);
-    printf("  ph: %.2f\n", telemetry->ph);
-    printf("  elements: N=%.2f, P=%.2f, K=%.2f\n", telemetry->nitrogen, telemetry->phosphorus, telemetry->potassium);
-    printf("  light: %.2f, pm25: %.2f, co2: %.2f\n", telemetry->light, telemetry->pm25, telemetry->co2);
+    printf("  ph: %.2f, dissolved_oxygen: %.2f\n", telemetry->ph, telemetry->dissolved_oxygen);
+    printf("  light: %.2f, turbidity: %.2f\n", telemetry->light, telemetry->turbidity);
     
     cJSON_Delete(data_root);
     return true;
@@ -241,66 +237,48 @@ static void process_and_update_sensor_data(sensor_type_t sensor_type, sensor_tel
     int32_t ui_v1 = 0, ui_v2 = 0, ui_v3 = 0;
     
     switch (sensor_type) {
-        case SENSOR_TEMP_HUMI:
-            if (telemetry->has_temp_humi) {
+        case SENSOR_TEMPERATURE:
+            if (telemetry->has_temperature) {
                 v1 = telemetry->temperature;
-                v2 = telemetry->humidity;
                 ui_v1 = (int32_t)telemetry->temperature;
-                ui_v2 = (int32_t)telemetry->humidity;
-                // printf("温度湿度数据: %.1f°C, %.1f%%\n", v1, v2);
-                // safe_add_log("温度湿度: %.1f°C, %.1f%%\n", v1, v2);
             }
             break;
-            
+
+        case SENSOR_HUMIDITY:
+            if (telemetry->has_humidity) {
+                v1 = telemetry->humidity;
+                ui_v1 = (int32_t)telemetry->humidity;
+            }
+            break;
+
         case SENSOR_PH:
             if (telemetry->has_ph) {
                 v1 = telemetry->ph;
                 ui_v1 = (int32_t)(telemetry->ph);
-                // printf("PH数据: %.1f\n", v1);
-                // safe_add_log("PH值: %.1f\n", v1);
             }
             break;
-            
-        case SENSOR_ELEMENTS:
-            if (telemetry->has_elements) {
-                v1 = telemetry->nitrogen;
-                v2 = telemetry->phosphorus;
-                v3 = telemetry->potassium;
-                ui_v1 = (int32_t)telemetry->nitrogen;
-                ui_v2 = (int32_t)telemetry->phosphorus;
-                ui_v3 = (int32_t)telemetry->potassium;
-                // printf("元素数据: N=%.1f, P=%.1f, K=%.1f\n", v1, v2, v3);
-                // safe_add_log("元素含量: N=%.1f, P=%.1f, K=%.1f\n", v1, v2, v3);
+
+        case SENSOR_DISSOLVED_OXYGEN:
+            if (telemetry->has_dissolved_oxygen) {
+                v1 = telemetry->dissolved_oxygen;
+                ui_v1 = (int32_t)telemetry->dissolved_oxygen;
             }
             break;
-            
+
         case SENSOR_LIGHT:
             if (telemetry->has_light) {
                 v1 = telemetry->light;
                 ui_v1 = (int32_t)telemetry->light;
-                // printf("光照数据: %.1f\n", v1);
-                // safe_add_log("光照强度: %.1f\n", v1);
             }
             break;
-            
-        case SENSOR_PM25:
-            if (telemetry->has_pm25) {
-                v1 = telemetry->pm25;
-                ui_v1 = (int32_t)telemetry->pm25;
-                // printf("PM2.5数据: %.1f\n", v1);
-                // safe_add_log("PM2.5浓度: %.1f\n", v1);
+
+        case SENSOR_TURBIDITY:
+            if (telemetry->has_turbidity) {
+                v1 = telemetry->turbidity;
+                ui_v1 = (int32_t)telemetry->turbidity;
             }
             break;
-            
-        case SENSOR_CO2:
-            if (telemetry->has_co2) {
-                v1 = telemetry->co2;
-                ui_v1 = (int32_t)telemetry->co2;
-                // printf("CO2数据: %.1f\n", v1);
-                // safe_add_log("CO2浓度: %.1f\n", v1);
-            }
-            break;
-            
+
         default:
             break;
     }

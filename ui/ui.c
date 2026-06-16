@@ -61,71 +61,81 @@ lv_obj_t * ui_TabView;
 lv_obj_t * ui_Tab1;
 void ui_event_SensorPanel(lv_event_t * e);
 lv_obj_t * ui_SensorPanel;
-lv_obj_t * ui_SensorTitle0;
-lv_obj_t * ui_SensorDataNameLabel7;
-lv_obj_t * ui_SensorContainer;
-lv_obj_t * ui_SensorDataNameLabel;
-lv_obj_t * ui_BarTempture;
-lv_obj_t * ui_LabelTempture;
-lv_obj_t * ui_SensorContainer1;
-lv_obj_t * ui_SensorDataNameLabel1;
-lv_obj_t * ui_BarHumidity;
-lv_obj_t * ui_LabelHumidity;
+lv_obj_t * ui_TempHumiLabel;
+lv_obj_t * ui_Temp;
+lv_obj_t * ui_Humi;
 void ui_event_SensorPanel1(lv_event_t * e);
 lv_obj_t * ui_SensorPanel1;
-lv_obj_t * ui_SensorTitle3;
-lv_obj_t * ui_SensorDataNameLabel3;
-lv_obj_t * ui_SensorContainer3;
-lv_obj_t * ui_SensorDataNameLabel4;
-lv_obj_t * ui_BarTempture1;
-lv_obj_t * ui_LabelTempture1;
-lv_obj_t * ui_SensorContainer4;
-lv_obj_t * ui_SensorDataNameLabel5;
-lv_obj_t * ui_BarHumidity1;
-lv_obj_t * ui_LabelHumidity1;
-lv_obj_t * ui_SensorContainer5;
-lv_obj_t * ui_SensorDataNameLabel6;
-lv_obj_t * ui_BarPH1;
-lv_obj_t * ui_LabelPH1;
-lv_obj_t * ui_ControlPanel;
-lv_obj_t * ui_QuickControlerPump;
-lv_obj_t * ui_QuickControlerFertilizer;
-lv_obj_t * ui_QuickControlerPesticide;
+lv_obj_t * ui_LightLabel;
+lv_obj_t * ui_Light;
+void ui_event_SensorPanel2(lv_event_t * e);
+lv_obj_t * ui_SensorPanel2;
+lv_obj_t * ui_DissolvedOxygenLabel;
+lv_obj_t * ui_DissolvedOxygen;
+void ui_event_SensorPanel3(lv_event_t * e);
+lv_obj_t * ui_SensorPanel3;
+lv_obj_t * ui_PHLabel;
+lv_obj_t * ui_PHSensor;
+void ui_event_SensorPanel4(lv_event_t * e);
+lv_obj_t * ui_SensorPanel4;
+lv_obj_t * ui_TurbidityLabel;
+lv_obj_t * ui_Turbidity;
 lv_obj_t * ui_Tab2;
-void ui_event_TempHumiPanel2(lv_event_t * e);
-lv_obj_t * ui_TempHumiPanel2;
-lv_obj_t * ui_SensorTitle2;
-lv_obj_t * ui_SensorDataNameLabel9;
-lv_obj_t * ui_SensorDataLabel8;
-lv_obj_t * ui_Container7;
-lv_obj_t * ui_Label8;
-lv_obj_t * ui_BarLight;
-lv_obj_t * ui_LabelLight;
-lv_obj_t * ui_ControlPanel2;
-lv_obj_t * ui_QuickControlerLight;
-lv_obj_t * ui_QuickControlerCurlDoor;
+void ui_event_TempChart(lv_event_t * e);
+lv_obj_t * ui_TempChart;
+lv_obj_t * ui_ChartTitle;
+lv_obj_t * ui_SensorNameLabel;
+lv_obj_t * ui_SensorUnitLabel;
+lv_obj_t * ui_Chart;
+lv_obj_t * ui_Chart_Xaxis;
+lv_obj_t * ui_Chart_Yaxis1;
+lv_obj_t * ui_Chart_Yaxis2;
+void ui_event_HumiChart(lv_event_t * e);
+lv_obj_t * ui_HumiChart;
+lv_obj_t * ui_ChartTitle1;
+lv_obj_t * ui_SensorNameLabel1;
+lv_obj_t * ui_SensorUnitLabel1;
+lv_obj_t * ui_Chart7;
+lv_obj_t * ui_Chart7_Xaxis;
+lv_obj_t * ui_Chart7_Yaxis1;
+lv_obj_t * ui_Chart7_Yaxis2;
+void ui_event_LightChart(lv_event_t * e);
+lv_obj_t * ui_LightChart;
+lv_obj_t * ui_ChartTitle2;
+lv_obj_t * ui_SensorNameLabel2;
+lv_obj_t * ui_SensorUnitLabel2;
+lv_obj_t * ui_Chart8;
+lv_obj_t * ui_Chart8_Xaxis;
+lv_obj_t * ui_Chart8_Yaxis1;
+lv_obj_t * ui_Chart8_Yaxis2;
+void ui_event_DissolvedOxygenChart(lv_event_t * e);
+lv_obj_t * ui_DissolvedOxygenChart;
+lv_obj_t * ui_ChartTitle3;
+lv_obj_t * ui_SensorNameLabel3;
+lv_obj_t * ui_SensorUnitLabel3;
+lv_obj_t * ui_Chart9;
+lv_obj_t * ui_Chart9_Xaxis;
+lv_obj_t * ui_Chart9_Yaxis1;
+lv_obj_t * ui_Chart9_Yaxis2;
+void ui_event_PHChart(lv_event_t * e);
+lv_obj_t * ui_PHChart;
+lv_obj_t * ui_ChartTitle4;
+lv_obj_t * ui_SensorNameLabel4;
+lv_obj_t * ui_SensorUnitLabel4;
+lv_obj_t * ui_Chart10;
+lv_obj_t * ui_Chart10_Xaxis;
+lv_obj_t * ui_Chart10_Yaxis1;
+lv_obj_t * ui_Chart10_Yaxis2;
+void ui_event_TurbidityChart(lv_event_t * e);
+lv_obj_t * ui_TurbidityChart;
+lv_obj_t * ui_ChartTitle5;
+lv_obj_t * ui_SensorNameLabel5;
+lv_obj_t * ui_SensorUnitLabel5;
+lv_obj_t * ui_Chart11;
+lv_obj_t * ui_Chart11_Xaxis;
+lv_obj_t * ui_Chart11_Yaxis1;
+lv_obj_t * ui_Chart11_Yaxis2;
 lv_obj_t * ui_Tab3;
-void ui_event_TempHumiPanel5(lv_event_t * e);
-lv_obj_t * ui_TempHumiPanel5;
-lv_obj_t * ui_SensorTitle4;
-lv_obj_t * ui_SensorDataNameLabel11;
-lv_obj_t * ui_SensorDataLabel10;
-lv_obj_t * ui_Container5;
-lv_obj_t * ui_Label3;
-lv_obj_t * ui_BarPM25;
-lv_obj_t * ui_LabelPM25;
-void ui_event_TempHumiPanel1(lv_event_t * e);
-lv_obj_t * ui_TempHumiPanel1;
-lv_obj_t * ui_SensorTitle1;
-lv_obj_t * ui_SensorDataNameLabel8;
-lv_obj_t * ui_SensorDataLabel7;
-lv_obj_t * ui_Container3;
-lv_obj_t * ui_Label2;
-lv_obj_t * ui_BarCO2;
-lv_obj_t * ui_LabelCO2;
-lv_obj_t * ui_ControlPanel4;
-lv_obj_t * ui_QuickControlerDustDown;
-lv_obj_t * ui_QuickControlerCO2;
 lv_obj_t * ui_Tab4;
 lv_obj_t * ui_ControlPanel3;
 lv_obj_t * ui_DeviceViewContainer;
@@ -436,7 +446,7 @@ void ui_event_SensorPanel1(lv_event_t * e)
         _ui_screen_change(&ui_DetailPage, LV_SCR_LOAD_ANIM_OVER_LEFT, 250, 0, &ui_DetailPage_screen_init);
     }
 }
-void ui_event_TempHumiPanel2(lv_event_t * e)
+void ui_event_SensorPanel2(lv_event_t * e)
 {
     lv_event_code_t event_code = lv_event_get_code(e);
     lv_obj_t * target = lv_event_get_target(e);
@@ -444,7 +454,7 @@ void ui_event_TempHumiPanel2(lv_event_t * e)
         _ui_screen_change(&ui_DetailPage, LV_SCR_LOAD_ANIM_OVER_LEFT, 250, 0, &ui_DetailPage_screen_init);
     }
 }
-void ui_event_TempHumiPanel5(lv_event_t * e)
+void ui_event_SensorPanel3(lv_event_t * e)
 {
     lv_event_code_t event_code = lv_event_get_code(e);
     lv_obj_t * target = lv_event_get_target(e);
@@ -452,7 +462,55 @@ void ui_event_TempHumiPanel5(lv_event_t * e)
         _ui_screen_change(&ui_DetailPage, LV_SCR_LOAD_ANIM_OVER_LEFT, 250, 0, &ui_DetailPage_screen_init);
     }
 }
-void ui_event_TempHumiPanel1(lv_event_t * e)
+void ui_event_SensorPanel4(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        _ui_screen_change(&ui_DetailPage, LV_SCR_LOAD_ANIM_OVER_LEFT, 250, 0, &ui_DetailPage_screen_init);
+    }
+}
+void ui_event_TempChart(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        _ui_screen_change(&ui_DetailPage, LV_SCR_LOAD_ANIM_OVER_LEFT, 250, 0, &ui_DetailPage_screen_init);
+    }
+}
+void ui_event_HumiChart(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        _ui_screen_change(&ui_DetailPage, LV_SCR_LOAD_ANIM_OVER_LEFT, 250, 0, &ui_DetailPage_screen_init);
+    }
+}
+void ui_event_LightChart(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        _ui_screen_change(&ui_DetailPage, LV_SCR_LOAD_ANIM_OVER_LEFT, 250, 0, &ui_DetailPage_screen_init);
+    }
+}
+void ui_event_DissolvedOxygenChart(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        _ui_screen_change(&ui_DetailPage, LV_SCR_LOAD_ANIM_OVER_LEFT, 250, 0, &ui_DetailPage_screen_init);
+    }
+}
+void ui_event_PHChart(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        _ui_screen_change(&ui_DetailPage, LV_SCR_LOAD_ANIM_OVER_LEFT, 250, 0, &ui_DetailPage_screen_init);
+    }
+}
+void ui_event_TurbidityChart(lv_event_t * e)
 {
     lv_event_code_t event_code = lv_event_get_code(e);
     lv_obj_t * target = lv_event_get_target(e);

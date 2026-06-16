@@ -22,18 +22,15 @@ typedef struct {
   float temperature;
   float humidity;
   float ph;
-  float nitrogen;
-  float phosphorus;
-  float potassium;
+  float dissolved_oxygen;
   float light;
-  float pm25;
-  float co2;
-  bool has_temp_humi;
+  float turbidity;
+  bool has_temperature;
+  bool has_humidity;
   bool has_ph;
-  bool has_elements;
+  bool has_dissolved_oxygen;
   bool has_light;
-  bool has_pm25;
-  bool has_co2;
+  bool has_turbidity;
 } sensor_telemetry_t;
 
 // REST API状态

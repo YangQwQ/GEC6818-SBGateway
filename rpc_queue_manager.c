@@ -80,25 +80,14 @@ void update_switch_by_rpc(int switch_id, bool state) {
     int index = switch_id - 1;
 
     // Tab4中的开关
-    lv_obj_t *tab_switches[7] = {ui_Tab4Switch1, ui_Tab4Switch2, ui_Tab4Switch3, ui_Tab4Switch4, 
+    lv_obj_t *tab_switches[7] = {ui_Tab4Switch1, ui_Tab4Switch2, ui_Tab4Switch3, ui_Tab4Switch4,
                                  ui_Tab4Switch5, ui_Tab4Switch6, ui_Tab4Switch7};
-
-    // 快速控制面板中的开关
-    lv_obj_t *quick_switches[7] = {ui_comp_get_child(ui_QuickControlerPump, 2),     
-                                   ui_comp_get_child(ui_QuickControlerFertilizer, 2), 
-                                   ui_comp_get_child(ui_QuickControlerPesticide, 2), 
-                                   ui_comp_get_child(ui_QuickControlerLight, 2),
-                                   ui_comp_get_child(ui_QuickControlerCurlDoor, 2), 
-                                   ui_comp_get_child(ui_QuickControlerDustDown, 2),   
-                                   ui_comp_get_child(ui_QuickControlerCO2, 2)};
 
     // 更新开关状态
     if (state) {
         lv_obj_add_state(tab_switches[index], LV_STATE_CHECKED);
-        lv_obj_add_state(quick_switches[index], LV_STATE_CHECKED);
     } else {
         lv_obj_clear_state(tab_switches[index], LV_STATE_CHECKED);
-        lv_obj_clear_state(quick_switches[index], LV_STATE_CHECKED);
     }
 
     // 创建定时器来重置RPC标志
@@ -221,19 +210,11 @@ void switch_sync_event_handler(lv_event_t *e) {
     }
 
     // 找出是哪个开关被操作了
-    lv_obj_t *tab_switches[7] = {ui_Tab4Switch1, ui_Tab4Switch2, ui_Tab4Switch3, ui_Tab4Switch4, 
+    lv_obj_t *tab_switches[7] = {ui_Tab4Switch1, ui_Tab4Switch2, ui_Tab4Switch3, ui_Tab4Switch4,
                                  ui_Tab4Switch5, ui_Tab4Switch6, ui_Tab4Switch7};
 
-    lv_obj_t *quick_switches[7] = {ui_comp_get_child(ui_QuickControlerPump, 2),     
-                                   ui_comp_get_child(ui_QuickControlerFertilizer, 2), 
-                                   ui_comp_get_child(ui_QuickControlerPesticide, 2), 
-                                   ui_comp_get_child(ui_QuickControlerLight, 2),
-                                   ui_comp_get_child(ui_QuickControlerCurlDoor, 2), 
-                                   ui_comp_get_child(ui_QuickControlerDustDown, 2),   
-                                   ui_comp_get_child(ui_QuickControlerCO2, 2)};
-
     for (int i = 0; i < 7; i++) {
-        if (target_switch == tab_switches[i] || target_switch == quick_switches[i]) {
+        if (target_switch == tab_switches[i]) {
             // 使用统一的Switch_XX格式
             char device_name[32];
             snprintf(device_name, sizeof(device_name), "Switch_%02d", i + 1);

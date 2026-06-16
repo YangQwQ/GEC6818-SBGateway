@@ -1,5 +1,5 @@
 SET(SOURCES components/ui_comp_lineedit.c
-    components/ui_comp_quickcontroler.c
+    components/ui_comp_sensorkv.c
     components/ui_comp_singledevicepanel.c
     components/ui_comp.c
     screens/ui_LoginPage.c
