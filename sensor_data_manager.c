@@ -358,16 +358,16 @@ void update_date_dropdowns()
 
     if (year_count == 0) {
         char buf[5]; snprintf(buf, sizeof(buf), "%d", current_year);
-        lv_dropdown_set_options(ui_DropdownYear, buf);
-        lv_dropdown_set_selected(ui_DropdownYear, 0);
+        lv_dropdown_set_options(ui_DetailYearDropdown, buf);
+        lv_dropdown_set_selected(ui_DetailYearDropdown, 0);
 
         char month_str[3]; snprintf(month_str, sizeof(month_str), "%02d", current_month);
-        lv_dropdown_set_options(ui_DropdownMonth, month_str);
-        lv_dropdown_set_selected(ui_DropdownMonth, 0);
+        lv_dropdown_set_options(ui_DetailMonthDropdown, month_str);
+        lv_dropdown_set_selected(ui_DetailMonthDropdown, 0);
 
         char day_str[3]; snprintf(day_str, sizeof(day_str), "%02d", current_day);
-        lv_dropdown_set_options(ui_DropdownDay, day_str);
-        lv_dropdown_set_selected(ui_DropdownDay, 0);
+        lv_dropdown_set_options(ui_DetailDayDropdown, day_str);
+        lv_dropdown_set_selected(ui_DetailDayDropdown, 0);
         return;
     }
 
@@ -381,15 +381,15 @@ void update_date_dropdowns()
         }
     }
 
-    lv_dropdown_set_options(ui_DropdownYear, "");
+    lv_dropdown_set_options(ui_DetailYearDropdown, "");
     for (int i = 0; i < year_count; i++)
-        lv_dropdown_add_option(ui_DropdownYear, years[i], LV_DROPDOWN_POS_LAST);
+        lv_dropdown_add_option(ui_DetailYearDropdown, years[i], LV_DROPDOWN_POS_LAST);
 
     int sel_year = 0;
     for (int i = 0; i < year_count; i++) {
         if (atoi(years[i]) == current_year) { sel_year = i; break; }
     }
-    lv_dropdown_set_selected(ui_DropdownYear, sel_year);
+    lv_dropdown_set_selected(ui_DetailYearDropdown, sel_year);
     OnDetailYearChange(NULL);
 }
 

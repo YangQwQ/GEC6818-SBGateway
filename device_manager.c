@@ -311,7 +311,7 @@ lv_observer_t *lv_bar_bind_value(lv_obj_t *bar, lv_subject_t *subject) {
  */
 static void btn_change_tab_cb(lv_event_t *e) {
   uint32_t target_tab_index = (uint32_t)lv_event_get_user_data(e);
-  lv_tabview_set_act(ui_TabView, target_tab_index, LV_ANIM_ON);
+  lv_tabview_set_act(ui_MainTabView, target_tab_index, LV_ANIM_ON);
 }
 
 // /*********************************** 发送传感器数据 ***********************************/

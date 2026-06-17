@@ -80,22 +80,22 @@ static void fade_out_complete_cb(lv_timer_t *timer) {
     fade_timer = NULL;
   }
 
-  lv_obj_add_flag(ui_Password1, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_add_flag(ui_PasswordConfirm, LV_OBJ_FLAG_HIDDEN);
   lv_timer_del(timer);
 }
 
 static void fade_in_start_cb(lv_timer_t *timer) {
-  FadeInAni_Animation(ui_Password1, 0);
+  FadeInAni_Animation(ui_PasswordConfirm, 0);
   lv_timer_del(timer);
 }
 
 static void fade_in_switch_cb(lv_timer_t *timer) {
-  FadeInAni_Animation(ui_Password1, 0);
+  FadeInAni_Animation(ui_PasswordConfirm, 0);
   lv_timer_del(timer);
 }
 
 static void fade_out_switch_cb(lv_timer_t *timer) {
-  lv_obj_add_flag(ui_Password1, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_add_flag(ui_PasswordConfirm, LV_OBJ_FLAG_HIDDEN);
   lv_timer_del(timer);
 }
 
@@ -163,8 +163,8 @@ static bool save_new_user(const char *username, const char *password) {
 }
 
 static void setMessage(char *str) {
-  lv_label_set_text(ui_ErrorMessageLabel, str);
-  lv_obj_remove_flag(ui_MessageWindows, LV_OBJ_FLAG_HIDDEN);
+  lv_label_set_text(ui_MsgLabel, str);
+  lv_obj_remove_flag(ui_MsgWIndowShade, LV_OBJ_FLAG_HIDDEN);
 }
 
 /*********************************** UI事件回调 ***********************************/
@@ -174,24 +174,24 @@ void LoginSwitchBtnClick(lv_event_t *e) {
     lv_label_set_text(ui_LoginSwitchBtnLabel, "注册");
     lv_label_set_text(ui_LoginConfirmBtnLabel, "登录");
 
-    if (lv_obj_has_flag(ui_Password1, LV_OBJ_FLAG_HIDDEN) == false) {
-      FadeOutAni_Animation(ui_Password1, 0);
+    if (lv_obj_has_flag(ui_PasswordConfirm, LV_OBJ_FLAG_HIDDEN) == false) {
+      FadeOutAni_Animation(ui_PasswordConfirm, 0);
       lv_timer_t *timer = lv_timer_create(fade_out_switch_cb, 500, NULL);
       lv_timer_set_repeat_count(timer, 1);
     }
 
-    LINEEDIT_SET_TEXT(ui_Password1, "");
+    LINEEDIT_SET_TEXT(ui_PasswordConfirm, "");
 
   } else {
     lv_label_set_text(ui_LoginSwitchBtnLabel, "登录");
     lv_label_set_text(ui_LoginConfirmBtnLabel, "注册");
 
-    lv_obj_remove_flag(ui_Password1, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_set_style_opa(ui_Password1, LV_OPA_TRANSP, 0);
+    lv_obj_remove_flag(ui_PasswordConfirm, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_style_opa(ui_PasswordConfirm, LV_OPA_TRANSP, 0);
 
     lv_timer_t *timer = lv_timer_create(fade_in_switch_cb, 10, NULL);
     lv_timer_set_repeat_count(timer, 1);
-    lv_label_set_text(ui_ErrorMessageLabel, "");
+    lv_label_set_text(ui_MsgLabel, "");
   }
 }
 
@@ -217,7 +217,7 @@ void LoginConfirmBtnClick(lv_event_t *e) {
       }
     }
   } else {
-    const char *RetypePassword = LINEEDIT_TEXT(ui_Password1);
+    const char *RetypePassword = LINEEDIT_TEXT(ui_PasswordConfirm);
 
     if (find_user_index(InputUserName) != -1) {
       setMessage("帐户已存在");
@@ -239,14 +239,14 @@ void LoginConfirmBtnClick(lv_event_t *e) {
 
       LINEEDIT_SET_TEXT(ui_Username, "");
       LINEEDIT_SET_TEXT(ui_Password, "");
-      LINEEDIT_SET_TEXT(ui_Password1, "");
+      LINEEDIT_SET_TEXT(ui_PasswordConfirm, "");
 
       Login = true;
       lv_label_set_text(ui_LoginSwitchBtnLabel, "注册");
       lv_label_set_text(ui_LoginConfirmBtnLabel, "登录");
 
-      if (lv_obj_has_flag(ui_Password1, LV_OBJ_FLAG_HIDDEN) == false) {
-        FadeOutAni_Animation(ui_Password1, 0);
+      if (lv_obj_has_flag(ui_PasswordConfirm, LV_OBJ_FLAG_HIDDEN) == false) {
+        FadeOutAni_Animation(ui_PasswordConfirm, 0);
         lv_timer_t *timer = lv_timer_create(fade_out_switch_cb, 500, NULL);
         lv_timer_set_repeat_count(timer, 1);
       }
@@ -267,10 +267,10 @@ void OnReturnToLoginClick(lv_event_t *e) {
   //   wait_for_ping_thread();
 
   // 重置连接按钮状态
-  lv_obj_set_style_bg_color(ui_ConnectMqttBtn, lv_color_hex(0x0000FF), LV_PART_MAIN);
+  lv_obj_set_style_bg_color(ui_MqttConnectBtn, lv_color_hex(0x0000FF), LV_PART_MAIN);
 
   // 清除ping状态
-  lv_label_set_text(ui_LabelPingMessage, "");
+  lv_label_set_text(ui_PingResultLabel, "");
 
   lv_textarea_set_text(ui_LogDisplayer, "");
   add_log("已退出登录\n");
@@ -335,7 +335,7 @@ static void load_agent_config_to_ui(void) {
   if (config_read_string(config, "agent_supplier", buffer, sizeof(buffer))
       && strlen(buffer) > 0) {
     // 遍历下拉选项 (选项用 \n 分隔)，找到匹配的索引
-    const char *opts = lv_dropdown_get_options(ui_ModelSupplier);
+    const char *opts = lv_dropdown_get_options(ui_SupplierDropdown);
     if (opts) {
       int idx = 0;
       const char *p = opts;
@@ -344,7 +344,7 @@ static void load_agent_config_to_ui(void) {
         const char *end = strchr(p, '\n');
         int len = end ? (int)(end - p) : (int)strlen(p);
         if (len > 0 && strncmp(p, buffer, len) == 0 && (int)strlen(buffer) == len) {
-          lv_dropdown_set_selected(ui_ModelSupplier, idx);
+          lv_dropdown_set_selected(ui_SupplierDropdown, idx);
           break;
         }
         idx++;
@@ -386,7 +386,7 @@ static void save_mqtt_config(void) {
 /*********************************** MQTT状态定时器 ***********************************/
 static void mqtt_status_check_timer_cb(lv_timer_t *timer) {
   mqtt_state_t state = mqtt_get_connection_state();
-  lv_obj_t *btn = ui_ConnectMqttBtn;
+  lv_obj_t *btn = ui_MqttConnectBtn;
 
   switch (state) {
   case MQTT_STATE_CONNECTED:
@@ -423,7 +423,7 @@ void OnConnectMqttBtnClick(lv_event_t *e) {
 
   // 如果已经连接，显示绿色并返回
   if (state == MQTT_STATE_CONNECTED) {
-    lv_obj_set_style_bg_color(ui_ConnectMqttBtn, lv_color_hex(0x00FF00), LV_PART_MAIN);
+    lv_obj_set_style_bg_color(ui_MqttConnectBtn, lv_color_hex(0x00FF00), LV_PART_MAIN);
     return;
   }
 
@@ -437,11 +437,11 @@ void OnConnectMqttBtnClick(lv_event_t *e) {
 
   // 启动连接
   if (mqtt_start_connection()) {
-    lv_obj_set_style_bg_color(ui_ConnectMqttBtn, lv_color_hex(0x0000FF), LV_PART_MAIN);
+    lv_obj_set_style_bg_color(ui_MqttConnectBtn, lv_color_hex(0x0000FF), LV_PART_MAIN);
     add_log("正在连接MQTT...\n");
     start_mqtt_status_timer();
   } else {
-    lv_obj_set_style_bg_color(ui_ConnectMqttBtn, lv_color_hex(0xFF0000), LV_PART_MAIN);
+    lv_obj_set_style_bg_color(ui_MqttConnectBtn, lv_color_hex(0xFF0000), LV_PART_MAIN);
     add_log("MQTT连接启动失败\n");
   }
 }
@@ -460,7 +460,7 @@ void OnAgentCfgSaveBtnClick(lv_event_t *e) {
 
   // 保存供应商
   char supplier_buf[32] = {0};
-  lv_dropdown_get_selected_str(ui_ModelSupplier, supplier_buf, sizeof(supplier_buf));
+  lv_dropdown_get_selected_str(ui_SupplierDropdown, supplier_buf, sizeof(supplier_buf));
   config_write_string(config, "agent_supplier", supplier_buf);
 
   // 根据供应商确定默认模型并保存
@@ -654,12 +654,12 @@ static void update_ui_after_ping(lv_timer_t *timer) {
     return;
   }
 
-  lv_label_set_text(ui_LabelPingMessage, result->message);
+  lv_label_set_text(ui_PingResultLabel, result->message);
 
   if (result->success) {
-    lv_obj_set_style_bg_color(ui_PingBtn, lv_color_hex(0x00FF00), LV_PART_MAIN);
+    lv_obj_set_style_bg_color(ui_NetTestPingBtn, lv_color_hex(0x00FF00), LV_PART_MAIN);
   } else {
-    lv_obj_set_style_bg_color(ui_PingBtn, lv_color_hex(0xFF0000), LV_PART_MAIN);
+    lv_obj_set_style_bg_color(ui_NetTestPingBtn, lv_color_hex(0xFF0000), LV_PART_MAIN);
   }
 
   lv_timer_create(reset_ping_button_color, 3000, NULL);
@@ -669,30 +669,30 @@ static void update_ui_after_ping(lv_timer_t *timer) {
 }
 
 static void reset_ping_button_color(lv_timer_t *timer) {
-  lv_obj_set_style_bg_color(ui_PingBtn, lv_color_hex(0x0000FF), LV_PART_MAIN);
+  lv_obj_set_style_bg_color(ui_NetTestPingBtn, lv_color_hex(0x0000FF), LV_PART_MAIN);
   lv_timer_del(timer);
 }
 
 void OnPingBtnClick(lv_event_t *e) {
   wait_for_ping_thread();
 
-  const char *target = lv_textarea_get_text(ui_TextAreaPingTarget);
+  const char *target = lv_textarea_get_text(ui_NetTestUrlTextArea);
 
   if (target == NULL || strlen(target) == 0) {
-    lv_label_set_text(ui_LabelPingMessage, "Enter target first");
+    lv_label_set_text(ui_PingResultLabel, "Enter target first");
     return;
   }
 
   strncpy(g_ping_target, target, sizeof(g_ping_target) - 1);
   g_ping_target[sizeof(g_ping_target) - 1] = '\0';
 
-  lv_obj_set_style_bg_color(ui_PingBtn, lv_color_hex(0x808080), LV_PART_MAIN);
-  lv_label_set_text(ui_LabelPingMessage, "Pinging...");
+  lv_obj_set_style_bg_color(ui_NetTestPingBtn, lv_color_hex(0x808080), LV_PART_MAIN);
+  lv_label_set_text(ui_PingResultLabel, "Pinging...");
 
   int result = pthread_create(&g_ping_thread, NULL, ping_thread_func, NULL);
   if (result != 0) {
-    lv_obj_set_style_bg_color(ui_PingBtn, lv_color_hex(0x0000FF), LV_PART_MAIN);
-    lv_label_set_text(ui_LabelPingMessage, "Thread create failed");
+    lv_obj_set_style_bg_color(ui_NetTestPingBtn, lv_color_hex(0x0000FF), LV_PART_MAIN);
+    lv_label_set_text(ui_PingResultLabel, "Thread create failed");
     return;
   }
 
@@ -708,13 +708,13 @@ void OnDebugUpdateSensorValueBtnClick(lv_event_t *e) {
   char *value1 = lv_textarea_get_text(ui_TextAreaDebugValue1);
   int32_t v1 = 0;
   sscanf(value1, "%d", &v1);
-  sensor_type_t deviceType = lv_dropdown_get_selected(ui_DropdownSensorType) + 1;
+  sensor_type_t deviceType = lv_dropdown_get_selected(ui_DebugDeviceDropdown) + 1;
   device_set_value(deviceType, v1, 0, 0);
 }
 
 void OnDebugUploadSensorValueBtnClick(lv_event_t *e) {
   add_log("错误：显示网关无上传数据功能");
-  //   sensor_type_t sensor_type = lv_dropdown_get_selected(ui_DropdownSensorType) + 1;
+  //   sensor_type_t sensor_type = lv_dropdown_get_selected(ui_DebugDeviceDropdown) + 1;
   //   char *value1 = lv_textarea_get_text(ui_TextAreaDebugValue1);
   //   send_sensor_data_to_mqtt(sensor_type, value1, "0", "0");
 }
@@ -762,15 +762,15 @@ void OnDetailYearChange(lv_event_t *e) {
     return;
 
   char year_buf[16];
-  lv_dropdown_get_selected_str(ui_DropdownYear, year_buf, sizeof(year_buf));
+  lv_dropdown_get_selected_str(ui_DetailYearDropdown, year_buf, sizeof(year_buf));
 
   char **months_list = NULL;
   int month_count = get_months_for_year(year_buf, &months_list);
 
   // 更新月份下拉框
-  lv_dropdown_set_options(ui_DropdownMonth, "");
+  lv_dropdown_set_options(ui_DetailMonthDropdown, "");
   for (int i = 0; i < month_count; i++) {
-    lv_dropdown_add_option(ui_DropdownMonth, months_list[i], LV_DROPDOWN_POS_LAST);
+    lv_dropdown_add_option(ui_DetailMonthDropdown, months_list[i], LV_DROPDOWN_POS_LAST);
   }
 
   if (month_count > 0) {
@@ -787,13 +787,13 @@ void OnDetailYearChange(lv_event_t *e) {
         break;
       }
     }
-    lv_dropdown_set_selected(ui_DropdownMonth, selected_month_idx);
+    lv_dropdown_set_selected(ui_DetailMonthDropdown, selected_month_idx);
 
     // 立即更新日期下拉框
     OnDetailMonthChange(NULL);
   } else {
-    lv_dropdown_set_options(ui_DropdownMonth, "");
-    lv_dropdown_set_options(ui_DropdownDay, "");
+    lv_dropdown_set_options(ui_DetailMonthDropdown, "");
+    lv_dropdown_set_options(ui_DetailDayDropdown, "");
   }
 
   // 释放内存
@@ -809,18 +809,18 @@ void OnDetailMonthChange(lv_event_t *e) {
     return;
 
   char year_buf[16];
-  lv_dropdown_get_selected_str(ui_DropdownYear, year_buf, sizeof(year_buf));
+  lv_dropdown_get_selected_str(ui_DetailYearDropdown, year_buf, sizeof(year_buf));
 
   char month_buf[16];
-  lv_dropdown_get_selected_str(ui_DropdownMonth, month_buf, sizeof(month_buf));
+  lv_dropdown_get_selected_str(ui_DetailMonthDropdown, month_buf, sizeof(month_buf));
 
   char **days_list = NULL;
   int day_count = get_days_for_year_month(year_buf, month_buf, &days_list);
 
   // 更新日期下拉框
-  lv_dropdown_set_options(ui_DropdownDay, "");
+  lv_dropdown_set_options(ui_DetailDayDropdown, "");
   for (int i = 0; i < day_count; i++) {
-    lv_dropdown_add_option(ui_DropdownDay, days_list[i], LV_DROPDOWN_POS_LAST);
+    lv_dropdown_add_option(ui_DetailDayDropdown, days_list[i], LV_DROPDOWN_POS_LAST);
   }
 
   if (day_count > 0) {
@@ -837,12 +837,12 @@ void OnDetailMonthChange(lv_event_t *e) {
         break;
       }
     }
-    lv_dropdown_set_selected(ui_DropdownDay, selected_day_idx);
+    lv_dropdown_set_selected(ui_DetailDayDropdown, selected_day_idx);
 
     // 更新图表
     update_all_charts();
   } else {
-    lv_dropdown_set_options(ui_DropdownDay, "");
+    lv_dropdown_set_options(ui_DetailDayDropdown, "");
     clear_all_charts();
   }
 
@@ -866,13 +866,13 @@ void update_all_charts() {
 
   // 获取选中的日期
   char year_buf[16];
-  lv_dropdown_get_selected_str(ui_DropdownYear, year_buf, sizeof(year_buf));
+  lv_dropdown_get_selected_str(ui_DetailYearDropdown, year_buf, sizeof(year_buf));
 
   char month_buf[16];
-  lv_dropdown_get_selected_str(ui_DropdownMonth, month_buf, sizeof(month_buf));
+  lv_dropdown_get_selected_str(ui_DetailMonthDropdown, month_buf, sizeof(month_buf));
 
   char day_buf[16];
-  lv_dropdown_get_selected_str(ui_DropdownDay, day_buf, sizeof(day_buf));
+  lv_dropdown_get_selected_str(ui_DetailDayDropdown, day_buf, sizeof(day_buf));
 
   // 组合成日期字符串
   char date_str[11];
@@ -1089,7 +1089,7 @@ static void anim_opa_cb(void *var, int32_t v)
 static void on_fade_out_completed(lv_anim_t *a)
 {
     (void)a;
-    lv_obj_add_flag(ui_LeftArea, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(ui_LeftContainer, LV_OBJ_FLAG_HIDDEN);
 }
 
 void OnFoldBtnClick(lv_event_t *e)
@@ -1106,7 +1106,7 @@ void OnFoldBtnClick(lv_event_t *e)
 
         // 淡出 LeftArea
         lv_anim_init(&a);
-        lv_anim_set_var(&a, ui_LeftArea);
+        lv_anim_set_var(&a, ui_LeftContainer);
         lv_anim_set_exec_cb(&a, anim_opa_cb);
         lv_anim_set_values(&a, LV_OPA_COVER, LV_OPA_TRANSP);
         lv_anim_set_duration(&a, 250);
@@ -1115,7 +1115,7 @@ void OnFoldBtnClick(lv_event_t *e)
 
         // RightArea 宽度：63% → 83%
         lv_anim_init(&a);
-        lv_anim_set_var(&a, ui_RightArea);
+        lv_anim_set_var(&a, ui_RightContainer);
         lv_anim_set_exec_cb(&a, anim_width_pct_cb);
         lv_anim_set_values(&a, 63, 83);
         lv_anim_set_duration(&a, 250);
@@ -1127,12 +1127,12 @@ void OnFoldBtnClick(lv_event_t *e)
         // === 展开：显示左侧面板，恢复右侧面板 ===
 
         // 先显示 LeftArea（opacity 设 0）
-        lv_obj_remove_flag(ui_LeftArea, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_set_style_opa(ui_LeftArea, LV_OPA_TRANSP, LV_PART_MAIN);
+        lv_obj_remove_flag(ui_LeftContainer, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_set_style_opa(ui_LeftContainer, LV_OPA_TRANSP, LV_PART_MAIN);
 
         // 淡入 LeftArea
         lv_anim_init(&a);
-        lv_anim_set_var(&a, ui_LeftArea);
+        lv_anim_set_var(&a, ui_LeftContainer);
         lv_anim_set_exec_cb(&a, anim_opa_cb);
         lv_anim_set_values(&a, LV_OPA_TRANSP, LV_OPA_COVER);
         lv_anim_set_duration(&a, 250);
@@ -1140,7 +1140,7 @@ void OnFoldBtnClick(lv_event_t *e)
 
         // RightArea 宽度：83% → 63%
         lv_anim_init(&a);
-        lv_anim_set_var(&a, ui_RightArea);
+        lv_anim_set_var(&a, ui_RightContainer);
         lv_anim_set_exec_cb(&a, anim_width_pct_cb);
         lv_anim_set_values(&a, 83, 63);
         lv_anim_set_duration(&a, 250);
@@ -1160,8 +1160,8 @@ void OnCameraPowerBtnClick(lv_event_t *e) {
   (void)e;
   static bool camera_on = true;
   camera_on = !camera_on;
-  lv_label_set_text(ui_BtnLabel3, camera_on ? "On" : "Off");
-  lv_obj_set_style_bg_color(ui_CameraPowerBtn,
+  lv_label_set_text(ui_CamPowerBtnLabel, camera_on ? "On" : "Off");
+  lv_obj_set_style_bg_color(ui_CamPowerBtn,
       camera_on ? lv_color_hex(0x00AA00) : lv_color_hex(0xAA0000),
       LV_PART_MAIN | LV_STATE_DEFAULT);
   safe_add_log("摄像头电源: %s\n", camera_on ? "打开" : "关闭");
@@ -1174,6 +1174,6 @@ void OnCameraCaptureBtnClick(lv_event_t *e) {
   char time_str[32];
   strftime(time_str, sizeof(time_str), "%m-%d %H:%M", tm_info);
   lv_label_set_text(ui_CaptureTimeLabel, time_str);
-  lv_image_set_src(ui_ImageSource, &ui_img_place_holder_png);
+  lv_image_set_src(ui_CamImgSource, &ui_img_place_holder_png);
   safe_add_log("摄像头捕获: %s\n", time_str);
 }

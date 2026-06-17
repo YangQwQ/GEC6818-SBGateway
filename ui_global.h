@@ -100,7 +100,7 @@ extern volatile bool is_rpc_updating;
 // UI对象声明
 extern lv_obj_t *ui_LogDisplayer;
 extern lv_obj_t *ui_Time;
-extern lv_obj_t *ui_TabView;
+extern lv_obj_t *ui_MainTabView;
 // ui_Tab4Switch1-7 已在 UI 重构中移除，保留注释以便后续恢复
 // extern lv_obj_t *ui_Tab4Switch1, *ui_Tab4Switch2, *ui_Tab4Switch3;
 // extern lv_obj_t *ui_Tab4Switch4, *ui_Tab4Switch5, *ui_Tab4Switch6, *ui_Tab4Switch7;

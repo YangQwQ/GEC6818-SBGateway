@@ -161,9 +161,9 @@ void ui_update_queue_process(void) {
                 }
 
                 // 动态更新选项按钮
-                if (ui_AgentCtrlContainer) {
+                if (ui_AgentCtrlBtns) {
                     // 清除旧按钮
-                    lv_obj_clean(ui_AgentCtrlContainer);
+                    lv_obj_clean(ui_AgentCtrlBtns);
 
                     lv_obj_t *opt_btns[AI_MAX_OPTIONS] = {0};
                     int count = msg.agent_option_count;
@@ -172,7 +172,7 @@ void ui_update_queue_process(void) {
                     for (int i = 0; i < count; i++) {
                         if (strlen(msg.agent_options[i]) == 0) continue;
 
-                        lv_obj_t *btn = lv_button_create(ui_AgentCtrlContainer);
+                        lv_obj_t *btn = lv_button_create(ui_AgentCtrlBtns);
                         lv_obj_set_height(btn, 40);
                         lv_obj_set_width(btn, LV_SIZE_CONTENT);
                         lv_obj_set_style_pad_hor(btn, 12, 0);
@@ -195,12 +195,12 @@ void ui_update_queue_process(void) {
 
                     // 确保容器可滚动
                     if (count > 3) {
-                        lv_obj_set_flex_flow(ui_AgentCtrlContainer, LV_FLEX_FLOW_ROW);
+                        lv_obj_set_flex_flow(ui_AgentCtrlBtns, LV_FLEX_FLOW_ROW);
                     }
 
                     // 始终追加一个"新建对话"按钮（无论 AI 给什么选项都能重启对话）
                     {
-                        lv_obj_t *btn = lv_button_create(ui_AgentCtrlContainer);
+                        lv_obj_t *btn = lv_button_create(ui_AgentCtrlBtns);
                         lv_obj_set_height(btn, 36);
                         lv_obj_set_width(btn, LV_SIZE_CONTENT);
                         lv_obj_set_style_pad_hor(btn, 12, 0);

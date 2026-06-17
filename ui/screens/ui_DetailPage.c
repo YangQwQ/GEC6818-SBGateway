@@ -10,153 +10,133 @@ void ui_DetailPage_screen_init(void)
     ui_DetailPage = lv_obj_create(NULL);
     lv_obj_remove_flag(ui_DetailPage, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
 
-    ui_BackGround5 = lv_obj_create(ui_DetailPage);
-    lv_obj_remove_style_all(ui_BackGround5);
-    lv_obj_set_width(ui_BackGround5, lv_pct(100));
-    lv_obj_set_height(ui_BackGround5, lv_pct(100));
-    lv_obj_set_align(ui_BackGround5, LV_ALIGN_CENTER);
-    lv_obj_remove_flag(ui_BackGround5, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_BackGround5, lv_color_hex(0x59A2D1), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_BackGround5, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_color(ui_BackGround5, lv_color_hex(0x2581C7), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_main_stop(ui_BackGround5, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_stop(ui_BackGround5, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_dir(ui_BackGround5, LV_GRAD_DIR_VER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_clip_corner(ui_BackGround5, true, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_DetailBackGround = lv_obj_create(ui_DetailPage);
+    lv_obj_remove_style_all(ui_DetailBackGround);
+    lv_obj_set_width(ui_DetailBackGround, lv_pct(100));
+    lv_obj_set_height(ui_DetailBackGround, lv_pct(100));
+    lv_obj_set_align(ui_DetailBackGround, LV_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_DetailBackGround, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_bg_color(ui_DetailBackGround, lv_color_hex(0x59A2D1), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_DetailBackGround, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_color(ui_DetailBackGround, lv_color_hex(0x2581C7), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_main_stop(ui_DetailBackGround, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_stop(ui_DetailBackGround, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_dir(ui_DetailBackGround, LV_GRAD_DIR_VER, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_clip_corner(ui_DetailBackGround, true, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_TopBar5 = lv_obj_create(ui_DetailPage);
-    lv_obj_set_width(ui_TopBar5, lv_pct(101));
-    lv_obj_set_height(ui_TopBar5, lv_pct(13));
-    lv_obj_set_x(ui_TopBar5, 0);
-    lv_obj_set_y(ui_TopBar5, -5);
-    lv_obj_set_align(ui_TopBar5, LV_ALIGN_TOP_MID);
-    lv_obj_set_flex_flow(ui_TopBar5, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_TopBar5, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-    lv_obj_remove_flag(ui_TopBar5, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    ui_object_set_themeable_style_property(ui_TopBar5, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
+    ui_DetailTopBar = lv_obj_create(ui_DetailPage);
+    lv_obj_set_width(ui_DetailTopBar, lv_pct(101));
+    lv_obj_set_height(ui_DetailTopBar, lv_pct(13));
+    lv_obj_set_x(ui_DetailTopBar, 0);
+    lv_obj_set_y(ui_DetailTopBar, -5);
+    lv_obj_set_align(ui_DetailTopBar, LV_ALIGN_TOP_MID);
+    lv_obj_set_flex_flow(ui_DetailTopBar, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_DetailTopBar, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_DetailTopBar, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    ui_object_set_themeable_style_property(ui_DetailTopBar, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
                                            _ui_theme_color_SkyBlue);
-    ui_object_set_themeable_style_property(ui_TopBar5, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
+    ui_object_set_themeable_style_property(ui_DetailTopBar, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
                                            _ui_theme_alpha_SkyBlue);
-    lv_obj_set_style_bg_grad_color(ui_TopBar5, lv_color_hex(0x005A9C), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_main_stop(ui_TopBar5, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_stop(ui_TopBar5, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_dir(ui_TopBar5, LV_GRAD_DIR_VER, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_color(ui_DetailTopBar, lv_color_hex(0x005A9C), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_main_stop(ui_DetailTopBar, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_stop(ui_DetailTopBar, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_dir(ui_DetailTopBar, LV_GRAD_DIR_VER, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_Label7 = lv_label_create(ui_TopBar5);
-    lv_obj_set_width(ui_Label7, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_Label7, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_x(ui_Label7, -359);
-    lv_obj_set_y(ui_Label7, -212);
-    lv_obj_set_align(ui_Label7, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_Label7, "传感器详情");
-    lv_obj_set_style_text_color(ui_Label7, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_Label7, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_Label7, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_DetailTitleLabel = lv_label_create(ui_DetailTopBar);
+    lv_obj_set_width(ui_DetailTitleLabel, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_DetailTitleLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_x(ui_DetailTitleLabel, -359);
+    lv_obj_set_y(ui_DetailTitleLabel, -212);
+    lv_obj_set_align(ui_DetailTitleLabel, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_DetailTitleLabel, "传感器详情");
+    lv_obj_set_style_text_color(ui_DetailTitleLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_DetailTitleLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_DetailTitleLabel, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_BackBtn1 = lv_button_create(ui_TopBar5);
-    lv_obj_set_width(ui_BackBtn1, lv_pct(10));
-    lv_obj_set_height(ui_BackBtn1, lv_pct(180));
-    lv_obj_set_x(ui_BackBtn1, 345);
-    lv_obj_set_y(ui_BackBtn1, -220);
-    lv_obj_set_align(ui_BackBtn1, LV_ALIGN_TOP_MID);
-    lv_obj_add_flag(ui_BackBtn1, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
-    lv_obj_remove_flag(ui_BackBtn1, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_BackBtn1, lv_color_hex(0x4797E7), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_BackBtn1, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_color(ui_BackBtn1, lv_color_hex(0x365FE0), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_main_stop(ui_BackBtn1, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_stop(ui_BackBtn1, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_dir(ui_BackBtn1, LV_GRAD_DIR_VER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_clip_corner(ui_BackBtn1, true, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_outline_color(ui_BackBtn1, lv_color_hex(0x586CC8), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_outline_opa(ui_BackBtn1, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_outline_width(ui_BackBtn1, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_outline_pad(ui_BackBtn1, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_DetailBackBtn = lv_button_create(ui_DetailTopBar);
+    lv_obj_set_width(ui_DetailBackBtn, lv_pct(10));
+    lv_obj_set_height(ui_DetailBackBtn, lv_pct(180));
+    lv_obj_set_x(ui_DetailBackBtn, 345);
+    lv_obj_set_y(ui_DetailBackBtn, -220);
+    lv_obj_set_align(ui_DetailBackBtn, LV_ALIGN_TOP_MID);
+    lv_obj_add_flag(ui_DetailBackBtn, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
+    lv_obj_remove_flag(ui_DetailBackBtn, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_bg_color(ui_DetailBackBtn, lv_color_hex(0x4797E7), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_DetailBackBtn, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_color(ui_DetailBackBtn, lv_color_hex(0x365FE0), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_main_stop(ui_DetailBackBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_stop(ui_DetailBackBtn, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_dir(ui_DetailBackBtn, LV_GRAD_DIR_VER, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_clip_corner(ui_DetailBackBtn, true, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_outline_color(ui_DetailBackBtn, lv_color_hex(0x586CC8), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_outline_opa(ui_DetailBackBtn, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_outline_width(ui_DetailBackBtn, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_outline_pad(ui_DetailBackBtn, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_LoginSwitchBtnLabel2 = lv_label_create(ui_BackBtn1);
-    lv_obj_set_width(ui_LoginSwitchBtnLabel2, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_LoginSwitchBtnLabel2, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_LoginSwitchBtnLabel2, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_LoginSwitchBtnLabel2, "返回");
-    lv_obj_set_style_text_color(ui_LoginSwitchBtnLabel2, lv_color_hex(0xF8FFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_LoginSwitchBtnLabel2, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_align(ui_LoginSwitchBtnLabel2, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_LoginSwitchBtnLabel2, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_DetailBackBtnLabel = lv_label_create(ui_DetailBackBtn);
+    lv_obj_set_width(ui_DetailBackBtnLabel, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_DetailBackBtnLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_DetailBackBtnLabel, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_DetailBackBtnLabel, "返回");
+    lv_obj_set_style_text_color(ui_DetailBackBtnLabel, lv_color_hex(0xF8FFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_DetailBackBtnLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_align(ui_DetailBackBtnLabel, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_DetailBackBtnLabel, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_DetailPageCenterArea = lv_obj_create(ui_DetailPage);
-    lv_obj_remove_style_all(ui_DetailPageCenterArea);
-    lv_obj_set_width(ui_DetailPageCenterArea, lv_pct(100));
-    lv_obj_set_height(ui_DetailPageCenterArea, lv_pct(89));
-    lv_obj_set_x(ui_DetailPageCenterArea, 0);
-    lv_obj_set_y(ui_DetailPageCenterArea, 54);
-    lv_obj_set_align(ui_DetailPageCenterArea, LV_ALIGN_TOP_MID);
-    lv_obj_set_flex_flow(ui_DetailPageCenterArea, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_DetailPageCenterArea, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-    lv_obj_remove_flag(ui_DetailPageCenterArea, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_pad_left(ui_DetailPageCenterArea, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_right(ui_DetailPageCenterArea, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_top(ui_DetailPageCenterArea, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_bottom(ui_DetailPageCenterArea, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_DetailContainer = lv_obj_create(ui_DetailPage);
+    lv_obj_remove_style_all(ui_DetailContainer);
+    lv_obj_set_width(ui_DetailContainer, lv_pct(100));
+    lv_obj_set_height(ui_DetailContainer, lv_pct(89));
+    lv_obj_set_x(ui_DetailContainer, 0);
+    lv_obj_set_y(ui_DetailContainer, 54);
+    lv_obj_set_align(ui_DetailContainer, LV_ALIGN_TOP_MID);
+    lv_obj_set_flex_flow(ui_DetailContainer, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_DetailContainer, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_DetailContainer, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_pad_left(ui_DetailContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_DetailContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_DetailContainer, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_DetailContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_TabView1 = lv_tabview_create(ui_DetailPageCenterArea);
-    lv_tabview_set_tab_bar_position(ui_TabView1, LV_DIR_BOTTOM);
-    lv_tabview_set_tab_bar_size(ui_TabView1, 50);
-    lv_obj_set_width(ui_TabView1, lv_pct(100));
-    lv_obj_set_height(ui_TabView1, lv_pct(100));
-    lv_obj_set_x(ui_TabView1, -25);
-    lv_obj_set_y(ui_TabView1, 132);
-    lv_obj_set_align(ui_TabView1, LV_ALIGN_CENTER);
-    lv_obj_remove_flag(ui_TabView1, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_TabView1, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_TabView1, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_left(ui_TabView1, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_right(ui_TabView1, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_top(ui_TabView1, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_bottom(ui_TabView1, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_DetailTabView = lv_tabview_create(ui_DetailContainer);
+    lv_tabview_set_tab_bar_position(ui_DetailTabView, LV_DIR_BOTTOM);
+    lv_tabview_set_tab_bar_size(ui_DetailTabView, 50);
+    lv_obj_set_width(ui_DetailTabView, lv_pct(100));
+    lv_obj_set_height(ui_DetailTabView, lv_pct(100));
+    lv_obj_set_x(ui_DetailTabView, -25);
+    lv_obj_set_y(ui_DetailTabView, 132);
+    lv_obj_set_align(ui_DetailTabView, LV_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_DetailTabView, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_bg_color(ui_DetailTabView, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_DetailTabView, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_left(ui_DetailTabView, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_DetailTabView, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_DetailTabView, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_DetailTabView, 1, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_object_set_themeable_style_property(lv_tabview_get_tab_bar(ui_TabView1),  LV_PART_MAIN | LV_STATE_DEFAULT,
+    ui_object_set_themeable_style_property(lv_tabview_get_tab_bar(ui_DetailTabView),  LV_PART_MAIN | LV_STATE_DEFAULT,
                                            LV_STYLE_TEXT_COLOR, _ui_theme_color_White);
-    ui_object_set_themeable_style_property(lv_tabview_get_tab_bar(ui_TabView1),  LV_PART_MAIN | LV_STATE_DEFAULT,
+    ui_object_set_themeable_style_property(lv_tabview_get_tab_bar(ui_DetailTabView),  LV_PART_MAIN | LV_STATE_DEFAULT,
                                            LV_STYLE_TEXT_OPA, _ui_theme_alpha_White);
-    lv_obj_set_style_text_font(lv_tabview_get_tab_bar(ui_TabView1), &ui_font_Sarasa,  LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_radius(lv_tabview_get_tab_bar(ui_TabView1), 10,  LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_color(lv_tabview_get_tab_bar(ui_TabView1), lv_color_hex(0x6359FB),
+    lv_obj_set_style_text_font(lv_tabview_get_tab_bar(ui_DetailTabView), &ui_font_Sarasa,  LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_radius(lv_tabview_get_tab_bar(ui_DetailTabView), 10,  LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(lv_tabview_get_tab_bar(ui_DetailTabView), lv_color_hex(0x6359FB),
                               LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(lv_tabview_get_tab_bar(ui_TabView1), 190,  LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_color(lv_tabview_get_tab_bar(ui_TabView1), lv_color_hex(0x00196F),
+    lv_obj_set_style_bg_opa(lv_tabview_get_tab_bar(ui_DetailTabView), 190,  LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_color(lv_tabview_get_tab_bar(ui_DetailTabView), lv_color_hex(0x00196F),
                                    LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_main_stop(lv_tabview_get_tab_bar(ui_TabView1), 0,  LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_stop(lv_tabview_get_tab_bar(ui_TabView1), 255,  LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_dir(lv_tabview_get_tab_bar(ui_TabView1), LV_GRAD_DIR_VER,  LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_main_stop(lv_tabview_get_tab_bar(ui_DetailTabView), 0,  LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_stop(lv_tabview_get_tab_bar(ui_DetailTabView), 255,  LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_dir(lv_tabview_get_tab_bar(ui_DetailTabView), LV_GRAD_DIR_VER,
+                                 LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_Sensor1 = lv_tabview_add_tab(ui_TabView1, "温度");
-    lv_obj_set_flex_flow(ui_Sensor1, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_Sensor1, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    ui_TempDetailTab = lv_tabview_add_tab(ui_DetailTabView, "温度");
+    lv_obj_set_flex_flow(ui_TempDetailTab, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_TempDetailTab, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 
-    ui_Container4 = lv_obj_create(ui_Sensor1);
-    lv_obj_remove_style_all(ui_Container4);
-    lv_obj_set_width(ui_Container4, lv_pct(65));
-    lv_obj_set_height(ui_Container4, lv_pct(88));
-    lv_obj_set_align(ui_Container4, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_Container4, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_flex_align(ui_Container4, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-    lv_obj_remove_flag(ui_Container4, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_pad_row(ui_Container4, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_column(ui_Container4, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_DetailLabel = lv_label_create(ui_Container4);
-    lv_obj_set_height(ui_DetailLabel, 20);
-    lv_obj_set_width(ui_DetailLabel, lv_pct(100));
-    lv_obj_set_align(ui_DetailLabel, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_DetailLabel, "当日数据趋势");
-    lv_obj_set_style_text_color(ui_DetailLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_DetailLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_align(ui_DetailLabel, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_DetailLabel, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_TempDetailChart = lv_chart_create(ui_Container4);
-    lv_obj_set_width(ui_TempDetailChart, lv_pct(75));
-    lv_obj_set_height(ui_TempDetailChart, lv_pct(80));
+    ui_TempDetailChart = lv_chart_create(ui_TempDetailTab);
+    lv_obj_set_width(ui_TempDetailChart, lv_pct(65));
+    lv_obj_set_height(ui_TempDetailChart, lv_pct(88));
     lv_obj_set_x(ui_TempDetailChart, 13);
     lv_obj_set_y(ui_TempDetailChart, -79);
     lv_obj_set_align(ui_TempDetailChart, LV_ALIGN_CENTER);
@@ -220,34 +200,13 @@ void ui_DetailPage_screen_init(void)
     lv_obj_set_style_outline_pad(ui_TempDetailChart, LV_MAX3(50, 50, 25),
                                  LV_PART_MAIN | LV_STATE_DEFAULT);   //workaround for ineffective 'overflow visible' flag
     lv_obj_set_style_outline_width(ui_TempDetailChart, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
-    ui_Sensor2 = lv_tabview_add_tab(ui_TabView1, "湿度");
-    lv_obj_set_flex_flow(ui_Sensor2, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_Sensor2, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    ui_HumiDetailTab = lv_tabview_add_tab(ui_DetailTabView, "湿度");
+    lv_obj_set_flex_flow(ui_HumiDetailTab, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_HumiDetailTab, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 
-    ui_Container8 = lv_obj_create(ui_Sensor2);
-    lv_obj_remove_style_all(ui_Container8);
-    lv_obj_set_width(ui_Container8, lv_pct(65));
-    lv_obj_set_height(ui_Container8, lv_pct(88));
-    lv_obj_set_align(ui_Container8, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_Container8, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_flex_align(ui_Container8, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-    lv_obj_remove_flag(ui_Container8, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_pad_row(ui_Container8, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_column(ui_Container8, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_DetailLabel1 = lv_label_create(ui_Container8);
-    lv_obj_set_height(ui_DetailLabel1, 20);
-    lv_obj_set_width(ui_DetailLabel1, lv_pct(100));
-    lv_obj_set_align(ui_DetailLabel1, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_DetailLabel1, "当日数据趋势");
-    lv_obj_set_style_text_color(ui_DetailLabel1, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_DetailLabel1, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_align(ui_DetailLabel1, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_DetailLabel1, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_HumiDetailChart = lv_chart_create(ui_Container8);
-    lv_obj_set_width(ui_HumiDetailChart, lv_pct(75));
-    lv_obj_set_height(ui_HumiDetailChart, lv_pct(80));
+    ui_HumiDetailChart = lv_chart_create(ui_HumiDetailTab);
+    lv_obj_set_width(ui_HumiDetailChart, lv_pct(65));
+    lv_obj_set_height(ui_HumiDetailChart, lv_pct(88));
     lv_obj_set_x(ui_HumiDetailChart, -1);
     lv_obj_set_y(ui_HumiDetailChart, 0);
     lv_obj_set_align(ui_HumiDetailChart, LV_ALIGN_CENTER);
@@ -309,34 +268,13 @@ void ui_DetailPage_screen_init(void)
     lv_obj_set_style_outline_pad(ui_HumiDetailChart, LV_MAX3(50, 50, 25),
                                  LV_PART_MAIN | LV_STATE_DEFAULT);   //workaround for ineffective 'overflow visible' flag
     lv_obj_set_style_outline_width(ui_HumiDetailChart, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
-    ui_Sensor3 = lv_tabview_add_tab(ui_TabView1, "光照");
-    lv_obj_set_flex_flow(ui_Sensor3, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_Sensor3, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    ui_LightDetailTab = lv_tabview_add_tab(ui_DetailTabView, "光照");
+    lv_obj_set_flex_flow(ui_LightDetailTab, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_LightDetailTab, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 
-    ui_Container6 = lv_obj_create(ui_Sensor3);
-    lv_obj_remove_style_all(ui_Container6);
-    lv_obj_set_width(ui_Container6, lv_pct(65));
-    lv_obj_set_height(ui_Container6, lv_pct(88));
-    lv_obj_set_align(ui_Container6, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_Container6, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_flex_align(ui_Container6, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-    lv_obj_remove_flag(ui_Container6, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_pad_row(ui_Container6, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_column(ui_Container6, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_DetailLabel2 = lv_label_create(ui_Container6);
-    lv_obj_set_height(ui_DetailLabel2, 20);
-    lv_obj_set_width(ui_DetailLabel2, lv_pct(100));
-    lv_obj_set_align(ui_DetailLabel2, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_DetailLabel2, "当日数据趋势");
-    lv_obj_set_style_text_color(ui_DetailLabel2, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_DetailLabel2, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_align(ui_DetailLabel2, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_DetailLabel2, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_LightDetailChart = lv_chart_create(ui_Container6);
-    lv_obj_set_width(ui_LightDetailChart, lv_pct(75));
-    lv_obj_set_height(ui_LightDetailChart, lv_pct(80));
+    ui_LightDetailChart = lv_chart_create(ui_LightDetailTab);
+    lv_obj_set_width(ui_LightDetailChart, lv_pct(65));
+    lv_obj_set_height(ui_LightDetailChart, lv_pct(88));
     lv_obj_set_x(ui_LightDetailChart, -1);
     lv_obj_set_y(ui_LightDetailChart, 0);
     lv_obj_set_align(ui_LightDetailChart, LV_ALIGN_CENTER);
@@ -397,36 +335,13 @@ void ui_DetailPage_screen_init(void)
     lv_obj_set_style_outline_pad(ui_LightDetailChart, LV_MAX3(50, 50, 25),
                                  LV_PART_MAIN | LV_STATE_DEFAULT);   //workaround for ineffective 'overflow visible' flag
     lv_obj_set_style_outline_width(ui_LightDetailChart, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
-    ui_Sensor4 = lv_tabview_add_tab(ui_TabView1, "溶解氧");
-    lv_obj_set_flex_flow(ui_Sensor4, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_Sensor4, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    ui_DissolvedOxygenDetailTab = lv_tabview_add_tab(ui_DetailTabView, "溶解氧");
+    lv_obj_set_flex_flow(ui_DissolvedOxygenDetailTab, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_DissolvedOxygenDetailTab, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 
-    ui_Container9 = lv_obj_create(ui_Sensor4);
-    lv_obj_remove_style_all(ui_Container9);
-    lv_obj_set_width(ui_Container9, lv_pct(65));
-    lv_obj_set_height(ui_Container9, lv_pct(88));
-    lv_obj_set_align(ui_Container9, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_Container9, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_flex_align(ui_Container9, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-    lv_obj_remove_flag(ui_Container9, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_pad_row(ui_Container9, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_column(ui_Container9, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_DetailLabel3 = lv_label_create(ui_Container9);
-    lv_obj_set_height(ui_DetailLabel3, 20);
-    lv_obj_set_width(ui_DetailLabel3, lv_pct(100));
-    lv_obj_set_align(ui_DetailLabel3, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_DetailLabel3, "当日数据趋势");
-    lv_obj_set_style_text_color(ui_DetailLabel3, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_DetailLabel3, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_align(ui_DetailLabel3, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_DetailLabel3, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_DissolvedOxygenDetailChart = lv_chart_create(ui_Container9);
-    lv_obj_set_width(ui_DissolvedOxygenDetailChart, lv_pct(75));
-    lv_obj_set_height(ui_DissolvedOxygenDetailChart, lv_pct(80));
-    lv_obj_set_x(ui_DissolvedOxygenDetailChart, -1);
-    lv_obj_set_y(ui_DissolvedOxygenDetailChart, 0);
+    ui_DissolvedOxygenDetailChart = lv_chart_create(ui_DissolvedOxygenDetailTab);
+    lv_obj_set_width(ui_DissolvedOxygenDetailChart, lv_pct(65));
+    lv_obj_set_height(ui_DissolvedOxygenDetailChart, lv_pct(88));
     lv_obj_set_align(ui_DissolvedOxygenDetailChart, LV_ALIGN_CENTER);
     lv_obj_add_flag(ui_DissolvedOxygenDetailChart, LV_OBJ_FLAG_OVERFLOW_VISIBLE);     /// Flags
     lv_obj_remove_flag(ui_DissolvedOxygenDetailChart, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
@@ -487,34 +402,13 @@ void ui_DetailPage_screen_init(void)
     lv_obj_set_style_outline_pad(ui_DissolvedOxygenDetailChart, LV_MAX3(50, 50, 25),
                                  LV_PART_MAIN | LV_STATE_DEFAULT);   //workaround for ineffective 'overflow visible' flag
     lv_obj_set_style_outline_width(ui_DissolvedOxygenDetailChart, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
-    ui_Sensor5 = lv_tabview_add_tab(ui_TabView1, "PH");
-    lv_obj_set_flex_flow(ui_Sensor5, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_Sensor5, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    ui_PHDetailTab = lv_tabview_add_tab(ui_DetailTabView, "PH");
+    lv_obj_set_flex_flow(ui_PHDetailTab, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_PHDetailTab, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 
-    ui_Container11 = lv_obj_create(ui_Sensor5);
-    lv_obj_remove_style_all(ui_Container11);
-    lv_obj_set_width(ui_Container11, lv_pct(65));
-    lv_obj_set_height(ui_Container11, lv_pct(88));
-    lv_obj_set_align(ui_Container11, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_Container11, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_flex_align(ui_Container11, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-    lv_obj_remove_flag(ui_Container11, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_pad_row(ui_Container11, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_column(ui_Container11, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_DetailLabel4 = lv_label_create(ui_Container11);
-    lv_obj_set_height(ui_DetailLabel4, 20);
-    lv_obj_set_width(ui_DetailLabel4, lv_pct(100));
-    lv_obj_set_align(ui_DetailLabel4, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_DetailLabel4, "当日数据趋势");
-    lv_obj_set_style_text_color(ui_DetailLabel4, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_DetailLabel4, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_align(ui_DetailLabel4, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_DetailLabel4, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_PHDetailChart = lv_chart_create(ui_Container11);
-    lv_obj_set_width(ui_PHDetailChart, lv_pct(75));
-    lv_obj_set_height(ui_PHDetailChart, lv_pct(80));
+    ui_PHDetailChart = lv_chart_create(ui_PHDetailTab);
+    lv_obj_set_width(ui_PHDetailChart, lv_pct(65));
+    lv_obj_set_height(ui_PHDetailChart, lv_pct(88));
     lv_obj_set_x(ui_PHDetailChart, -1);
     lv_obj_set_y(ui_PHDetailChart, 0);
     lv_obj_set_align(ui_PHDetailChart, LV_ALIGN_CENTER);
@@ -576,34 +470,13 @@ void ui_DetailPage_screen_init(void)
     lv_obj_set_style_outline_pad(ui_PHDetailChart, LV_MAX3(50, 50, 25),
                                  LV_PART_MAIN | LV_STATE_DEFAULT);   //workaround for ineffective 'overflow visible' flag
     lv_obj_set_style_outline_width(ui_PHDetailChart, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
-    ui_Sensor6 = lv_tabview_add_tab(ui_TabView1, "水体浊度");
-    lv_obj_set_flex_flow(ui_Sensor6, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_Sensor6, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    ui_TurbidityDetailTab = lv_tabview_add_tab(ui_DetailTabView, "水体浊度");
+    lv_obj_set_flex_flow(ui_TurbidityDetailTab, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_TurbidityDetailTab, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 
-    ui_Container12 = lv_obj_create(ui_Sensor6);
-    lv_obj_remove_style_all(ui_Container12);
-    lv_obj_set_width(ui_Container12, lv_pct(65));
-    lv_obj_set_height(ui_Container12, lv_pct(88));
-    lv_obj_set_align(ui_Container12, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_Container12, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_flex_align(ui_Container12, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-    lv_obj_remove_flag(ui_Container12, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_pad_row(ui_Container12, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_column(ui_Container12, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_DetailLabel5 = lv_label_create(ui_Container12);
-    lv_obj_set_height(ui_DetailLabel5, 20);
-    lv_obj_set_width(ui_DetailLabel5, lv_pct(100));
-    lv_obj_set_align(ui_DetailLabel5, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_DetailLabel5, "当日数据趋势");
-    lv_obj_set_style_text_color(ui_DetailLabel5, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_DetailLabel5, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_align(ui_DetailLabel5, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_DetailLabel5, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_TurbidityDetailChart = lv_chart_create(ui_Container12);
-    lv_obj_set_width(ui_TurbidityDetailChart, lv_pct(75));
-    lv_obj_set_height(ui_TurbidityDetailChart, lv_pct(80));
+    ui_TurbidityDetailChart = lv_chart_create(ui_TurbidityDetailTab);
+    lv_obj_set_width(ui_TurbidityDetailChart, lv_pct(65));
+    lv_obj_set_height(ui_TurbidityDetailChart, lv_pct(88));
     lv_obj_set_x(ui_TurbidityDetailChart, -1);
     lv_obj_set_y(ui_TurbidityDetailChart, 0);
     lv_obj_set_align(ui_TurbidityDetailChart, LV_ALIGN_CENTER);
@@ -665,93 +538,109 @@ void ui_DetailPage_screen_init(void)
     lv_obj_set_style_outline_pad(ui_TurbidityDetailChart, LV_MAX3(50, 50, 25),
                                  LV_PART_MAIN | LV_STATE_DEFAULT);   //workaround for ineffective 'overflow visible' flag
     lv_obj_set_style_outline_width(ui_TurbidityDetailChart, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
-    ui_DateSelector = lv_obj_create(ui_DetailPageCenterArea);
-    lv_obj_remove_style_all(ui_DateSelector);
-    lv_obj_set_width(ui_DateSelector, lv_pct(30));
-    lv_obj_set_height(ui_DateSelector, lv_pct(100));
-    lv_obj_set_x(ui_DateSelector, -260);
-    lv_obj_set_y(ui_DateSelector, -30);
-    lv_obj_set_align(ui_DateSelector, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_DateSelector, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_flex_align(ui_DateSelector, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER);
-    lv_obj_add_flag(ui_DateSelector, LV_OBJ_FLAG_FLOATING);     /// Flags
-    lv_obj_remove_flag(ui_DateSelector, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_pad_left(ui_DateSelector, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_right(ui_DateSelector, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_top(ui_DateSelector, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_bottom(ui_DateSelector, 30, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_row(ui_DateSelector, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_column(ui_DateSelector, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_DetailDateContainer = lv_obj_create(ui_DetailContainer);
+    lv_obj_remove_style_all(ui_DetailDateContainer);
+    lv_obj_set_width(ui_DetailDateContainer, lv_pct(30));
+    lv_obj_set_height(ui_DetailDateContainer, lv_pct(100));
+    lv_obj_set_x(ui_DetailDateContainer, 0);
+    lv_obj_set_y(ui_DetailDateContainer, -15);
+    lv_obj_set_align(ui_DetailDateContainer, LV_ALIGN_LEFT_MID);
+    lv_obj_set_flex_flow(ui_DetailDateContainer, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(ui_DetailDateContainer, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER);
+    lv_obj_add_flag(ui_DetailDateContainer, LV_OBJ_FLAG_FLOATING);     /// Flags
+    lv_obj_remove_flag(ui_DetailDateContainer, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_pad_left(ui_DetailDateContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_DetailDateContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_DetailDateContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_DetailDateContainer, 30, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_row(ui_DetailDateContainer, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_column(ui_DetailDateContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_Label16 = lv_label_create(ui_DateSelector);
-    lv_obj_set_width(ui_Label16, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_Label16, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_Label16, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_Label16, "年份");
-    lv_obj_set_style_text_color(ui_Label16, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_Label16, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_align(ui_Label16, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_Label16, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_DetailYearLabel = lv_label_create(ui_DetailDateContainer);
+    lv_obj_set_width(ui_DetailYearLabel, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_DetailYearLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_DetailYearLabel, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_DetailYearLabel, "年份");
+    lv_obj_set_style_text_color(ui_DetailYearLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_DetailYearLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_align(ui_DetailYearLabel, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_DetailYearLabel, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_DropdownYear = lv_dropdown_create(ui_DateSelector);
-    lv_obj_set_width(ui_DropdownYear, 150);
-    lv_obj_set_height(ui_DropdownYear, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_DropdownYear, LV_ALIGN_CENTER);
-    lv_obj_add_flag(ui_DropdownYear, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
-    ui_object_set_themeable_style_property(ui_DropdownYear, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
+    ui_DetailYearDropdown = lv_dropdown_create(ui_DetailDateContainer);
+    lv_obj_set_width(ui_DetailYearDropdown, 150);
+    lv_obj_set_height(ui_DetailYearDropdown, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_DetailYearDropdown, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_DetailYearDropdown, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
+    ui_object_set_themeable_style_property(ui_DetailYearDropdown, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
                                            _ui_theme_color_LightGrey);
-    ui_object_set_themeable_style_property(ui_DropdownYear, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
+    ui_object_set_themeable_style_property(ui_DetailYearDropdown, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
                                            _ui_theme_alpha_LightGrey);
 
 
 
-    ui_Label17 = lv_label_create(ui_DateSelector);
-    lv_obj_set_width(ui_Label17, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_Label17, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_Label17, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_Label17, "月份");
-    lv_obj_set_style_text_color(ui_Label17, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_Label17, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_align(ui_Label17, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_Label17, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_DetailMonthLabel = lv_label_create(ui_DetailDateContainer);
+    lv_obj_set_width(ui_DetailMonthLabel, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_DetailMonthLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_DetailMonthLabel, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_DetailMonthLabel, "月份");
+    lv_obj_set_style_text_color(ui_DetailMonthLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_DetailMonthLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_align(ui_DetailMonthLabel, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_DetailMonthLabel, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_DropdownMonth = lv_dropdown_create(ui_DateSelector);
-    lv_obj_set_width(ui_DropdownMonth, 150);
-    lv_obj_set_height(ui_DropdownMonth, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_DropdownMonth, LV_ALIGN_CENTER);
-    lv_obj_add_flag(ui_DropdownMonth, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
-    ui_object_set_themeable_style_property(ui_DropdownMonth, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
+    ui_DetailMonthDropdown = lv_dropdown_create(ui_DetailDateContainer);
+    lv_obj_set_width(ui_DetailMonthDropdown, 150);
+    lv_obj_set_height(ui_DetailMonthDropdown, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_DetailMonthDropdown, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_DetailMonthDropdown, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
+    ui_object_set_themeable_style_property(ui_DetailMonthDropdown, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
                                            _ui_theme_color_LightGrey);
-    ui_object_set_themeable_style_property(ui_DropdownMonth, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
+    ui_object_set_themeable_style_property(ui_DetailMonthDropdown, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
                                            _ui_theme_alpha_LightGrey);
 
 
 
-    ui_Label18 = lv_label_create(ui_DateSelector);
-    lv_obj_set_width(ui_Label18, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_Label18, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_Label18, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_Label18, "日期");
-    lv_obj_set_style_text_color(ui_Label18, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_Label18, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_align(ui_Label18, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_Label18, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_DetailDayLabel = lv_label_create(ui_DetailDateContainer);
+    lv_obj_set_width(ui_DetailDayLabel, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_DetailDayLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_DetailDayLabel, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_DetailDayLabel, "日期");
+    lv_obj_set_style_text_color(ui_DetailDayLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_DetailDayLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_align(ui_DetailDayLabel, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_DetailDayLabel, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_DropdownDay = lv_dropdown_create(ui_DateSelector);
-    lv_obj_set_width(ui_DropdownDay, 150);
-    lv_obj_set_height(ui_DropdownDay, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_DropdownDay, LV_ALIGN_CENTER);
-    lv_obj_add_flag(ui_DropdownDay, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
-    ui_object_set_themeable_style_property(ui_DropdownDay, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
+    ui_DetailDayDropdown = lv_dropdown_create(ui_DetailDateContainer);
+    lv_obj_set_width(ui_DetailDayDropdown, 150);
+    lv_obj_set_height(ui_DetailDayDropdown, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_DetailDayDropdown, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_DetailDayDropdown, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
+    ui_object_set_themeable_style_property(ui_DetailDayDropdown, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
                                            _ui_theme_color_LightGrey);
-    ui_object_set_themeable_style_property(ui_DropdownDay, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
+    ui_object_set_themeable_style_property(ui_DetailDayDropdown, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
                                            _ui_theme_alpha_LightGrey);
 
 
 
-    lv_obj_add_event_cb(ui_BackBtn1, ui_event_BackBtn1, LV_EVENT_ALL, NULL);
-    lv_obj_add_event_cb(ui_DropdownYear, ui_event_DropdownYear, LV_EVENT_ALL, NULL);
-    lv_obj_add_event_cb(ui_DropdownMonth, ui_event_DropdownMonth, LV_EVENT_ALL, NULL);
-    lv_obj_add_event_cb(ui_DropdownDay, ui_event_DropdownDay, LV_EVENT_ALL, NULL);
+    ui_DetailChartTitleLabel = lv_label_create(ui_DetailPage);
+    lv_obj_set_height(ui_DetailChartTitleLabel, 20);
+    lv_obj_set_width(ui_DetailChartTitleLabel, lv_pct(100));
+    lv_obj_set_x(ui_DetailChartTitleLabel, 0);
+    lv_obj_set_y(ui_DetailChartTitleLabel, 85);
+    lv_obj_set_align(ui_DetailChartTitleLabel, LV_ALIGN_TOP_RIGHT);
+    lv_label_set_text(ui_DetailChartTitleLabel, "当日数据趋势");
+    lv_obj_set_style_text_color(ui_DetailChartTitleLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_DetailChartTitleLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_align(ui_DetailChartTitleLabel, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_DetailChartTitleLabel, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_left(ui_DetailChartTitleLabel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_DetailChartTitleLabel, 210, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_DetailChartTitleLabel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_DetailChartTitleLabel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    lv_obj_add_event_cb(ui_DetailBackBtn, ui_event_DetailBackBtn, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_DetailYearDropdown, ui_event_DetailYearDropdown, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_DetailMonthDropdown, ui_event_DetailMonthDropdown, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_DetailDayDropdown, ui_event_DetailDayDropdown, LV_EVENT_ALL, NULL);
 
 }

@@ -10,39 +10,39 @@ void ui_MainPage_screen_init(void)
     ui_MainPage = lv_obj_create(NULL);
     lv_obj_remove_flag(ui_MainPage, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
 
-    ui_BackGround2 = lv_obj_create(ui_MainPage);
-    lv_obj_remove_style_all(ui_BackGround2);
-    lv_obj_set_width(ui_BackGround2, lv_pct(100));
-    lv_obj_set_height(ui_BackGround2, lv_pct(100));
-    lv_obj_set_align(ui_BackGround2, LV_ALIGN_CENTER);
-    lv_obj_remove_flag(ui_BackGround2, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_BackGround2, lv_color_hex(0x2581C7), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_BackGround2, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_color(ui_BackGround2, lv_color_hex(0x184470), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_main_stop(ui_BackGround2, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_stop(ui_BackGround2, 200, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_dir(ui_BackGround2, LV_GRAD_DIR_HOR, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_clip_corner(ui_BackGround2, true, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_MainBackGround = lv_obj_create(ui_MainPage);
+    lv_obj_remove_style_all(ui_MainBackGround);
+    lv_obj_set_width(ui_MainBackGround, lv_pct(100));
+    lv_obj_set_height(ui_MainBackGround, lv_pct(100));
+    lv_obj_set_align(ui_MainBackGround, LV_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_MainBackGround, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_bg_color(ui_MainBackGround, lv_color_hex(0x2581C7), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_MainBackGround, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_color(ui_MainBackGround, lv_color_hex(0x184470), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_main_stop(ui_MainBackGround, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_stop(ui_MainBackGround, 200, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_dir(ui_MainBackGround, LV_GRAD_DIR_HOR, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_clip_corner(ui_MainBackGround, true, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_TopBar2 = lv_obj_create(ui_MainPage);
-    lv_obj_set_width(ui_TopBar2, lv_pct(101));
-    lv_obj_set_height(ui_TopBar2, lv_pct(13));
-    lv_obj_set_x(ui_TopBar2, 0);
-    lv_obj_set_y(ui_TopBar2, -5);
-    lv_obj_set_align(ui_TopBar2, LV_ALIGN_TOP_MID);
-    lv_obj_set_flex_flow(ui_TopBar2, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_TopBar2, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-    lv_obj_remove_flag(ui_TopBar2, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    ui_object_set_themeable_style_property(ui_TopBar2, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
+    ui_MainTopBar = lv_obj_create(ui_MainPage);
+    lv_obj_set_width(ui_MainTopBar, lv_pct(101));
+    lv_obj_set_height(ui_MainTopBar, lv_pct(13));
+    lv_obj_set_x(ui_MainTopBar, 0);
+    lv_obj_set_y(ui_MainTopBar, -5);
+    lv_obj_set_align(ui_MainTopBar, LV_ALIGN_TOP_MID);
+    lv_obj_set_flex_flow(ui_MainTopBar, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_MainTopBar, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_MainTopBar, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    ui_object_set_themeable_style_property(ui_MainTopBar, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
                                            _ui_theme_color_SkyBlue);
-    ui_object_set_themeable_style_property(ui_TopBar2, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
+    ui_object_set_themeable_style_property(ui_MainTopBar, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
                                            _ui_theme_alpha_SkyBlue);
-    lv_obj_set_style_bg_grad_color(ui_TopBar2, lv_color_hex(0x005A9C), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_main_stop(ui_TopBar2, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_stop(ui_TopBar2, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_dir(ui_TopBar2, LV_GRAD_DIR_VER, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_color(ui_MainTopBar, lv_color_hex(0x005A9C), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_main_stop(ui_MainTopBar, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_stop(ui_MainTopBar, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_dir(ui_MainTopBar, LV_GRAD_DIR_VER, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_Time = lv_label_create(ui_TopBar2);
+    ui_Time = lv_label_create(ui_MainTopBar);
     lv_obj_set_width(ui_Time, lv_pct(80));
     lv_obj_set_height(ui_Time, LV_SIZE_CONTENT);    /// 100
     lv_obj_set_x(ui_Time, 0);
@@ -57,58 +57,58 @@ void ui_MainPage_screen_init(void)
     lv_obj_set_style_pad_top(ui_Time, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_bottom(ui_Time, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_Setting = lv_button_create(ui_TopBar2);
-    lv_obj_set_width(ui_Setting, lv_pct(10));
-    lv_obj_set_height(ui_Setting, lv_pct(180));
-    lv_obj_set_x(ui_Setting, 345);
-    lv_obj_set_y(ui_Setting, -220);
-    lv_obj_set_align(ui_Setting, LV_ALIGN_TOP_MID);
-    lv_obj_add_flag(ui_Setting, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
-    lv_obj_remove_flag(ui_Setting, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_Setting, lv_color_hex(0x4797E7), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_Setting, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_color(ui_Setting, lv_color_hex(0x365FE0), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_main_stop(ui_Setting, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_stop(ui_Setting, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_dir(ui_Setting, LV_GRAD_DIR_VER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_outline_color(ui_Setting, lv_color_hex(0x586CC8), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_outline_opa(ui_Setting, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_outline_width(ui_Setting, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_outline_pad(ui_Setting, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_SettingBtn = lv_button_create(ui_MainTopBar);
+    lv_obj_set_width(ui_SettingBtn, lv_pct(10));
+    lv_obj_set_height(ui_SettingBtn, lv_pct(180));
+    lv_obj_set_x(ui_SettingBtn, 345);
+    lv_obj_set_y(ui_SettingBtn, -220);
+    lv_obj_set_align(ui_SettingBtn, LV_ALIGN_TOP_MID);
+    lv_obj_add_flag(ui_SettingBtn, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
+    lv_obj_remove_flag(ui_SettingBtn, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_bg_color(ui_SettingBtn, lv_color_hex(0x4797E7), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_SettingBtn, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_color(ui_SettingBtn, lv_color_hex(0x365FE0), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_main_stop(ui_SettingBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_stop(ui_SettingBtn, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_dir(ui_SettingBtn, LV_GRAD_DIR_VER, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_outline_color(ui_SettingBtn, lv_color_hex(0x586CC8), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_outline_opa(ui_SettingBtn, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_outline_width(ui_SettingBtn, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_outline_pad(ui_SettingBtn, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_Label1 = lv_label_create(ui_Setting);
-    lv_obj_set_width(ui_Label1, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_Label1, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_Label1, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_Label1, "设置");
-    lv_obj_set_style_text_color(ui_Label1, lv_color_hex(0xF8FFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_Label1, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_align(ui_Label1, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_Label1, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_SettingLabel = lv_label_create(ui_SettingBtn);
+    lv_obj_set_width(ui_SettingLabel, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_SettingLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_SettingLabel, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_SettingLabel, "设置");
+    lv_obj_set_style_text_color(ui_SettingLabel, lv_color_hex(0xF8FFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_SettingLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_align(ui_SettingLabel, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_SettingLabel, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_ContentArea = lv_obj_create(ui_MainPage);
-    lv_obj_remove_style_all(ui_ContentArea);
-    lv_obj_set_width(ui_ContentArea, lv_pct(100));
-    lv_obj_set_height(ui_ContentArea, lv_pct(89));
-    lv_obj_set_x(ui_ContentArea, 0);
-    lv_obj_set_y(ui_ContentArea, 53);
-    lv_obj_set_align(ui_ContentArea, LV_ALIGN_TOP_MID);
-    lv_obj_set_flex_flow(ui_ContentArea, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_ContentArea, LV_FLEX_ALIGN_SPACE_AROUND, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-    lv_obj_remove_flag(ui_ContentArea, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    ui_MainContainer = lv_obj_create(ui_MainPage);
+    lv_obj_remove_style_all(ui_MainContainer);
+    lv_obj_set_width(ui_MainContainer, lv_pct(100));
+    lv_obj_set_height(ui_MainContainer, lv_pct(89));
+    lv_obj_set_x(ui_MainContainer, 0);
+    lv_obj_set_y(ui_MainContainer, 53);
+    lv_obj_set_align(ui_MainContainer, LV_ALIGN_TOP_MID);
+    lv_obj_set_flex_flow(ui_MainContainer, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_MainContainer, LV_FLEX_ALIGN_SPACE_AROUND, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_MainContainer, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
 
-    ui_LeftArea = lv_obj_create(ui_ContentArea);
-    lv_obj_remove_style_all(ui_LeftArea);
-    lv_obj_set_width(ui_LeftArea, 248);
-    lv_obj_set_height(ui_LeftArea, 413);
-    lv_obj_set_x(ui_LeftArea, -136);
-    lv_obj_set_y(ui_LeftArea, 32);
-    lv_obj_set_align(ui_LeftArea, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_LeftArea, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_flex_align(ui_LeftArea, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_SPACE_BETWEEN);
-    lv_obj_remove_flag(ui_LeftArea, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    ui_LeftContainer = lv_obj_create(ui_MainContainer);
+    lv_obj_remove_style_all(ui_LeftContainer);
+    lv_obj_set_width(ui_LeftContainer, 248);
+    lv_obj_set_height(ui_LeftContainer, 413);
+    lv_obj_set_x(ui_LeftContainer, -136);
+    lv_obj_set_y(ui_LeftContainer, 32);
+    lv_obj_set_align(ui_LeftContainer, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_LeftContainer, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(ui_LeftContainer, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_SPACE_BETWEEN);
+    lv_obj_remove_flag(ui_LeftContainer, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
 
-    ui_DevicePanel = lv_obj_create(ui_LeftArea);
+    ui_DevicePanel = lv_obj_create(ui_LeftContainer);
     lv_obj_set_width(ui_DevicePanel, lv_pct(100));
     lv_obj_set_height(ui_DevicePanel, lv_pct(45));
     lv_obj_set_align(ui_DevicePanel, LV_ALIGN_CENTER);
@@ -138,7 +138,7 @@ void ui_MainPage_screen_init(void)
     lv_obj_set_style_pad_row(ui_DeviceList, 8, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_column(ui_DeviceList, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_LogPanel = lv_obj_create(ui_LeftArea);
+    ui_LogPanel = lv_obj_create(ui_LeftContainer);
     lv_obj_set_width(ui_LogPanel, lv_pct(100));
     lv_obj_set_height(ui_LogPanel, lv_pct(45));
     lv_obj_set_align(ui_LogPanel, LV_ALIGN_CENTER);
@@ -169,46 +169,47 @@ void ui_MainPage_screen_init(void)
 
 
 
-    ui_RightArea = lv_obj_create(ui_ContentArea);
-    lv_obj_remove_style_all(ui_RightArea);
-    lv_obj_set_width(ui_RightArea, lv_pct(63));
-    lv_obj_set_height(ui_RightArea, lv_pct(90));
-    lv_obj_set_align(ui_RightArea, LV_ALIGN_CENTER);
-    lv_obj_remove_flag(ui_RightArea, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    ui_RightContainer = lv_obj_create(ui_MainContainer);
+    lv_obj_remove_style_all(ui_RightContainer);
+    lv_obj_set_width(ui_RightContainer, lv_pct(63));
+    lv_obj_set_height(ui_RightContainer, lv_pct(90));
+    lv_obj_set_align(ui_RightContainer, LV_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_RightContainer, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
 
-    ui_TabView = lv_tabview_create(ui_RightArea);
-    lv_tabview_set_tab_bar_position(ui_TabView, LV_DIR_LEFT);
-    lv_tabview_set_tab_bar_size(ui_TabView, 85);
-    lv_obj_set_width(ui_TabView, lv_pct(100));
-    lv_obj_set_height(ui_TabView, lv_pct(100));
-    lv_obj_set_align(ui_TabView, LV_ALIGN_CENTER);
-    lv_obj_remove_flag(ui_TabView, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_radius(ui_TabView, 35, LV_PART_MAIN | LV_STATE_DEFAULT);
-    ui_object_set_themeable_style_property(ui_TabView, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
+    ui_MainTabView = lv_tabview_create(ui_RightContainer);
+    lv_tabview_set_tab_bar_position(ui_MainTabView, LV_DIR_LEFT);
+    lv_tabview_set_tab_bar_size(ui_MainTabView, 85);
+    lv_obj_set_width(ui_MainTabView, lv_pct(100));
+    lv_obj_set_height(ui_MainTabView, lv_pct(100));
+    lv_obj_set_align(ui_MainTabView, LV_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_MainTabView, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_radius(ui_MainTabView, 35, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_object_set_themeable_style_property(ui_MainTabView, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
                                            _ui_theme_color_LightBlue);
-    ui_object_set_themeable_style_property(ui_TabView, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
+    ui_object_set_themeable_style_property(ui_MainTabView, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
                                            _ui_theme_alpha_LightBlue);
 
-    lv_obj_set_style_text_color(lv_tabview_get_tab_bar(ui_TabView), lv_color_hex(0xDFE6E9),
+    lv_obj_set_style_text_color(lv_tabview_get_tab_bar(ui_MainTabView), lv_color_hex(0xDFE6E9),
                                 LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(lv_tabview_get_tab_bar(ui_TabView), 255,  LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(lv_tabview_get_tab_bar(ui_TabView), &ui_font_Sarasa,  LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_radius(lv_tabview_get_tab_bar(ui_TabView), 35,  LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_color(lv_tabview_get_tab_bar(ui_TabView), lv_color_hex(0x1E1CEC),  LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(lv_tabview_get_tab_bar(ui_TabView), 100,  LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_color(lv_tabview_get_tab_bar(ui_TabView), lv_color_hex(0x182752),
+    lv_obj_set_style_text_opa(lv_tabview_get_tab_bar(ui_MainTabView), 255,  LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(lv_tabview_get_tab_bar(ui_MainTabView), &ui_font_Sarasa,  LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_radius(lv_tabview_get_tab_bar(ui_MainTabView), 35,  LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(lv_tabview_get_tab_bar(ui_MainTabView), lv_color_hex(0x1E1CEC),
+                              LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(lv_tabview_get_tab_bar(ui_MainTabView), 100,  LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_color(lv_tabview_get_tab_bar(ui_MainTabView), lv_color_hex(0x182752),
                                    LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_main_stop(lv_tabview_get_tab_bar(ui_TabView), 0,  LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_stop(lv_tabview_get_tab_bar(ui_TabView), 255,  LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_dir(lv_tabview_get_tab_bar(ui_TabView), LV_GRAD_DIR_VER,  LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_main_stop(lv_tabview_get_tab_bar(ui_MainTabView), 0,  LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_stop(lv_tabview_get_tab_bar(ui_MainTabView), 255,  LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_dir(lv_tabview_get_tab_bar(ui_MainTabView), LV_GRAD_DIR_VER,  LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_Tab1 = lv_tabview_add_tab(ui_TabView, "监测");
-    lv_obj_set_flex_flow(ui_Tab1, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_flex_align(ui_Tab1, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
-    lv_obj_set_scrollbar_mode(ui_Tab1, LV_SCROLLBAR_MODE_OFF);
-    lv_obj_set_style_radius(ui_Tab1, 35, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_MonitorTab = lv_tabview_add_tab(ui_MainTabView, "监测");
+    lv_obj_set_flex_flow(ui_MonitorTab, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(ui_MonitorTab, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+    lv_obj_set_scrollbar_mode(ui_MonitorTab, LV_SCROLLBAR_MODE_OFF);
+    lv_obj_set_style_radius(ui_MonitorTab, 35, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_SensorPanel = lv_obj_create(ui_Tab1);
+    ui_SensorPanel = lv_obj_create(ui_MonitorTab);
     lv_obj_set_width(ui_SensorPanel, lv_pct(100));
     lv_obj_set_height(ui_SensorPanel, LV_SIZE_CONTENT);    /// 33
     lv_obj_set_align(ui_SensorPanel, LV_ALIGN_CENTER);
@@ -249,7 +250,7 @@ void ui_MainPage_screen_init(void)
 
     //Compensating for LVGL9.1 draw crash with bar/slider max value when top-padding is nonzero and right-padding is 0
 
-    ui_SensorPanel1 = lv_obj_create(ui_Tab1);
+    ui_SensorPanel1 = lv_obj_create(ui_MonitorTab);
     lv_obj_set_width(ui_SensorPanel1, lv_pct(100));
     lv_obj_set_height(ui_SensorPanel1, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_SensorPanel1, LV_ALIGN_CENTER);
@@ -281,7 +282,7 @@ void ui_MainPage_screen_init(void)
 
     //Compensating for LVGL9.1 draw crash with bar/slider max value when top-padding is nonzero and right-padding is 0
 
-    ui_SensorPanel2 = lv_obj_create(ui_Tab1);
+    ui_SensorPanel2 = lv_obj_create(ui_MonitorTab);
     lv_obj_set_width(ui_SensorPanel2, lv_pct(100));
     lv_obj_set_height(ui_SensorPanel2, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_SensorPanel2, LV_ALIGN_CENTER);
@@ -313,7 +314,7 @@ void ui_MainPage_screen_init(void)
 
     //Compensating for LVGL9.1 draw crash with bar/slider max value when top-padding is nonzero and right-padding is 0
 
-    ui_SensorPanel3 = lv_obj_create(ui_Tab1);
+    ui_SensorPanel3 = lv_obj_create(ui_MonitorTab);
     lv_obj_set_width(ui_SensorPanel3, lv_pct(100));
     lv_obj_set_height(ui_SensorPanel3, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_SensorPanel3, LV_ALIGN_CENTER);
@@ -345,7 +346,7 @@ void ui_MainPage_screen_init(void)
 
     //Compensating for LVGL9.1 draw crash with bar/slider max value when top-padding is nonzero and right-padding is 0
 
-    ui_SensorPanel4 = lv_obj_create(ui_Tab1);
+    ui_SensorPanel4 = lv_obj_create(ui_MonitorTab);
     lv_obj_set_width(ui_SensorPanel4, lv_pct(100));
     lv_obj_set_height(ui_SensorPanel4, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_SensorPanel4, LV_ALIGN_CENTER);
@@ -377,12 +378,12 @@ void ui_MainPage_screen_init(void)
 
     //Compensating for LVGL9.1 draw crash with bar/slider max value when top-padding is nonzero and right-padding is 0
 
-    ui_Tab2 = lv_tabview_add_tab(ui_TabView, "数据");
-    lv_obj_set_flex_flow(ui_Tab2, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_flex_align(ui_Tab2, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
-    lv_obj_set_scrollbar_mode(ui_Tab2, LV_SCROLLBAR_MODE_OFF);
+    ui_ChartTab = lv_tabview_add_tab(ui_MainTabView, "数据");
+    lv_obj_set_flex_flow(ui_ChartTab, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(ui_ChartTab, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+    lv_obj_set_scrollbar_mode(ui_ChartTab, LV_SCROLLBAR_MODE_OFF);
 
-    ui_TempChart = lv_obj_create(ui_Tab2);
+    ui_TempChart = lv_obj_create(ui_ChartTab);
     lv_obj_set_width(ui_TempChart, lv_pct(100));
     lv_obj_set_height(ui_TempChart, LV_SIZE_CONTENT);    /// 23
     lv_obj_set_align(ui_TempChart, LV_ALIGN_CENTER);
@@ -491,7 +492,7 @@ void ui_MainPage_screen_init(void)
     lv_obj_set_style_outline_pad(ui_TempTodayChart, LV_MAX3(50, 50, 25),
                                  LV_PART_MAIN | LV_STATE_DEFAULT);   //workaround for ineffective 'overflow visible' flag
     lv_obj_set_style_outline_width(ui_TempTodayChart, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
-    ui_HumiChart = lv_obj_create(ui_Tab2);
+    ui_HumiChart = lv_obj_create(ui_ChartTab);
     lv_obj_set_width(ui_HumiChart, lv_pct(100));
     lv_obj_set_height(ui_HumiChart, LV_SIZE_CONTENT);    /// 23
     lv_obj_set_align(ui_HumiChart, LV_ALIGN_CENTER);
@@ -600,7 +601,7 @@ void ui_MainPage_screen_init(void)
     lv_obj_set_style_outline_pad(ui_HumiTodayChart, LV_MAX3(50, 50, 25),
                                  LV_PART_MAIN | LV_STATE_DEFAULT);   //workaround for ineffective 'overflow visible' flag
     lv_obj_set_style_outline_width(ui_HumiTodayChart, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
-    ui_LightChart = lv_obj_create(ui_Tab2);
+    ui_LightChart = lv_obj_create(ui_ChartTab);
     lv_obj_set_width(ui_LightChart, lv_pct(100));
     lv_obj_set_height(ui_LightChart, LV_SIZE_CONTENT);    /// 23
     lv_obj_set_align(ui_LightChart, LV_ALIGN_CENTER);
@@ -707,7 +708,7 @@ void ui_MainPage_screen_init(void)
     lv_obj_set_style_outline_pad(ui_LightTodayChart, LV_MAX3(50, 50, 25),
                                  LV_PART_MAIN | LV_STATE_DEFAULT);   //workaround for ineffective 'overflow visible' flag
     lv_obj_set_style_outline_width(ui_LightTodayChart, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
-    ui_DissolvedOxygenChart = lv_obj_create(ui_Tab2);
+    ui_DissolvedOxygenChart = lv_obj_create(ui_ChartTab);
     lv_obj_set_width(ui_DissolvedOxygenChart, lv_pct(100));
     lv_obj_set_height(ui_DissolvedOxygenChart, LV_SIZE_CONTENT);    /// 23
     lv_obj_set_align(ui_DissolvedOxygenChart, LV_ALIGN_CENTER);
@@ -817,7 +818,7 @@ void ui_MainPage_screen_init(void)
     lv_obj_set_style_outline_pad(ui_DissolvedOxygenTodayChart, LV_MAX3(50, 50, 25),
                                  LV_PART_MAIN | LV_STATE_DEFAULT);   //workaround for ineffective 'overflow visible' flag
     lv_obj_set_style_outline_width(ui_DissolvedOxygenTodayChart, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
-    ui_PHChart = lv_obj_create(ui_Tab2);
+    ui_PHChart = lv_obj_create(ui_ChartTab);
     lv_obj_set_width(ui_PHChart, lv_pct(100));
     lv_obj_set_height(ui_PHChart, LV_SIZE_CONTENT);    /// 23
     lv_obj_set_align(ui_PHChart, LV_ALIGN_CENTER);
@@ -926,7 +927,7 @@ void ui_MainPage_screen_init(void)
     lv_obj_set_style_outline_pad(ui_PHTodayChart, LV_MAX3(50, 50, 25),
                                  LV_PART_MAIN | LV_STATE_DEFAULT);   //workaround for ineffective 'overflow visible' flag
     lv_obj_set_style_outline_width(ui_PHTodayChart, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
-    ui_TurbidityChart = lv_obj_create(ui_Tab2);
+    ui_TurbidityChart = lv_obj_create(ui_ChartTab);
     lv_obj_set_width(ui_TurbidityChart, lv_pct(100));
     lv_obj_set_height(ui_TurbidityChart, LV_SIZE_CONTENT);    /// 23
     lv_obj_set_align(ui_TurbidityChart, LV_ALIGN_CENTER);
@@ -1035,12 +1036,12 @@ void ui_MainPage_screen_init(void)
     lv_obj_set_style_outline_pad(ui_TurbidityTodayChart, LV_MAX3(50, 50, 25),
                                  LV_PART_MAIN | LV_STATE_DEFAULT);   //workaround for ineffective 'overflow visible' flag
     lv_obj_set_style_outline_width(ui_TurbidityTodayChart, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
-    ui_Tab3 = lv_tabview_add_tab(ui_TabView, "分析");
-    lv_obj_set_flex_flow(ui_Tab3, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_flex_align(ui_Tab3, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
-    lv_obj_set_scrollbar_mode(ui_Tab3, LV_SCROLLBAR_MODE_OFF);
+    ui_AgentTab = lv_tabview_add_tab(ui_MainTabView, "分析");
+    lv_obj_set_flex_flow(ui_AgentTab, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(ui_AgentTab, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+    lv_obj_set_scrollbar_mode(ui_AgentTab, LV_SCROLLBAR_MODE_OFF);
 
-    ui_AgentChatPanel = lv_obj_create(ui_Tab3);
+    ui_AgentChatPanel = lv_obj_create(ui_AgentTab);
     lv_obj_set_width(ui_AgentChatPanel, lv_pct(100));
     lv_obj_set_height(ui_AgentChatPanel, lv_pct(100));
     lv_obj_set_align(ui_AgentChatPanel, LV_ALIGN_CENTER);
@@ -1107,23 +1108,23 @@ void ui_MainPage_screen_init(void)
     lv_obj_set_style_pad_top(ui_ResponseBubble, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_bottom(ui_ResponseBubble, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_AgentCtrlContainer = lv_obj_create(ui_AgentChatPanel);
-    lv_obj_remove_style_all(ui_AgentCtrlContainer);
-    lv_obj_set_width(ui_AgentCtrlContainer, lv_pct(100));
-    lv_obj_set_height(ui_AgentCtrlContainer, lv_pct(18));
-    lv_obj_set_align(ui_AgentCtrlContainer, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_AgentCtrlContainer, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_AgentCtrlContainer, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-    lv_obj_remove_flag(ui_AgentCtrlContainer, LV_OBJ_FLAG_CLICKABLE);      /// Flags
-    lv_obj_set_scroll_dir(ui_AgentCtrlContainer, LV_DIR_HOR);
-    lv_obj_set_style_pad_left(ui_AgentCtrlContainer, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_right(ui_AgentCtrlContainer, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_top(ui_AgentCtrlContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_bottom(ui_AgentCtrlContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_row(ui_AgentCtrlContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_column(ui_AgentCtrlContainer, 11, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_AgentCtrlBtns = lv_obj_create(ui_AgentChatPanel);
+    lv_obj_remove_style_all(ui_AgentCtrlBtns);
+    lv_obj_set_width(ui_AgentCtrlBtns, lv_pct(100));
+    lv_obj_set_height(ui_AgentCtrlBtns, lv_pct(18));
+    lv_obj_set_align(ui_AgentCtrlBtns, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_AgentCtrlBtns, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_AgentCtrlBtns, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_AgentCtrlBtns, LV_OBJ_FLAG_CLICKABLE);      /// Flags
+    lv_obj_set_scroll_dir(ui_AgentCtrlBtns, LV_DIR_HOR);
+    lv_obj_set_style_pad_left(ui_AgentCtrlBtns, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_AgentCtrlBtns, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_AgentCtrlBtns, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_AgentCtrlBtns, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_row(ui_AgentCtrlBtns, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_column(ui_AgentCtrlBtns, 11, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_AgentCtrlOptBtn = lv_button_create(ui_AgentCtrlContainer);
+    ui_AgentCtrlOptBtn = lv_button_create(ui_AgentCtrlBtns);
     lv_obj_set_height(ui_AgentCtrlOptBtn, 40);
     lv_obj_set_width(ui_AgentCtrlOptBtn, lv_pct(31));
     lv_obj_set_align(ui_AgentCtrlOptBtn, LV_ALIGN_CENTER);
@@ -1136,13 +1137,13 @@ void ui_MainPage_screen_init(void)
     lv_obj_set_style_pad_top(ui_AgentCtrlOptBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_bottom(ui_AgentCtrlOptBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_BtnLabel6 = lv_label_create(ui_AgentCtrlOptBtn);
-    lv_obj_set_width(ui_BtnLabel6, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_BtnLabel6, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_BtnLabel6, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_BtnLabel6, "Opt1");
+    ui_OptBtnLabel = lv_label_create(ui_AgentCtrlOptBtn);
+    lv_obj_set_width(ui_OptBtnLabel, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_OptBtnLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_OptBtnLabel, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_OptBtnLabel, "Opt1");
 
-    ui_AgentCtrlOptBtn1 = lv_button_create(ui_AgentCtrlContainer);
+    ui_AgentCtrlOptBtn1 = lv_button_create(ui_AgentCtrlBtns);
     lv_obj_set_height(ui_AgentCtrlOptBtn1, 40);
     lv_obj_set_width(ui_AgentCtrlOptBtn1, lv_pct(31));
     lv_obj_set_align(ui_AgentCtrlOptBtn1, LV_ALIGN_CENTER);
@@ -1155,13 +1156,13 @@ void ui_MainPage_screen_init(void)
     lv_obj_set_style_pad_top(ui_AgentCtrlOptBtn1, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_bottom(ui_AgentCtrlOptBtn1, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_BtnLabel4 = lv_label_create(ui_AgentCtrlOptBtn1);
-    lv_obj_set_width(ui_BtnLabel4, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_BtnLabel4, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_BtnLabel4, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_BtnLabel4, "Opt2");
+    ui_OptBtnLabel1 = lv_label_create(ui_AgentCtrlOptBtn1);
+    lv_obj_set_width(ui_OptBtnLabel1, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_OptBtnLabel1, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_OptBtnLabel1, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_OptBtnLabel1, "Opt2");
 
-    ui_AgentCtrlOptBtn2 = lv_button_create(ui_AgentCtrlContainer);
+    ui_AgentCtrlOptBtn2 = lv_button_create(ui_AgentCtrlBtns);
     lv_obj_set_height(ui_AgentCtrlOptBtn2, 40);
     lv_obj_set_width(ui_AgentCtrlOptBtn2, lv_pct(31));
     lv_obj_set_align(ui_AgentCtrlOptBtn2, LV_ALIGN_CENTER);
@@ -1174,39 +1175,39 @@ void ui_MainPage_screen_init(void)
     lv_obj_set_style_pad_top(ui_AgentCtrlOptBtn2, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_bottom(ui_AgentCtrlOptBtn2, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_BtnLabel5 = lv_label_create(ui_AgentCtrlOptBtn2);
-    lv_obj_set_width(ui_BtnLabel5, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_BtnLabel5, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_BtnLabel5, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_BtnLabel5, "Opt3");
+    ui_OptBtnLabel2 = lv_label_create(ui_AgentCtrlOptBtn2);
+    lv_obj_set_width(ui_OptBtnLabel2, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_OptBtnLabel2, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_OptBtnLabel2, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_OptBtnLabel2, "Opt3");
 
-    ui_Tab4 = lv_tabview_add_tab(ui_TabView, "控制");
-    lv_obj_set_flex_flow(ui_Tab4, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_flex_align(ui_Tab4, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
-    lv_obj_set_scrollbar_mode(ui_Tab4, LV_SCROLLBAR_MODE_OFF);
+    ui_CtrlTab = lv_tabview_add_tab(ui_MainTabView, "控制");
+    lv_obj_set_flex_flow(ui_CtrlTab, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(ui_CtrlTab, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+    lv_obj_set_scrollbar_mode(ui_CtrlTab, LV_SCROLLBAR_MODE_OFF);
 
-    ui_CameraControlPanel = lv_obj_create(ui_Tab4);
-    lv_obj_set_width(ui_CameraControlPanel, lv_pct(100));
-    lv_obj_set_height(ui_CameraControlPanel, LV_SIZE_CONTENT);    /// 120
-    lv_obj_set_align(ui_CameraControlPanel, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_CameraControlPanel, LV_FLEX_FLOW_ROW_WRAP);
-    lv_obj_set_flex_align(ui_CameraControlPanel, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
-    lv_obj_remove_flag(ui_CameraControlPanel, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_CameraControlPanel, lv_color_hex(0x20384B), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_CameraControlPanel, 40, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_row(ui_CameraControlPanel, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_column(ui_CameraControlPanel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_CamCtrlPanel = lv_obj_create(ui_CtrlTab);
+    lv_obj_set_width(ui_CamCtrlPanel, lv_pct(100));
+    lv_obj_set_height(ui_CamCtrlPanel, LV_SIZE_CONTENT);    /// 120
+    lv_obj_set_align(ui_CamCtrlPanel, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_CamCtrlPanel, LV_FLEX_FLOW_ROW_WRAP);
+    lv_obj_set_flex_align(ui_CamCtrlPanel, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+    lv_obj_remove_flag(ui_CamCtrlPanel, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_bg_color(ui_CamCtrlPanel, lv_color_hex(0x20384B), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_CamCtrlPanel, 40, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_row(ui_CamCtrlPanel, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_column(ui_CamCtrlPanel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_CameraDeviceTitle = lv_obj_create(ui_CameraControlPanel);
-    lv_obj_remove_style_all(ui_CameraDeviceTitle);
-    lv_obj_set_width(ui_CameraDeviceTitle, lv_pct(100));
-    lv_obj_set_height(ui_CameraDeviceTitle, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_CameraDeviceTitle, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_CameraDeviceTitle, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_CameraDeviceTitle, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
-    lv_obj_remove_flag(ui_CameraDeviceTitle, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    ui_CamDeviceTitle = lv_obj_create(ui_CamCtrlPanel);
+    lv_obj_remove_style_all(ui_CamDeviceTitle);
+    lv_obj_set_width(ui_CamDeviceTitle, lv_pct(100));
+    lv_obj_set_height(ui_CamDeviceTitle, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_CamDeviceTitle, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_CamDeviceTitle, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_CamDeviceTitle, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+    lv_obj_remove_flag(ui_CamDeviceTitle, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
 
-    ui_CaptureTimeLabel = lv_label_create(ui_CameraDeviceTitle);
+    ui_CaptureTimeLabel = lv_label_create(ui_CamDeviceTitle);
     lv_obj_set_width(ui_CaptureTimeLabel, LV_SIZE_CONTENT);   /// 1
     lv_obj_set_height(ui_CaptureTimeLabel, LV_SIZE_CONTENT);    /// 12
     lv_obj_set_align(ui_CaptureTimeLabel, LV_ALIGN_CENTER);
@@ -1214,7 +1215,7 @@ void ui_MainPage_screen_init(void)
     lv_obj_set_style_text_color(ui_CaptureTimeLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_CaptureTimeLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_DeviceNumLabel = lv_label_create(ui_CameraDeviceTitle);
+    ui_DeviceNumLabel = lv_label_create(ui_CamDeviceTitle);
     lv_obj_set_width(ui_DeviceNumLabel, LV_SIZE_CONTENT);   /// 1
     lv_obj_set_height(ui_DeviceNumLabel, LV_SIZE_CONTENT);    /// 12
     lv_obj_set_align(ui_DeviceNumLabel, LV_ALIGN_CENTER);
@@ -1222,87 +1223,87 @@ void ui_MainPage_screen_init(void)
     lv_obj_set_style_text_color(ui_DeviceNumLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_DeviceNumLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_ImageSource = lv_image_create(ui_CameraControlPanel);
-    lv_image_set_src(ui_ImageSource, &ui_img_place_holder_png);
-    lv_obj_set_height(ui_ImageSource, 192);
-    lv_obj_set_width(ui_ImageSource, lv_pct(100));
-    lv_obj_set_align(ui_ImageSource, LV_ALIGN_CENTER);
-    lv_obj_add_flag(ui_ImageSource, LV_OBJ_FLAG_CLICKABLE);     /// Flags
-    lv_obj_remove_flag(ui_ImageSource, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_image_set_scale(ui_ImageSource, 130);
-    lv_image_set_inner_align(ui_ImageSource, LV_IMAGE_ALIGN_STRETCH);
+    ui_CamImgSource = lv_image_create(ui_CamCtrlPanel);
+    lv_image_set_src(ui_CamImgSource, &ui_img_place_holder_png);
+    lv_obj_set_height(ui_CamImgSource, 192);
+    lv_obj_set_width(ui_CamImgSource, lv_pct(100));
+    lv_obj_set_align(ui_CamImgSource, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_CamImgSource, LV_OBJ_FLAG_CLICKABLE);     /// Flags
+    lv_obj_remove_flag(ui_CamImgSource, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_image_set_scale(ui_CamImgSource, 130);
+    lv_image_set_inner_align(ui_CamImgSource, LV_IMAGE_ALIGN_STRETCH);
 
-    ui_CameraCtrlBtnGroup = lv_obj_create(ui_CameraControlPanel);
-    lv_obj_remove_style_all(ui_CameraCtrlBtnGroup);
-    lv_obj_set_width(ui_CameraCtrlBtnGroup, lv_pct(100));
-    lv_obj_set_height(ui_CameraCtrlBtnGroup, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_CameraCtrlBtnGroup, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_CameraCtrlBtnGroup, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_CameraCtrlBtnGroup, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
-    lv_obj_remove_flag(ui_CameraCtrlBtnGroup, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_pad_left(ui_CameraCtrlBtnGroup, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_right(ui_CameraCtrlBtnGroup, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_top(ui_CameraCtrlBtnGroup, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_bottom(ui_CameraCtrlBtnGroup, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_CamCtrlBtns = lv_obj_create(ui_CamCtrlPanel);
+    lv_obj_remove_style_all(ui_CamCtrlBtns);
+    lv_obj_set_width(ui_CamCtrlBtns, lv_pct(100));
+    lv_obj_set_height(ui_CamCtrlBtns, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_CamCtrlBtns, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_CamCtrlBtns, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_CamCtrlBtns, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+    lv_obj_remove_flag(ui_CamCtrlBtns, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_pad_left(ui_CamCtrlBtns, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_CamCtrlBtns, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_CamCtrlBtns, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_CamCtrlBtns, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_CameraHistoryBtn = lv_button_create(ui_CameraCtrlBtnGroup);
-    lv_obj_set_height(ui_CameraHistoryBtn, 40);
-    lv_obj_set_width(ui_CameraHistoryBtn, lv_pct(28));
-    lv_obj_set_align(ui_CameraHistoryBtn, LV_ALIGN_CENTER);
-    lv_obj_add_flag(ui_CameraHistoryBtn, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
-    lv_obj_remove_flag(ui_CameraHistoryBtn, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_CameraHistoryBtn, lv_color_hex(0x0000FF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_CameraHistoryBtn, 100, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_left(ui_CameraHistoryBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_right(ui_CameraHistoryBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_top(ui_CameraHistoryBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_bottom(ui_CameraHistoryBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_CamHistoryBtn = lv_button_create(ui_CamCtrlBtns);
+    lv_obj_set_height(ui_CamHistoryBtn, 40);
+    lv_obj_set_width(ui_CamHistoryBtn, lv_pct(28));
+    lv_obj_set_align(ui_CamHistoryBtn, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_CamHistoryBtn, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
+    lv_obj_remove_flag(ui_CamHistoryBtn, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_bg_color(ui_CamHistoryBtn, lv_color_hex(0x0000FF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_CamHistoryBtn, 100, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_left(ui_CamHistoryBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_CamHistoryBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_CamHistoryBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_CamHistoryBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_BtnLabel2 = lv_label_create(ui_CameraHistoryBtn);
-    lv_obj_set_width(ui_BtnLabel2, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_BtnLabel2, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_BtnLabel2, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_BtnLabel2, "History");
+    ui_CamHistoryBtnLabel = lv_label_create(ui_CamHistoryBtn);
+    lv_obj_set_width(ui_CamHistoryBtnLabel, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_CamHistoryBtnLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_CamHistoryBtnLabel, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_CamHistoryBtnLabel, "History");
 
-    ui_CameraPowerBtn = lv_button_create(ui_CameraCtrlBtnGroup);
-    lv_obj_set_height(ui_CameraPowerBtn, 40);
-    lv_obj_set_width(ui_CameraPowerBtn, lv_pct(28));
-    lv_obj_set_align(ui_CameraPowerBtn, LV_ALIGN_CENTER);
-    lv_obj_add_flag(ui_CameraPowerBtn, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
-    lv_obj_remove_flag(ui_CameraPowerBtn, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_CameraPowerBtn, lv_color_hex(0x0000FF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_CameraPowerBtn, 100, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_left(ui_CameraPowerBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_right(ui_CameraPowerBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_top(ui_CameraPowerBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_bottom(ui_CameraPowerBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_CamPowerBtn = lv_button_create(ui_CamCtrlBtns);
+    lv_obj_set_height(ui_CamPowerBtn, 40);
+    lv_obj_set_width(ui_CamPowerBtn, lv_pct(28));
+    lv_obj_set_align(ui_CamPowerBtn, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_CamPowerBtn, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
+    lv_obj_remove_flag(ui_CamPowerBtn, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_bg_color(ui_CamPowerBtn, lv_color_hex(0x0000FF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_CamPowerBtn, 100, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_left(ui_CamPowerBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_CamPowerBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_CamPowerBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_CamPowerBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_BtnLabel3 = lv_label_create(ui_CameraPowerBtn);
-    lv_obj_set_width(ui_BtnLabel3, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_BtnLabel3, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_BtnLabel3, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_BtnLabel3, "On");
+    ui_CamPowerBtnLabel = lv_label_create(ui_CamPowerBtn);
+    lv_obj_set_width(ui_CamPowerBtnLabel, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_CamPowerBtnLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_CamPowerBtnLabel, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_CamPowerBtnLabel, "On");
 
-    ui_CameraCaptureBtn = lv_button_create(ui_CameraCtrlBtnGroup);
-    lv_obj_set_height(ui_CameraCaptureBtn, 40);
-    lv_obj_set_width(ui_CameraCaptureBtn, lv_pct(28));
-    lv_obj_set_align(ui_CameraCaptureBtn, LV_ALIGN_CENTER);
-    lv_obj_add_flag(ui_CameraCaptureBtn, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
-    lv_obj_remove_flag(ui_CameraCaptureBtn, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_CameraCaptureBtn, lv_color_hex(0x0000FF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_CameraCaptureBtn, 100, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_left(ui_CameraCaptureBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_right(ui_CameraCaptureBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_top(ui_CameraCaptureBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_bottom(ui_CameraCaptureBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_CamCaptureBtn = lv_button_create(ui_CamCtrlBtns);
+    lv_obj_set_height(ui_CamCaptureBtn, 40);
+    lv_obj_set_width(ui_CamCaptureBtn, lv_pct(28));
+    lv_obj_set_align(ui_CamCaptureBtn, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_CamCaptureBtn, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
+    lv_obj_remove_flag(ui_CamCaptureBtn, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_bg_color(ui_CamCaptureBtn, lv_color_hex(0x0000FF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_CamCaptureBtn, 100, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_left(ui_CamCaptureBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_CamCaptureBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_CamCaptureBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_CamCaptureBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_BtnLabel1 = lv_label_create(ui_CameraCaptureBtn);
-    lv_obj_set_width(ui_BtnLabel1, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_BtnLabel1, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_BtnLabel1, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_BtnLabel1, "Capture");
+    ui_CamCaptureBtnLabel = lv_label_create(ui_CamCaptureBtn);
+    lv_obj_set_width(ui_CamCaptureBtnLabel, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_CamCaptureBtnLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_CamCaptureBtnLabel, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_CamCaptureBtnLabel, "Capture");
 
-    ui_FoldBtn = lv_button_create(ui_RightArea);
+    ui_FoldBtn = lv_button_create(ui_RightContainer);
     lv_obj_set_width(ui_FoldBtn, 40);
     lv_obj_set_height(ui_FoldBtn, 60);
     lv_obj_set_x(ui_FoldBtn, -15);
@@ -1323,13 +1324,7 @@ void ui_MainPage_screen_init(void)
     lv_label_set_text(ui_FoldBtnLabel, "<");
     lv_obj_set_style_text_font(ui_FoldBtnLabel, &lv_font_montserrat_28, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_Keyboard1 = lv_keyboard_create(ui_MainPage);
-    lv_obj_set_width(ui_Keyboard1, lv_pct(100));
-    lv_obj_set_height(ui_Keyboard1, lv_pct(45));
-    lv_obj_set_align(ui_Keyboard1, LV_ALIGN_BOTTOM_MID);
-    lv_obj_add_flag(ui_Keyboard1, LV_OBJ_FLAG_HIDDEN);     /// Flags
-
-    lv_obj_add_event_cb(ui_Setting, ui_event_Setting, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_SettingBtn, ui_event_SettingBtn, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_SensorPanel, ui_event_SensorPanel, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_SensorPanel1, ui_event_SensorPanel1, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_SensorPanel2, ui_event_SensorPanel2, LV_EVENT_ALL, NULL);
@@ -1344,10 +1339,9 @@ void ui_MainPage_screen_init(void)
     lv_obj_add_event_cb(ui_AgentCtrlOptBtn, ui_event_AgentCtrlOptBtn, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_AgentCtrlOptBtn1, ui_event_AgentCtrlOptBtn1, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_AgentCtrlOptBtn2, ui_event_AgentCtrlOptBtn2, LV_EVENT_ALL, NULL);
-    lv_obj_add_event_cb(ui_CameraHistoryBtn, ui_event_CameraHistoryBtn, LV_EVENT_ALL, NULL);
-    lv_obj_add_event_cb(ui_CameraPowerBtn, ui_event_CameraPowerBtn, LV_EVENT_ALL, NULL);
-    lv_obj_add_event_cb(ui_CameraCaptureBtn, ui_event_CameraCaptureBtn, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_CamHistoryBtn, ui_event_CamHistoryBtn, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_CamPowerBtn, ui_event_CamPowerBtn, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_CamCaptureBtn, ui_event_CamCaptureBtn, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_FoldBtn, ui_event_FoldBtn, LV_EVENT_ALL, NULL);
-    lv_keyboard_set_textarea(ui_Keyboard1, ui_comp_get_child(ui_Username, UI_COMP_LINEEDIT_TEXTINPUT));
 
 }

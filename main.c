@@ -171,8 +171,8 @@ static void ex_custom_style() {
   }
 
   // 长按顶栏进入调试页
-  if (ui_TopBar2) {
-    lv_obj_add_event_cb(ui_TopBar2, on_topbar_long_press, LV_EVENT_ALL, NULL);
+  if (ui_MainTopBar) {
+    lv_obj_add_event_cb(ui_MainTopBar, on_topbar_long_press, LV_EVENT_ALL, NULL);
   }
 
   // 旧的 infoLabels 已在 UI 重构中移除，保留注释以便后续恢复
@@ -189,7 +189,7 @@ static void ex_custom_style() {
   }
 
   // 选项按钮标签 (Opt1~3)
-  lv_obj_t *optLabels[3] = {ui_BtnLabel6, ui_BtnLabel4, ui_BtnLabel5};
+  lv_obj_t *optLabels[3] = {ui_OptBtnLabel, ui_OptBtnLabel1, ui_OptBtnLabel2};
   for (int i = 0; i < 3; i++) {
     if (optLabels[i]) {
       lv_obj_set_style_text_font(optLabels[i], font, 0);
@@ -206,7 +206,7 @@ static void ex_custom_style() {
   }
 
   // 摄像头按钮标签
-  lv_obj_t *camLabels[3] = {ui_BtnLabel1, ui_BtnLabel2, ui_BtnLabel3};
+  lv_obj_t *camLabels[3] = {ui_CamCaptureBtnLabel, ui_CamHistoryBtnLabel, ui_CamPowerBtnLabel};
   for (int i = 0; i < 3; i++) {
     if (camLabels[i]) {
       lv_obj_set_style_text_font(camLabels[i], font, 0);
@@ -214,14 +214,14 @@ static void ex_custom_style() {
   }
 
   // 更新 AI 供应商下拉选项（6 个，覆盖 SquareLine 默认的 3 个）
-  if (ui_ModelSupplier) {
-    lv_dropdown_set_options(ui_ModelSupplier,
+  if (ui_SupplierDropdown) {
+    lv_dropdown_set_options(ui_SupplierDropdown,
         "DeepSeek\nDouBao\nChatGPT\nMoonshot\nZhipu\nQwen");
   }
 
   // AI 分析页初始状态：显示一个"打个招呼"按钮，隐藏多余按钮
-  if (ui_BtnLabel6) {
-    lv_label_set_text(ui_BtnLabel6, "打个招呼");
+  if (ui_OptBtnLabel) {
+    lv_label_set_text(ui_OptBtnLabel, "打个招呼");
   }
   if (ui_AgentCtrlOptBtn1) {
     lv_obj_add_flag(ui_AgentCtrlOptBtn1, LV_OBJ_FLAG_HIDDEN);
@@ -236,8 +236,8 @@ static void ex_custom_style() {
   }
 
   // Debug 页面传感器下拉框字体
-  if (ui_DropdownSensorType) {
-    lv_obj_set_style_text_font(ui_DropdownSensorType, font, 0);
+  if (ui_DebugDeviceDropdown) {
+    lv_obj_set_style_text_font(ui_DebugDeviceDropdown, font, 0);
   }
 
   // 折叠按钮标签字体
@@ -246,10 +246,10 @@ static void ex_custom_style() {
   }
 
   // ImageSource 宽度变化时自动计算 16:9 高度
-  if (ui_ImageSource) {
-    lv_obj_add_event_cb(ui_ImageSource, image_source_resize_cb, LV_EVENT_SIZE_CHANGED, NULL);
+  if (ui_CamImgSource) {
+    lv_obj_add_event_cb(ui_CamImgSource, image_source_resize_cb, LV_EVENT_SIZE_CHANGED, NULL);
     // 初始化时触发一次
-    lv_obj_send_event(ui_ImageSource, LV_EVENT_SIZE_CHANGED, NULL);
+    lv_obj_send_event(ui_CamImgSource, LV_EVENT_SIZE_CHANGED, NULL);
   }
 }
 

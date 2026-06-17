@@ -12,14 +12,14 @@ void ui_event_comp_LineEdit_TextInput(lv_event_t * e)
     lv_obj_t * target = lv_event_get_target(e);
     lv_obj_t ** comp_LineEdit = lv_event_get_user_data(e);
     if(event_code == LV_EVENT_FOCUSED) {
-        _ui_flag_modify(ui_Keyboard3, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
-        _ui_keyboard_set_target(ui_Keyboard3,  comp_LineEdit[UI_COMP_LINEEDIT_TEXTINPUT]);
-        _ui_flag_modify(ui_Keyboard2, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
-        _ui_keyboard_set_target(ui_Keyboard2,  comp_LineEdit[UI_COMP_LINEEDIT_TEXTINPUT]);
+        _ui_flag_modify(ui_LoginKeyboard, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+        _ui_keyboard_set_target(ui_LoginKeyboard,  comp_LineEdit[UI_COMP_LINEEDIT_TEXTINPUT]);
+        _ui_flag_modify(ui_SettingKeyboard, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+        _ui_keyboard_set_target(ui_SettingKeyboard,  comp_LineEdit[UI_COMP_LINEEDIT_TEXTINPUT]);
     }
     if(event_code == LV_EVENT_DEFOCUSED) {
-        _ui_flag_modify(ui_Keyboard3, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
-        _ui_flag_modify(ui_Keyboard2, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
+        _ui_flag_modify(ui_LoginKeyboard, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
+        _ui_flag_modify(ui_SettingKeyboard, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
     }
 }
 
