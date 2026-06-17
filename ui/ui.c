@@ -154,7 +154,6 @@ lv_obj_t * ui_CameraControlPanel;
 lv_obj_t * ui_CameraDeviceTitle;
 lv_obj_t * ui_CaptureTimeLabel;
 lv_obj_t * ui_DeviceNumLabel;
-lv_obj_t * ui_ImageSourcePanel;
 lv_obj_t * ui_ImageSource;
 lv_obj_t * ui_CameraCtrlBtnGroup;
 void ui_event_CameraHistoryBtn(lv_event_t * e);
@@ -166,6 +165,9 @@ lv_obj_t * ui_BtnLabel3;
 void ui_event_CameraCaptureBtn(lv_event_t * e);
 lv_obj_t * ui_CameraCaptureBtn;
 lv_obj_t * ui_BtnLabel1;
+void ui_event_FoldBtn(lv_event_t * e);
+lv_obj_t * ui_FoldBtn;
+lv_obj_t * ui_FoldBtnLabel;
 lv_obj_t * ui_Keyboard1;
 
 
@@ -535,6 +537,14 @@ void ui_event_CameraCaptureBtn(lv_event_t * e)
     lv_obj_t * target = lv_event_get_target(e);
     if(event_code == LV_EVENT_CLICKED) {
         OnCameraCaptureBtnClick(e);
+    }
+}
+void ui_event_FoldBtn(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        OnFoldBtnClick(e);
     }
 }
 void ui_event_LogoutBtn(lv_event_t * e)

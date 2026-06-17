@@ -1049,6 +1049,10 @@ void ui_MainPage_screen_init(void)
     lv_obj_remove_flag(ui_AgentChatPanel, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
     lv_obj_set_style_bg_color(ui_AgentChatPanel, lv_color_hex(0x20384B), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_opa(ui_AgentChatPanel, 40, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_left(ui_AgentChatPanel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_AgentChatPanel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_AgentChatPanel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_AgentChatPanel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_row(ui_AgentChatPanel, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_column(ui_AgentChatPanel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
@@ -1061,6 +1065,10 @@ void ui_MainPage_screen_init(void)
     lv_obj_set_flex_align(ui_AgentChatContainer, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_START);
     lv_obj_add_flag(ui_AgentChatContainer, LV_OBJ_FLAG_CHECKABLE | LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
     lv_obj_set_scroll_dir(ui_AgentChatContainer, LV_DIR_VER);
+    lv_obj_set_style_pad_left(ui_AgentChatContainer, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_AgentChatContainer, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_AgentChatContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_AgentChatContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_row(ui_AgentChatContainer, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_column(ui_AgentChatContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
@@ -1070,8 +1078,8 @@ void ui_MainPage_screen_init(void)
     lv_obj_set_align(ui_ChatBubble, LV_ALIGN_CENTER);
     lv_label_set_text(ui_ChatBubble, "请在下方选择合适的操作");
     lv_obj_set_style_radius(ui_ChatBubble, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_color(ui_ChatBubble, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_ChatBubble, 180, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_ChatBubble, lv_color_hex(0xF7F4F4), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_ChatBubble, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_border_color(ui_ChatBubble, lv_color_hex(0x1E2757), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_border_opa(ui_ChatBubble, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_border_width(ui_ChatBubble, 2, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -1108,6 +1116,10 @@ void ui_MainPage_screen_init(void)
     lv_obj_set_flex_align(ui_AgentCtrlContainer, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_remove_flag(ui_AgentCtrlContainer, LV_OBJ_FLAG_CLICKABLE);      /// Flags
     lv_obj_set_scroll_dir(ui_AgentCtrlContainer, LV_DIR_HOR);
+    lv_obj_set_style_pad_left(ui_AgentCtrlContainer, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_AgentCtrlContainer, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_AgentCtrlContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_AgentCtrlContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_row(ui_AgentCtrlContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_column(ui_AgentCtrlContainer, 11, LV_PART_MAIN | LV_STATE_DEFAULT);
 
@@ -1210,24 +1222,10 @@ void ui_MainPage_screen_init(void)
     lv_obj_set_style_text_color(ui_DeviceNumLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_DeviceNumLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_ImageSourcePanel = lv_obj_create(ui_CameraControlPanel);
-    lv_obj_set_width(ui_ImageSourcePanel, 340);
-    lv_obj_set_height(ui_ImageSourcePanel, 192);
-    lv_obj_set_x(ui_ImageSourcePanel, 409);
-    lv_obj_set_y(ui_ImageSourcePanel, 205);
-    lv_obj_set_align(ui_ImageSourcePanel, LV_ALIGN_CENTER);
-    lv_obj_remove_flag(ui_ImageSourcePanel, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_border_color(ui_ImageSourcePanel, lv_color_hex(0x117F05), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_border_opa(ui_ImageSourcePanel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_left(ui_ImageSourcePanel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_right(ui_ImageSourcePanel, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_top(ui_ImageSourcePanel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_bottom(ui_ImageSourcePanel, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_ImageSource = lv_image_create(ui_ImageSourcePanel);
+    ui_ImageSource = lv_image_create(ui_CameraControlPanel);
     lv_image_set_src(ui_ImageSource, &ui_img_place_holder_png);
+    lv_obj_set_height(ui_ImageSource, 192);
     lv_obj_set_width(ui_ImageSource, lv_pct(100));
-    lv_obj_set_height(ui_ImageSource, lv_pct(100));
     lv_obj_set_align(ui_ImageSource, LV_ALIGN_CENTER);
     lv_obj_add_flag(ui_ImageSource, LV_OBJ_FLAG_CLICKABLE);     /// Flags
     lv_obj_remove_flag(ui_ImageSource, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
@@ -1304,6 +1302,27 @@ void ui_MainPage_screen_init(void)
     lv_obj_set_align(ui_BtnLabel1, LV_ALIGN_CENTER);
     lv_label_set_text(ui_BtnLabel1, "Capture");
 
+    ui_FoldBtn = lv_button_create(ui_RightArea);
+    lv_obj_set_width(ui_FoldBtn, 40);
+    lv_obj_set_height(ui_FoldBtn, 60);
+    lv_obj_set_x(ui_FoldBtn, -15);
+    lv_obj_set_y(ui_FoldBtn, 0);
+    lv_obj_set_align(ui_FoldBtn, LV_ALIGN_LEFT_MID);
+    lv_obj_add_flag(ui_FoldBtn, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
+    lv_obj_remove_flag(ui_FoldBtn, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_bg_color(ui_FoldBtn, lv_color_hex(0x5983D8), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_FoldBtn, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_color(ui_FoldBtn, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_opa(ui_FoldBtn, 100, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_width(ui_FoldBtn, 1, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_FoldBtnLabel = lv_label_create(ui_FoldBtn);
+    lv_obj_set_width(ui_FoldBtnLabel, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_FoldBtnLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_FoldBtnLabel, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_FoldBtnLabel, "<");
+    lv_obj_set_style_text_font(ui_FoldBtnLabel, &lv_font_montserrat_28, LV_PART_MAIN | LV_STATE_DEFAULT);
+
     ui_Keyboard1 = lv_keyboard_create(ui_MainPage);
     lv_obj_set_width(ui_Keyboard1, lv_pct(100));
     lv_obj_set_height(ui_Keyboard1, lv_pct(45));
@@ -1328,6 +1347,7 @@ void ui_MainPage_screen_init(void)
     lv_obj_add_event_cb(ui_CameraHistoryBtn, ui_event_CameraHistoryBtn, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_CameraPowerBtn, ui_event_CameraPowerBtn, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_CameraCaptureBtn, ui_event_CameraCaptureBtn, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_FoldBtn, ui_event_FoldBtn, LV_EVENT_ALL, NULL);
     lv_keyboard_set_textarea(ui_Keyboard1, ui_comp_get_child(ui_Username, UI_COMP_LINEEDIT_TEXTINPUT));
 
 }

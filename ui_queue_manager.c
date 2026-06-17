@@ -1,6 +1,7 @@
 // ui_queue_manager.c - UI更新队列管理器
 #include "ui_global.h"
 #include "./ui/ui.h"
+#include "../ai_agent.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -99,6 +100,23 @@ void safe_add_log(const char *format, ...) {
     }
 }
 
+// "新建对话" 按钮回调 — 重置对话历史并重新开始
+static void on_new_conversation_click(lv_event_t *e)
+{
+    lv_event_code_t code = lv_event_get_code(e);
+    if (code != LV_EVENT_CLICKED) return;
+    if (ai_agent_is_busy()) return;
+
+    ai_agent_reset();
+    if (ui_AgentChatContainer) {
+        lv_obj_clean(ui_AgentChatContainer);
+    }
+    if (ui_ChatBubble) {
+        lv_obj_remove_flag(ui_ChatBubble, LV_OBJ_FLAG_HIDDEN);
+    }
+    ai_agent_start_initial();
+}
+
 // 处理队列中的所有UI更新消息
 void ui_update_queue_process(void) {
     ui_update_msg_t msg;
@@ -132,7 +150,7 @@ void ui_update_queue_process(void) {
                 if (ui_AgentChatContainer) {
                     lv_obj_t *ai_label = lv_label_create(ui_AgentChatContainer);
                     lv_label_set_text(ai_label, msg.agent_response);
-                    lv_obj_set_width(ai_label, lv_pct(90));
+					lv_obj_set_width(ai_label, lv_pct(100));
                     lv_obj_set_style_bg_color(ai_label, lv_color_hex(0x2A4A5C), 0);
                     lv_obj_set_style_text_color(ai_label, lv_color_hex(0xFFFFFF), 0);
                     if (font) lv_obj_set_style_text_font(ai_label, font, 0);
@@ -178,6 +196,27 @@ void ui_update_queue_process(void) {
                     // 确保容器可滚动
                     if (count > 3) {
                         lv_obj_set_flex_flow(ui_AgentCtrlContainer, LV_FLEX_FLOW_ROW);
+                    }
+
+                    // 始终追加一个"新建对话"按钮（无论 AI 给什么选项都能重启对话）
+                    {
+                        lv_obj_t *btn = lv_button_create(ui_AgentCtrlContainer);
+                        lv_obj_set_height(btn, 36);
+                        lv_obj_set_width(btn, LV_SIZE_CONTENT);
+                        lv_obj_set_style_pad_hor(btn, 12, 0);
+                        lv_obj_add_flag(btn, LV_OBJ_FLAG_SCROLL_ON_FOCUS);
+                        lv_obj_remove_flag(btn, LV_OBJ_FLAG_SCROLLABLE);
+                        lv_obj_set_style_bg_color(btn, lv_color_hex(0x4A6A5C), 0);
+                        lv_obj_set_style_bg_opa(btn, LV_OPA_COVER, 0);
+
+                        lv_obj_t *label = lv_label_create(btn);
+                        lv_obj_set_width(label, LV_SIZE_CONTENT);
+                        lv_obj_set_height(label, LV_SIZE_CONTENT);
+                        lv_obj_set_align(label, LV_ALIGN_CENTER);
+                        lv_label_set_text(label, "+ 新对话");
+                        if (font) lv_obj_set_style_text_font(label, font, 0);
+
+                        lv_obj_add_event_cb(btn, on_new_conversation_click, LV_EVENT_ALL, NULL);
                     }
                 }
                 break;

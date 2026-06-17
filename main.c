@@ -150,6 +150,21 @@ static void on_topbar_long_press(lv_event_t *e) {
   }
 }
 
+// ImageSource 宽度变化时保持 16:9 高度，并触发 LVGL 内部 STRETCH 重新计算
+static void image_source_resize_cb(lv_event_t *e)
+{
+    lv_obj_t *img = lv_event_get_target(e);
+    lv_coord_t w = lv_obj_get_width(img);
+    if (w <= 0) return;
+    lv_coord_t h = w * 9 / 16;
+    if (lv_obj_get_height(img) != h) {
+        lv_obj_set_height(img, h);
+    }
+    // 切换 align 绕过 early-return，让 LVGL 内部 STRETCH 重新计算 scale
+    lv_image_set_inner_align(img, LV_IMAGE_ALIGN_DEFAULT);
+    lv_image_set_inner_align(img, LV_IMAGE_ALIGN_STRETCH);
+}
+
 static void ex_custom_style() {
   if (ui_LogDisplayer) {
     lv_obj_set_style_text_font(ui_LogDisplayer, font, 0);
@@ -223,6 +238,18 @@ static void ex_custom_style() {
   // Debug 页面传感器下拉框字体
   if (ui_DropdownSensorType) {
     lv_obj_set_style_text_font(ui_DropdownSensorType, font, 0);
+  }
+
+  // 折叠按钮标签字体
+  if (ui_FoldBtnLabel) {
+    lv_obj_set_style_text_font(ui_FoldBtnLabel, font, 0);
+  }
+
+  // ImageSource 宽度变化时自动计算 16:9 高度
+  if (ui_ImageSource) {
+    lv_obj_add_event_cb(ui_ImageSource, image_source_resize_cb, LV_EVENT_SIZE_CHANGED, NULL);
+    // 初始化时触发一次
+    lv_obj_send_event(ui_ImageSource, LV_EVENT_SIZE_CHANGED, NULL);
   }
 }
 

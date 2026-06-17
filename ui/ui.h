@@ -162,7 +162,6 @@ extern lv_obj_t * ui_CameraControlPanel;
 extern lv_obj_t * ui_CameraDeviceTitle;
 extern lv_obj_t * ui_CaptureTimeLabel;
 extern lv_obj_t * ui_DeviceNumLabel;
-extern lv_obj_t * ui_ImageSourcePanel;
 extern lv_obj_t * ui_ImageSource;
 extern lv_obj_t * ui_CameraCtrlBtnGroup;
 void ui_event_CameraHistoryBtn(lv_event_t * e);
@@ -174,6 +173,9 @@ extern lv_obj_t * ui_BtnLabel3;
 void ui_event_CameraCaptureBtn(lv_event_t * e);
 extern lv_obj_t * ui_CameraCaptureBtn;
 extern lv_obj_t * ui_BtnLabel1;
+void ui_event_FoldBtn(lv_event_t * e);
+extern lv_obj_t * ui_FoldBtn;
+extern lv_obj_t * ui_FoldBtnLabel;
 extern lv_obj_t * ui_Keyboard1;
 // SCREEN: ui_SettingPage
 void ui_SettingPage_screen_init(void);

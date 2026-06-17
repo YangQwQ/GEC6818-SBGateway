@@ -1037,7 +1037,6 @@ void OnAgentCtrlOptBtnClick(lv_event_t *e) {
 
     lv_obj_t *user_label = lv_label_create(ui_AgentChatContainer);
     lv_label_set_text(user_label, selected_text);
-    lv_obj_set_width(user_label, lv_pct(90));
     lv_obj_set_style_bg_color(user_label, lv_color_hex(0x3256DC), 0);
     lv_obj_set_style_text_color(user_label, lv_color_hex(0xFFFFFF), 0);
     if (font) lv_obj_set_style_text_font(user_label, font, 0);
@@ -1070,6 +1069,87 @@ void OnAgentCtrlOptBtnClick(lv_event_t *e) {
 }
 
 /*********************************** 摄像头控制标签页 (Tab4) 回调 ***********************************/
+
+/*********************************** 折叠按钮 ***********************************/
+static bool g_folded = false;
+
+// 动画回调：动态调整对象宽度（百分比）
+static void anim_width_pct_cb(void *var, int32_t v)
+{
+    lv_obj_set_width((lv_obj_t *)var, lv_pct(v));
+}
+
+// 动画回调：动态调整对象透明度
+static void anim_opa_cb(void *var, int32_t v)
+{
+    lv_obj_set_style_opa((lv_obj_t *)var, (lv_opa_t)v, LV_PART_MAIN);
+}
+
+// 淡出完成后隐藏 LeftArea
+static void on_fade_out_completed(lv_anim_t *a)
+{
+    (void)a;
+    lv_obj_add_flag(ui_LeftArea, LV_OBJ_FLAG_HIDDEN);
+}
+
+void OnFoldBtnClick(lv_event_t *e)
+{
+    lv_event_code_t code = lv_event_get_code(e);
+    if (code != LV_EVENT_CLICKED) return;
+
+    g_folded = !g_folded;
+
+    lv_anim_t a;
+
+    if (g_folded) {
+        // === 折叠：隐藏左侧面板，加宽右侧面板 ===
+
+        // 淡出 LeftArea
+        lv_anim_init(&a);
+        lv_anim_set_var(&a, ui_LeftArea);
+        lv_anim_set_exec_cb(&a, anim_opa_cb);
+        lv_anim_set_values(&a, LV_OPA_COVER, LV_OPA_TRANSP);
+        lv_anim_set_duration(&a, 250);
+        lv_anim_set_completed_cb(&a, on_fade_out_completed);
+        lv_anim_start(&a);
+
+        // RightArea 宽度：63% → 83%
+        lv_anim_init(&a);
+        lv_anim_set_var(&a, ui_RightArea);
+        lv_anim_set_exec_cb(&a, anim_width_pct_cb);
+        lv_anim_set_values(&a, 63, 83);
+        lv_anim_set_duration(&a, 250);
+        lv_anim_start(&a);
+
+        // 旋转按钮标签
+        lv_label_set_text(ui_FoldBtnLabel, ">");
+    } else {
+        // === 展开：显示左侧面板，恢复右侧面板 ===
+
+        // 先显示 LeftArea（opacity 设 0）
+        lv_obj_remove_flag(ui_LeftArea, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_set_style_opa(ui_LeftArea, LV_OPA_TRANSP, LV_PART_MAIN);
+
+        // 淡入 LeftArea
+        lv_anim_init(&a);
+        lv_anim_set_var(&a, ui_LeftArea);
+        lv_anim_set_exec_cb(&a, anim_opa_cb);
+        lv_anim_set_values(&a, LV_OPA_TRANSP, LV_OPA_COVER);
+        lv_anim_set_duration(&a, 250);
+        lv_anim_start(&a);
+
+        // RightArea 宽度：83% → 63%
+        lv_anim_init(&a);
+        lv_anim_set_var(&a, ui_RightArea);
+        lv_anim_set_exec_cb(&a, anim_width_pct_cb);
+        lv_anim_set_values(&a, 83, 63);
+        lv_anim_set_duration(&a, 250);
+        lv_anim_start(&a);
+
+        // 恢复按钮标签
+        lv_label_set_text(ui_FoldBtnLabel, "<");
+    }
+}
 
 void OnCameraHistoryBtnClick(lv_event_t *e) {
   (void)e;
