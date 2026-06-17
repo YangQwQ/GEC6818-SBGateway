@@ -23,6 +23,8 @@ typedef struct {
     rpc_callback_t rpc_callback;
     mqtt_connection_callback_t connection_callback;
     int reconnect_attempts;
+    pthread_t connect_thread;       // 后台连接线程
+    volatile bool should_stop;      // 通知连接线程停止
 } mqtt_context_t;
 
 // 全局MQTT上下文
@@ -38,7 +40,7 @@ static bool load_mqtt_config_from_manager(config_manager_t *config) {
 
     // 服务器地址
     if (!config_read_string(config, "mqtt_server", buffer, sizeof(buffer))) {
-        strcpy(g_mqtt_ctx.config.server, "47.121.196.193");
+        strcpy(g_mqtt_ctx.config.server, "localhost");
     } else {
         strncpy(g_mqtt_ctx.config.server, buffer, sizeof(g_mqtt_ctx.config.server) - 1);
     }
@@ -87,16 +89,14 @@ static bool load_mqtt_config_from_manager(config_manager_t *config) {
 /*********************************** MQTT回调函数 ***********************************/
 static void connection_lost(void *context, char *cause) {
     printf("MQTT连接丢失: %s\n", cause ? cause : "未知原因");
-    
+
     pthread_mutex_lock(&g_mqtt_ctx.mutex);
     g_mqtt_ctx.state = MQTT_STATE_DISCONNECTED;
     g_mqtt_ctx.reconnect_attempts = 0;
     pthread_mutex_unlock(&g_mqtt_ctx.mutex);
-    
-    // 通知连接状态变化
-    if (g_mqtt_ctx.connection_callback) {
-        g_mqtt_ctx.connection_callback(false);
-    }
+
+    // 不再从 Paho 内部线程直接调用 connection_callback，
+    // 由主线程的 monitor_mqtt_connection 定时器检测状态变化后安全调用
 }
 
 static void send_rpc_response(int rpc_id, bool success, const char *message) {
@@ -201,6 +201,101 @@ static int message_arrived(void *context, char *topicName, int topicLen, MQTTCli
 }
 
 /*********************************** 核心MQTT函数 ***********************************/
+
+// 后台连接线程 — 所有阻塞网络操作在此线程中执行，避免卡死 UI
+static void* mqtt_connect_thread_func(void* arg) {
+    (void)arg;
+
+    // 构建MQTT服务器地址
+    char server_uri[512];
+    snprintf(server_uri, sizeof(server_uri), "tcp://%s:%d",
+             g_mqtt_ctx.config.server, g_mqtt_ctx.config.port);
+
+    printf("[MQTT线程] 开始连接: %s\n", server_uri);
+
+    // 创建MQTT客户端
+    MQTTClient_connectOptions conn_opts = MQTTClient_connectOptions_initializer;
+    int rc;
+
+    rc = MQTTClient_create(&g_mqtt_ctx.client, server_uri,
+                          g_mqtt_ctx.config.client_id,
+                          MQTTCLIENT_PERSISTENCE_NONE, NULL);
+    if (rc != MQTTCLIENT_SUCCESS) {
+        printf("[MQTT线程] 客户端创建失败: %d\n", rc);
+        pthread_mutex_lock(&g_mqtt_ctx.mutex);
+        g_mqtt_ctx.state = MQTT_STATE_ERROR;
+        g_mqtt_ctx.running = false;
+        pthread_mutex_unlock(&g_mqtt_ctx.mutex);
+        goto exit_thread;
+    }
+
+    if (g_mqtt_ctx.should_stop) {
+        MQTTClient_destroy(&g_mqtt_ctx.client);
+        g_mqtt_ctx.client = NULL;
+        goto exit_thread;
+    }
+
+    // 设置回调
+    MQTTClient_setCallbacks(g_mqtt_ctx.client, NULL, connection_lost,
+                           message_arrived, NULL);
+
+    // 设置连接选项
+    conn_opts.keepAliveInterval = 30;
+    conn_opts.cleansession = 1;
+    conn_opts.connectTimeout = 5;
+
+    if (strlen(g_mqtt_ctx.config.username) > 0) {
+        conn_opts.username = g_mqtt_ctx.config.username;
+    }
+
+    if (strlen(g_mqtt_ctx.config.password) > 0) {
+        conn_opts.password = g_mqtt_ctx.config.password;
+    }
+
+    // 连接服务器 — 阻塞调用，但在后台线程中，不影响 UI
+    rc = MQTTClient_connect(g_mqtt_ctx.client, &conn_opts);
+    if (rc != MQTTCLIENT_SUCCESS) {
+        printf("[MQTT线程] 连接失败: %d\n", rc);
+        MQTTClient_destroy(&g_mqtt_ctx.client);
+        g_mqtt_ctx.client = NULL;
+
+        pthread_mutex_lock(&g_mqtt_ctx.mutex);
+        g_mqtt_ctx.state = MQTT_STATE_ERROR;
+        g_mqtt_ctx.running = false;
+        pthread_mutex_unlock(&g_mqtt_ctx.mutex);
+        goto exit_thread;
+    }
+
+    if (g_mqtt_ctx.should_stop) {
+        MQTTClient_disconnect(g_mqtt_ctx.client, 1000);
+        MQTTClient_destroy(&g_mqtt_ctx.client);
+        g_mqtt_ctx.client = NULL;
+        goto exit_thread;
+    }
+
+    // 订阅RPC主题
+    rc = MQTTClient_subscribe(g_mqtt_ctx.client, g_mqtt_ctx.config.rpc_topic, 1);
+    if (rc != MQTTCLIENT_SUCCESS) {
+        printf("[MQTT线程] 订阅RPC主题失败: %d\n", rc);
+    } else {
+        printf("[MQTT线程] 已订阅RPC主题: %s\n", g_mqtt_ctx.config.rpc_topic);
+    }
+
+    pthread_mutex_lock(&g_mqtt_ctx.mutex);
+    g_mqtt_ctx.state = MQTT_STATE_CONNECTED;
+    g_mqtt_ctx.running = true;
+    pthread_mutex_unlock(&g_mqtt_ctx.mutex);
+
+    printf("[MQTT线程] 连接成功\n");
+
+exit_thread:
+    // 通知主线程连接线程已结束
+    pthread_mutex_lock(&g_mqtt_ctx.mutex);
+    g_mqtt_ctx.connect_thread = 0;
+    pthread_mutex_unlock(&g_mqtt_ctx.mutex);
+    return NULL;
+}
+
 bool mqtt_manager_init(void *config_manager) {
     // 初始化互斥锁
     if (pthread_mutex_init(&g_mqtt_ctx.mutex, NULL) != 0) {
@@ -228,94 +323,40 @@ bool mqtt_manager_init(void *config_manager) {
 
 bool mqtt_start_connection(void) {
     pthread_mutex_lock(&g_mqtt_ctx.mutex);
-    
+
     if (g_mqtt_ctx.running && g_mqtt_ctx.state == MQTT_STATE_CONNECTED) {
         printf("MQTT已连接\n");
         pthread_mutex_unlock(&g_mqtt_ctx.mutex);
         return true;
     }
-    
+
+    // 如果已有连接线程在运行，先等待它结束
+    if (g_mqtt_ctx.connect_thread != 0) {
+        pthread_t old_thread = g_mqtt_ctx.connect_thread;
+        g_mqtt_ctx.connect_thread = 0;
+        pthread_mutex_unlock(&g_mqtt_ctx.mutex);
+        pthread_join(old_thread, NULL);
+        pthread_mutex_lock(&g_mqtt_ctx.mutex);
+    }
+
     g_mqtt_ctx.state = MQTT_STATE_CONNECTING;
+    g_mqtt_ctx.should_stop = false;
     pthread_mutex_unlock(&g_mqtt_ctx.mutex);
-    
-    // 构建MQTT服务器地址
-    char server_uri[512];
-    snprintf(server_uri, sizeof(server_uri), "tcp://%s:%d", 
-             g_mqtt_ctx.config.server, g_mqtt_ctx.config.port);
-    
-    printf("连接MQTT服务器: %s\n", server_uri);
-    
-    // 创建MQTT客户端
-    MQTTClient_connectOptions conn_opts = MQTTClient_connectOptions_initializer;
-    int rc;
-    
-    // 如果已有客户端，先销毁
-    if (g_mqtt_ctx.client) {
-        MQTTClient_destroy(&g_mqtt_ctx.client);
-        g_mqtt_ctx.client = NULL;
-    }
-    
-    rc = MQTTClient_create(&g_mqtt_ctx.client, server_uri, 
-                          g_mqtt_ctx.config.client_id,
-                          MQTTCLIENT_PERSISTENCE_NONE, NULL);
-    if (rc != MQTTCLIENT_SUCCESS) {
-        printf("MQTT客户端创建失败: %d\n", rc);
+
+    // 在后台线程中执行阻塞的网络连接，避免卡死 UI
+    int ret = pthread_create(&g_mqtt_ctx.connect_thread, NULL,
+                            mqtt_connect_thread_func, NULL);
+    if (ret != 0) {
+        printf("创建MQTT连接线程失败: %d\n", ret);
         pthread_mutex_lock(&g_mqtt_ctx.mutex);
         g_mqtt_ctx.state = MQTT_STATE_ERROR;
+        g_mqtt_ctx.connect_thread = 0;
         pthread_mutex_unlock(&g_mqtt_ctx.mutex);
         return false;
     }
-    
-    // 设置回调
-    MQTTClient_setCallbacks(g_mqtt_ctx.client, NULL, connection_lost, 
-                           message_arrived, NULL);
-    
-    // 设置连接选项
-    conn_opts.keepAliveInterval = 30;
-    conn_opts.cleansession = 1;
-    conn_opts.connectTimeout = 5;
-    
-    if (strlen(g_mqtt_ctx.config.username) > 0) {
-        conn_opts.username = g_mqtt_ctx.config.username;
-    }
-    
-    if (strlen(g_mqtt_ctx.config.password) > 0) {
-        conn_opts.password = g_mqtt_ctx.config.password;
-    }
-    
-    // 连接服务器
-    rc = MQTTClient_connect(g_mqtt_ctx.client, &conn_opts);
-    if (rc != MQTTCLIENT_SUCCESS) {
-        printf("MQTT连接失败: %d\n", rc);
-        MQTTClient_destroy(&g_mqtt_ctx.client);
-        g_mqtt_ctx.client = NULL;
-        
-        pthread_mutex_lock(&g_mqtt_ctx.mutex);
-        g_mqtt_ctx.state = MQTT_STATE_ERROR;
-        pthread_mutex_unlock(&g_mqtt_ctx.mutex);
-        return false;
-    }
-    
-    // 订阅RPC主题
-    rc = MQTTClient_subscribe(g_mqtt_ctx.client, g_mqtt_ctx.config.rpc_topic, 1);
-    if (rc != MQTTCLIENT_SUCCESS) {
-        printf("订阅RPC主题失败: %d\n", rc);
-    } else {
-        printf("已订阅RPC主题: %s\n", g_mqtt_ctx.config.rpc_topic);
-    }
-    
-    pthread_mutex_lock(&g_mqtt_ctx.mutex);
-    g_mqtt_ctx.state = MQTT_STATE_CONNECTED;
-    g_mqtt_ctx.running = true;
-    pthread_mutex_unlock(&g_mqtt_ctx.mutex);
-    
-    printf("MQTT连接成功\n");
-    
-    // 通知连接成功
-    if (g_mqtt_ctx.connection_callback) {
-        g_mqtt_ctx.connection_callback(true);
-    }
-    
+
+    // 线程不 detach，由 mqtt_stop_connection 负责 join 回收资源
+    printf("MQTT连接线程已启动（后台）\n");
     return true;
 }
 
@@ -357,35 +398,62 @@ bool mqtt_publish_switch_attribute(const char *device_name, bool state) {
 
 // 停止MQTT连接
 void mqtt_stop_connection(void) {
+    // 通知连接线程停止
+    g_mqtt_ctx.should_stop = true;
+
+    // 等待后台连接线程结束（如果正在运行）
     pthread_mutex_lock(&g_mqtt_ctx.mutex);
-    
+    pthread_t ct = g_mqtt_ctx.connect_thread;
+    g_mqtt_ctx.connect_thread = 0;
+    pthread_mutex_unlock(&g_mqtt_ctx.mutex);
+
+    if (ct != 0) {
+        pthread_join(ct, NULL);  // 等待连接线程结束（最多 connectTimeout 秒）
+    }
+
+    // 连接线程已结束，安全清理
+    pthread_mutex_lock(&g_mqtt_ctx.mutex);
+
     if (g_mqtt_ctx.client) {
         MQTTClient_disconnect(g_mqtt_ctx.client, 1000);
         MQTTClient_destroy(&g_mqtt_ctx.client);
         g_mqtt_ctx.client = NULL;
     }
-    
+
     g_mqtt_ctx.state = MQTT_STATE_DISCONNECTED;
     g_mqtt_ctx.running = false;
-    
+
     pthread_mutex_unlock(&g_mqtt_ctx.mutex);
     printf("MQTT连接已停止\n");
 }
 
 // 强制终止连接（用于登出）
 void mqtt_abort_connection(void) {
+    // 通知连接线程停止
+    g_mqtt_ctx.should_stop = true;
+
+    // 等待后台连接线程结束（如果正在运行）
     pthread_mutex_lock(&g_mqtt_ctx.mutex);
-    
+    pthread_t ct = g_mqtt_ctx.connect_thread;
+    g_mqtt_ctx.connect_thread = 0;
+    pthread_mutex_unlock(&g_mqtt_ctx.mutex);
+
+    if (ct != 0) {
+        pthread_join(ct, NULL);
+    }
+
+    pthread_mutex_lock(&g_mqtt_ctx.mutex);
+
     if (g_mqtt_ctx.client) {
         MQTTClient_disconnect(g_mqtt_ctx.client, 100);
         MQTTClient_destroy(&g_mqtt_ctx.client);
         g_mqtt_ctx.client = NULL;
     }
-    
+
     g_mqtt_ctx.state = MQTT_STATE_DISCONNECTED;
     g_mqtt_ctx.running = false;
     g_mqtt_ctx.reconnect_attempts = 0;
-    
+
     pthread_mutex_unlock(&g_mqtt_ctx.mutex);
     printf("MQTT连接已强制终止\n");
 }
@@ -449,6 +517,6 @@ bool mqtt_load_config_from_file(void) {
 void mqtt_reconnect_now(void) {
     printf("强制MQTT重连\n");
     mqtt_stop_connection();
-    sleep(1);
+    // mqtt_stop_connection 已等待连接线程结束，无需额外 sleep
     mqtt_start_connection();
 }

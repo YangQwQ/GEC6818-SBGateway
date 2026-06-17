@@ -273,6 +273,15 @@ static void monitor_mqtt_connection(lv_timer_t *timer) {
 
   if (current_state != last_state) {
     add_log("MQTT状态变化: %s\n", mqtt_get_state_string());
+
+    // 在主线程中安全地回调连接状态变化
+    if (current_state == MQTT_STATE_CONNECTED) {
+      on_mqtt_connected(true);
+    } else if (last_state == MQTT_STATE_CONNECTED) {
+      // 从已连接变为断开/错误状态
+      on_mqtt_connected(false);
+    }
+
     last_state = current_state;
   }
 }
@@ -408,7 +417,7 @@ int main(void) {
 
   // 从配置读取REST API参数
   if (!config_read_string(config, "rest_server_url", server_url, sizeof(server_url)))
-    strcpy(server_url, "http://47.121.196.193:8080");
+    strcpy(server_url, "http://localhost:8080");
   if (!config_read_string(config, "rest_username", username, sizeof(username)))
     strcpy(username, "tenant@thingsboard.org");
   if (!config_read_string(config, "rest_password", password, sizeof(password)))
@@ -430,8 +439,6 @@ int main(void) {
   } else {
     add_log("REST API初始化失败\n");
   }
-
-  usleep(2000000);
 
   // 初始化MQTT
   printf("初始化MQTT管理器...\n");

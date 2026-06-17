@@ -33,7 +33,7 @@ static void insert_defaults(sqlite3 *db)
     const char *sql =
         "INSERT OR IGNORE INTO config (key, value) VALUES "
         "('version',             '1.0'),"
-        "('mqtt_server',         '47.121.196.193'),"
+        "('mqtt_server',         'localhost'),"
         "('mqtt_port',           '1883'),"
         "('mqtt_gateway_id',     ''),"
         "('mqtt_gateway_token',  ''),"
