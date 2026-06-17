@@ -147,7 +147,7 @@ void ui_DebugPage_screen_init(void)
     lv_obj_set_style_pad_bottom(ui_DebugTitle1, 15, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_DropdownSensorType = lv_dropdown_create(ui_DebugTitle1);
-    lv_dropdown_set_options(ui_DropdownSensorType, "温湿度\nPH\n氮磷钾\n光照\nPM2.5\nCO2");
+    lv_dropdown_set_options(ui_DropdownSensorType, "温湿度\n光照\n溶解氧\nPH\n水体浊度");
     lv_obj_set_width(ui_DropdownSensorType, 150);
     lv_obj_set_height(ui_DropdownSensorType, 45);
     lv_obj_set_align(ui_DropdownSensorType, LV_ALIGN_CENTER);
@@ -178,32 +178,32 @@ void ui_DebugPage_screen_init(void)
     lv_obj_set_flex_align(ui_SensorValueContainer, LV_FLEX_ALIGN_SPACE_AROUND, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
     lv_obj_remove_flag(ui_SensorValueContainer, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
 
-    ui_ValuePanel1 = lv_obj_create(ui_SensorValueContainer);
-    lv_obj_set_width(ui_ValuePanel1, lv_pct(33));
-    lv_obj_set_height(ui_ValuePanel1, lv_pct(100));
-    lv_obj_set_align(ui_ValuePanel1, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_ValuePanel1, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_ValuePanel1, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_SPACE_BETWEEN);
-    lv_obj_remove_flag(ui_ValuePanel1, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_ValuePanel1, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_ValuePanel1, 100, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_left(ui_ValuePanel1, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_right(ui_ValuePanel1, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_top(ui_ValuePanel1, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_bottom(ui_ValuePanel1, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_ValuePanel = lv_obj_create(ui_SensorValueContainer);
+    lv_obj_set_width(ui_ValuePanel, lv_pct(33));
+    lv_obj_set_height(ui_ValuePanel, lv_pct(100));
+    lv_obj_set_align(ui_ValuePanel, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_ValuePanel, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_ValuePanel, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_SPACE_BETWEEN);
+    lv_obj_remove_flag(ui_ValuePanel, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_bg_color(ui_ValuePanel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_ValuePanel, 100, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_left(ui_ValuePanel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_ValuePanel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_ValuePanel, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_ValuePanel, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_ValueLabel1 = lv_label_create(ui_ValuePanel1);
-    lv_obj_set_width(ui_ValueLabel1, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_ValueLabel1, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_ValueLabel1, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_ValueLabel1, "值1");
-    lv_obj_set_style_text_font(ui_ValueLabel1, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_ValueLabel = lv_label_create(ui_ValuePanel);
+    lv_obj_set_width(ui_ValueLabel, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_ValueLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_ValueLabel, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_ValueLabel, "数值");
+    lv_obj_set_style_text_font(ui_ValueLabel, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_TextAreaDebugValue1 = lv_textarea_create(ui_ValuePanel1);
+    ui_TextAreaDebugValue1 = lv_textarea_create(ui_ValuePanel);
     lv_obj_set_width(ui_TextAreaDebugValue1, lv_pct(70));
     lv_obj_set_height(ui_TextAreaDebugValue1, LV_SIZE_CONTENT);    /// 100
     lv_obj_set_align(ui_TextAreaDebugValue1, LV_ALIGN_CENTER);
-    lv_textarea_set_placeholder_text(ui_TextAreaDebugValue1, "int");
+    lv_textarea_set_placeholder_text(ui_TextAreaDebugValue1, "num...");
     lv_textarea_set_one_line(ui_TextAreaDebugValue1, true);
     lv_obj_remove_flag(ui_TextAreaDebugValue1, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
     lv_obj_set_scroll_dir(ui_TextAreaDebugValue1, LV_DIR_RIGHT);
@@ -215,81 +215,6 @@ void ui_DebugPage_screen_init(void)
     lv_obj_set_style_text_color(ui_TextAreaDebugValue1, lv_color_hex(0x808080),
                                 LV_PART_TEXTAREA_PLACEHOLDER | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_TextAreaDebugValue1, 255, LV_PART_TEXTAREA_PLACEHOLDER | LV_STATE_DEFAULT);
-
-    ui_ValuePanel2 = lv_obj_create(ui_SensorValueContainer);
-    lv_obj_set_width(ui_ValuePanel2, lv_pct(33));
-    lv_obj_set_height(ui_ValuePanel2, lv_pct(100));
-    lv_obj_set_align(ui_ValuePanel2, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_ValuePanel2, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_ValuePanel2, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_SPACE_BETWEEN);
-    lv_obj_remove_flag(ui_ValuePanel2, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_ValuePanel2, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_ValuePanel2, 100, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_left(ui_ValuePanel2, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_right(ui_ValuePanel2, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_top(ui_ValuePanel2, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_bottom(ui_ValuePanel2, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_ValueLabel2 = lv_label_create(ui_ValuePanel2);
-    lv_obj_set_width(ui_ValueLabel2, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_ValueLabel2, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_ValueLabel2, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_ValueLabel2, "值2");
-    lv_obj_set_style_text_font(ui_ValueLabel2, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_TextAreaDebugValue2 = lv_textarea_create(ui_ValuePanel2);
-    lv_obj_set_width(ui_TextAreaDebugValue2, lv_pct(70));
-    lv_obj_set_height(ui_TextAreaDebugValue2, LV_SIZE_CONTENT);    /// 100
-    lv_obj_set_align(ui_TextAreaDebugValue2, LV_ALIGN_CENTER);
-    lv_textarea_set_placeholder_text(ui_TextAreaDebugValue2, "int");
-    lv_textarea_set_one_line(ui_TextAreaDebugValue2, true);
-    lv_obj_remove_flag(ui_TextAreaDebugValue2, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_scroll_dir(ui_TextAreaDebugValue2, LV_DIR_RIGHT);
-    lv_obj_set_style_bg_color(ui_TextAreaDebugValue2, lv_color_hex(0xBFBBBB), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_TextAreaDebugValue2, 80, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-
-    lv_obj_set_style_text_color(ui_TextAreaDebugValue2, lv_color_hex(0x808080),
-                                LV_PART_TEXTAREA_PLACEHOLDER | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_TextAreaDebugValue2, 255, LV_PART_TEXTAREA_PLACEHOLDER | LV_STATE_DEFAULT);
-
-    ui_ValuePanel3 = lv_obj_create(ui_SensorValueContainer);
-    lv_obj_set_width(ui_ValuePanel3, lv_pct(33));
-    lv_obj_set_height(ui_ValuePanel3, lv_pct(100));
-    lv_obj_set_align(ui_ValuePanel3, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_ValuePanel3, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_ValuePanel3, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_SPACE_BETWEEN);
-    lv_obj_add_flag(ui_ValuePanel3, LV_OBJ_FLAG_HIDDEN);     /// Flags
-    lv_obj_remove_flag(ui_ValuePanel3, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_ValuePanel3, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_ValuePanel3, 100, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_left(ui_ValuePanel3, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_right(ui_ValuePanel3, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_top(ui_ValuePanel3, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_bottom(ui_ValuePanel3, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_ValueLabel3 = lv_label_create(ui_ValuePanel3);
-    lv_obj_set_width(ui_ValueLabel3, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_ValueLabel3, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_ValueLabel3, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_ValueLabel3, "值3");
-    lv_obj_set_style_text_font(ui_ValueLabel3, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_TextAreaDebugValue3 = lv_textarea_create(ui_ValuePanel3);
-    lv_obj_set_width(ui_TextAreaDebugValue3, lv_pct(70));
-    lv_obj_set_height(ui_TextAreaDebugValue3, LV_SIZE_CONTENT);    /// 100
-    lv_obj_set_align(ui_TextAreaDebugValue3, LV_ALIGN_CENTER);
-    lv_textarea_set_placeholder_text(ui_TextAreaDebugValue3, "int");
-    lv_textarea_set_one_line(ui_TextAreaDebugValue3, true);
-    lv_obj_remove_flag(ui_TextAreaDebugValue3, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_scroll_dir(ui_TextAreaDebugValue3, LV_DIR_RIGHT);
-    lv_obj_set_style_bg_color(ui_TextAreaDebugValue3, lv_color_hex(0xBFBBBB), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_TextAreaDebugValue3, 80, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-
-    lv_obj_set_style_text_color(ui_TextAreaDebugValue3, lv_color_hex(0x808080),
-                                LV_PART_TEXTAREA_PLACEHOLDER | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_TextAreaDebugValue3, 255, LV_PART_TEXTAREA_PLACEHOLDER | LV_STATE_DEFAULT);
 
     ui_DebugOptionContainer = lv_obj_create(ui_Panel8);
     lv_obj_remove_style_all(ui_DebugOptionContainer);
@@ -357,8 +282,6 @@ void ui_DebugPage_screen_init(void)
     lv_obj_add_event_cb(ui_BackBtn, ui_event_BackBtn, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_DropdownSensorType, ui_event_DropdownSensorType, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_TextAreaDebugValue1, ui_event_TextAreaDebugValue1, LV_EVENT_ALL, NULL);
-    lv_obj_add_event_cb(ui_TextAreaDebugValue2, ui_event_TextAreaDebugValue2, LV_EVENT_ALL, NULL);
-    lv_obj_add_event_cb(ui_TextAreaDebugValue3, ui_event_TextAreaDebugValue3, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_BtnDebugUpdateValue, ui_event_BtnDebugUpdateValue, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_BtnDebugUploadValue, ui_event_BtnDebugUploadValue, LV_EVENT_ALL, NULL);
     lv_keyboard_set_textarea(ui_Keyboard4, ui_comp_get_child(ui_Username, UI_COMP_LINEEDIT_TEXTINPUT));

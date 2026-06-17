@@ -180,7 +180,32 @@ void device_time_update(void) {
   }
 }
 
-void device_init(void) { add_device(SENSOR_TEMPERATURE); }
+// 初始化所有传感器 — 全部显示面板，值为进度条下限（模拟无数据状态）
+// TODO: 有真实设备后移除此函数中的默认值设置
+void device_init(void) {
+    sensor_type_t all_types[] = {
+        SENSOR_TEMPERATURE, SENSOR_HUMIDITY, SENSOR_LIGHT,
+        SENSOR_DISSOLVED_OXYGEN, SENSOR_PH, SENSOR_TURBIDITY
+    };
+
+    for (int i = 0; i < 6; i++) {
+        sensor_type_t type = all_types[i];
+
+        // 添加到左侧设备列表
+        add_device(type);
+
+        // 获取该传感器 KV 进度条最小值
+        lv_obj_t *kv = get_sensor_kv(type);
+        int32_t min_val = 0;
+        if (kv) {
+            lv_obj_t *bar = ui_comp_get_child(kv, UI_COMP_SENSORKV_VALUEBAR);
+            if (bar) min_val = lv_bar_get_min_value(bar);
+        }
+
+        // 设最小值为初始值，触发面板显示
+        device_set_value(type, min_val, 0, 0);
+    }
+}
 
 // 传感器类型 → Tab1 面板 + Tab2 图表的映射
 typedef struct {

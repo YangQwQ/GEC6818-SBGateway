@@ -701,42 +701,22 @@ void OnPingBtnClick(lv_event_t *e) {
 
 /*********************************** 调试相关事件 ***********************************/
 void DebugChangeSensor(lv_event_t *e) {
-  sensor_type_t selectedSensorType = lv_dropdown_get_selected(ui_DropdownSensorType) + 1;
-
-  switch (selectedSensorType) {
-  case SENSOR_TEMPERATURE:
-  case SENSOR_HUMIDITY:
-  case SENSOR_LIGHT:
-  case SENSOR_DISSOLVED_OXYGEN:
-  case SENSOR_PH:
-  case SENSOR_TURBIDITY:
-  default:
-    // 新UI中所有传感器都是单值类型，只需要一个输入框
-    lv_obj_add_flag(ui_ValuePanel2, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_add_flag(ui_ValuePanel3, LV_OBJ_FLAG_HIDDEN);
-    break;
-  }
+  // 新UI统一为单一数值输入框，所有传感器类型均无需切换输入面板
 }
 
 void OnDebugUpdateSensorValueBtnClick(lv_event_t *e) {
   char *value1 = lv_textarea_get_text(ui_TextAreaDebugValue1);
-  char *value2 = lv_textarea_get_text(ui_TextAreaDebugValue2);
-  char *value3 = lv_textarea_get_text(ui_TextAreaDebugValue3);
-  int32_t v1 = 0, v2 = 0, v3 = 0;
+  int32_t v1 = 0;
   sscanf(value1, "%d", &v1);
-  sscanf(value2, "%d", &v2);
-  sscanf(value3, "%d", &v3);
   sensor_type_t deviceType = lv_dropdown_get_selected(ui_DropdownSensorType) + 1;
-  device_set_value(deviceType, v1, v2, v3);
+  device_set_value(deviceType, v1, 0, 0);
 }
 
 void OnDebugUploadSensorValueBtnClick(lv_event_t *e) {
   add_log("错误：显示网关无上传数据功能");
   //   sensor_type_t sensor_type = lv_dropdown_get_selected(ui_DropdownSensorType) + 1;
   //   char *value1 = lv_textarea_get_text(ui_TextAreaDebugValue1);
-  //   char *value2 = lv_textarea_get_text(ui_TextAreaDebugValue2);
-  //   char *value3 = lv_textarea_get_text(ui_TextAreaDebugValue3);
-  //   send_sensor_data_to_mqtt(sensor_type, value1, value2, value3);
+  //   send_sensor_data_to_mqtt(sensor_type, value1, "0", "0");
 }
 
 void PingTargetChange(lv_event_t *e) {}
@@ -899,12 +879,12 @@ void update_all_charts() {
   snprintf(date_str, sizeof(date_str), "%s-%s-%s", year_buf, month_buf, day_buf);
 
   // 更新 MainPage Tab2 的 6 个图表
-  update_chart_data(ui_Chart,   SENSOR_TEMPERATURE,      date_str);
-  update_chart_data(ui_Chart7,  SENSOR_HUMIDITY,         date_str);
-  update_chart_data(ui_Chart8,  SENSOR_LIGHT,            date_str);
-  update_chart_data(ui_Chart9,  SENSOR_DISSOLVED_OXYGEN, date_str);
-  update_chart_data(ui_Chart10, SENSOR_PH,               date_str);
-  update_chart_data(ui_Chart11, SENSOR_TURBIDITY,        date_str);
+  update_chart_data(ui_TempTodayChart,            SENSOR_TEMPERATURE,      date_str);
+  update_chart_data(ui_HumiTodayChart,            SENSOR_HUMIDITY,         date_str);
+  update_chart_data(ui_LightTodayChart,           SENSOR_LIGHT,            date_str);
+  update_chart_data(ui_DissolvedOxygenTodayChart, SENSOR_DISSOLVED_OXYGEN, date_str);
+  update_chart_data(ui_PHTodayChart,              SENSOR_PH,               date_str);
+  update_chart_data(ui_TurbidityTodayChart,       SENSOR_TURBIDITY,        date_str);
 }
 
 static void remove_all_chart_series(lv_obj_t *chart) {
@@ -1004,15 +984,21 @@ void update_chart_data(lv_obj_t *chart, sensor_type_t sensor_type, const char *d
 }
 
 void clear_all_charts() {
-  // MainPage Tab2 的图表
-  lv_obj_t *charts[] = { ui_Chart, ui_Chart7, ui_Chart8, ui_Chart9, ui_Chart10, ui_Chart11, NULL };
+  // MainPage Tab2 TodayCharts
+  lv_obj_t *charts[] = {
+      ui_TempTodayChart, ui_HumiTodayChart, ui_LightTodayChart,
+      ui_DissolvedOxygenTodayChart, ui_PHTodayChart, ui_TurbidityTodayChart, NULL
+  };
   for (int i = 0; charts[i] != NULL; i++) {
     remove_all_chart_series(charts[i]);
     lv_chart_refresh(charts[i]);
   }
 
   // DetailPage 的图表（如果存在）
-  lv_obj_t *detail_charts[] = { ui_Chart1, ui_Chart2, ui_Chart3, ui_Chart4, ui_Chart5, ui_Chart6, NULL };
+  lv_obj_t *detail_charts[] = {
+      ui_TempDetailChart, ui_HumiDetailChart, ui_LightDetailChart,
+      ui_DissolvedOxygenDetailChart, ui_PHDetailChart, ui_TurbidityDetailChart, NULL
+  };
   for (int i = 0; detail_charts[i] != NULL; i++) {
     if (detail_charts[i]) {
       remove_all_chart_series(detail_charts[i]);

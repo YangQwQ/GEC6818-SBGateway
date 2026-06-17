@@ -129,7 +129,7 @@ void ui_DetailPage_screen_init(void)
     lv_obj_set_style_bg_grad_stop(lv_tabview_get_tab_bar(ui_TabView1), 255,  LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_grad_dir(lv_tabview_get_tab_bar(ui_TabView1), LV_GRAD_DIR_VER,  LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_Sensor1 = lv_tabview_add_tab(ui_TabView1, "温湿度");
+    ui_Sensor1 = lv_tabview_add_tab(ui_TabView1, "温度");
     lv_obj_set_flex_flow(ui_Sensor1, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(ui_Sensor1, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 
@@ -144,79 +144,83 @@ void ui_DetailPage_screen_init(void)
     lv_obj_set_style_pad_row(ui_Container4, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_column(ui_Container4, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_Label9 = lv_label_create(ui_Container4);
-    lv_obj_set_height(ui_Label9, 20);
-    lv_obj_set_width(ui_Label9, lv_pct(100));
-    lv_obj_set_align(ui_Label9, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_Label9, "当日数据趋势");
-    lv_obj_set_style_text_color(ui_Label9, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_Label9, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_align(ui_Label9, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_Label9, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_DetailLabel = lv_label_create(ui_Container4);
+    lv_obj_set_height(ui_DetailLabel, 20);
+    lv_obj_set_width(ui_DetailLabel, lv_pct(100));
+    lv_obj_set_align(ui_DetailLabel, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_DetailLabel, "当日数据趋势");
+    lv_obj_set_style_text_color(ui_DetailLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_DetailLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_align(ui_DetailLabel, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_DetailLabel, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_Chart1 = lv_chart_create(ui_Container4);
-    lv_obj_set_width(ui_Chart1, lv_pct(75));
-    lv_obj_set_height(ui_Chart1, lv_pct(80));
-    lv_obj_set_x(ui_Chart1, 13);
-    lv_obj_set_y(ui_Chart1, -79);
-    lv_obj_set_align(ui_Chart1, LV_ALIGN_CENTER);
-    lv_obj_add_flag(ui_Chart1, LV_OBJ_FLAG_OVERFLOW_VISIBLE);     /// Flags
-    lv_obj_remove_flag(ui_Chart1, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_add_flag(ui_Chart1, LV_OBJ_FLAG_OVERFLOW_VISIBLE);      //make scales visible - Should it be forced to True?
-    //lv_obj_remove_flag( ui_Chart1, LV_OBJ_FLAG_SCROLLABLE );    //no chart-zoom in LVGL9 - Shouldn't it be forced to False?
-    lv_chart_set_type(ui_Chart1, LV_CHART_TYPE_LINE);
-    lv_chart_set_point_count(ui_Chart1, 13);
-    lv_chart_set_range(ui_Chart1, LV_CHART_AXIS_PRIMARY_Y, 10, 30);
+    ui_TempDetailChart = lv_chart_create(ui_Container4);
+    lv_obj_set_width(ui_TempDetailChart, lv_pct(75));
+    lv_obj_set_height(ui_TempDetailChart, lv_pct(80));
+    lv_obj_set_x(ui_TempDetailChart, 13);
+    lv_obj_set_y(ui_TempDetailChart, -79);
+    lv_obj_set_align(ui_TempDetailChart, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_TempDetailChart, LV_OBJ_FLAG_OVERFLOW_VISIBLE);     /// Flags
+    lv_obj_remove_flag(ui_TempDetailChart, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_add_flag(ui_TempDetailChart,
+                    LV_OBJ_FLAG_OVERFLOW_VISIBLE);      //make scales visible - Should it be forced to True?
+    //lv_obj_remove_flag( ui_TempDetailChart, LV_OBJ_FLAG_SCROLLABLE );    //no chart-zoom in LVGL9 - Shouldn't it be forced to False?
+    lv_chart_set_type(ui_TempDetailChart, LV_CHART_TYPE_LINE);
+    lv_chart_set_point_count(ui_TempDetailChart, 25);
+    lv_chart_set_range(ui_TempDetailChart, LV_CHART_AXIS_PRIMARY_Y, 0, 50);
+    lv_chart_set_range(ui_TempDetailChart, LV_CHART_AXIS_SECONDARY_Y, 0, 0);
 
-    ui_Chart1_Xaxis = lv_scale_create(ui_Chart1);
-    lv_scale_set_mode(ui_Chart1_Xaxis, LV_SCALE_MODE_HORIZONTAL_BOTTOM);
-    lv_obj_set_size(ui_Chart1_Xaxis, lv_pct(100), 50);
-    lv_obj_set_align(ui_Chart1_Xaxis, LV_ALIGN_BOTTOM_MID);
-    lv_obj_set_y(ui_Chart1_Xaxis, 50 + lv_obj_get_style_pad_bottom(ui_Chart1,
-                                                                   LV_PART_MAIN) + lv_obj_get_style_border_width(ui_Chart1, LV_PART_MAIN));
-    lv_obj_set_style_line_width(ui_Chart1_Xaxis, 0, LV_PART_MAIN);
-    lv_obj_set_style_line_width(ui_Chart1_Xaxis, 1, LV_PART_ITEMS);   //LVGL-9.1 ticks are thicker by default
-    lv_obj_set_style_line_width(ui_Chart1_Xaxis, 1, LV_PART_INDICATOR);
-    lv_obj_set_style_length(ui_Chart1_Xaxis, 5, LV_PART_ITEMS);      //minor tick length
-    lv_obj_set_style_length(ui_Chart1_Xaxis, 10, LV_PART_INDICATOR);      //major tick length
-    lv_scale_set_range(ui_Chart1_Xaxis, 0, 13 > 0 ? 13 - 1 : 0);
-    lv_scale_set_total_tick_count(ui_Chart1_Xaxis, (13 > 0 ? 13 - 1 : 0) * 2 + 1);
-    lv_scale_set_major_tick_every(ui_Chart1_Xaxis, 2 >= 1 ? 2 : 1);
-    ui_Chart1_Yaxis1 = lv_scale_create(ui_Chart1);
-    lv_scale_set_mode(ui_Chart1_Yaxis1, LV_SCALE_MODE_VERTICAL_LEFT);
-    lv_obj_set_size(ui_Chart1_Yaxis1, 50, lv_pct(100));
-    lv_obj_set_align(ui_Chart1_Yaxis1, LV_ALIGN_LEFT_MID);
-    lv_obj_set_x(ui_Chart1_Yaxis1, -50 - lv_obj_get_style_pad_left(ui_Chart1,
-                                                                   LV_PART_MAIN) - lv_obj_get_style_border_width(ui_Chart1, LV_PART_MAIN) + 2);
-    lv_obj_set_style_line_width(ui_Chart1_Yaxis1, 0, LV_PART_MAIN);
-    lv_obj_set_style_line_width(ui_Chart1_Yaxis1, 1, LV_PART_ITEMS);
-    lv_obj_set_style_line_width(ui_Chart1_Yaxis1, 1, LV_PART_INDICATOR);
-    lv_obj_set_style_length(ui_Chart1_Yaxis1, 5, LV_PART_ITEMS);   //minor tick length
-    lv_obj_set_style_length(ui_Chart1_Yaxis1, 13, LV_PART_INDICATOR);   //major tick length
-    lv_scale_set_range(ui_Chart1_Yaxis1,  10, 30);
-    lv_scale_set_total_tick_count(ui_Chart1_Yaxis1, (5 > 0 ? 5 - 1 : 0) * 2 + 1);
-    lv_scale_set_major_tick_every(ui_Chart1_Yaxis1, 2 >= 1 ? 2 : 1);
-    ui_Chart1_Yaxis2 = lv_scale_create(ui_Chart1);
-    lv_scale_set_mode(ui_Chart1_Yaxis2, LV_SCALE_MODE_VERTICAL_RIGHT);
-    lv_obj_set_size(ui_Chart1_Yaxis2, 25, lv_pct(100));
-    lv_obj_set_align(ui_Chart1_Yaxis2, LV_ALIGN_RIGHT_MID);
-    lv_obj_set_x(ui_Chart1_Yaxis2, 25 + lv_obj_get_style_pad_right(ui_Chart1,
-                                                                   LV_PART_MAIN) + lv_obj_get_style_border_width(ui_Chart1, LV_PART_MAIN) + 1);
-    lv_obj_set_style_line_width(ui_Chart1_Yaxis2, 0, LV_PART_MAIN);
-    lv_obj_set_style_line_width(ui_Chart1_Yaxis2, 1, LV_PART_ITEMS);
-    lv_obj_set_style_line_width(ui_Chart1_Yaxis2, 1, LV_PART_INDICATOR);
-    lv_obj_set_style_length(ui_Chart1_Yaxis2, 5, LV_PART_ITEMS);   //minor tick length
-    lv_obj_set_style_length(ui_Chart1_Yaxis2, 13, LV_PART_INDICATOR);   //major tick length
-    lv_scale_set_total_tick_count(ui_Chart1_Yaxis2, (5 > 0 ? 5 - 1 : 0) * 2 + 1);
-    lv_scale_set_major_tick_every(ui_Chart1_Yaxis2, 2 >= 1 ? 2 : 1);
+    ui_TempDetailChart_Xaxis = lv_scale_create(ui_TempDetailChart);
+    lv_scale_set_mode(ui_TempDetailChart_Xaxis, LV_SCALE_MODE_HORIZONTAL_BOTTOM);
+    lv_obj_set_size(ui_TempDetailChart_Xaxis, lv_pct(100), 50);
+    lv_obj_set_align(ui_TempDetailChart_Xaxis, LV_ALIGN_BOTTOM_MID);
+    lv_obj_set_y(ui_TempDetailChart_Xaxis, 50 + lv_obj_get_style_pad_bottom(ui_TempDetailChart,
+                                                                            LV_PART_MAIN) + lv_obj_get_style_border_width(ui_TempDetailChart, LV_PART_MAIN));
+    lv_obj_set_style_line_width(ui_TempDetailChart_Xaxis, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_TempDetailChart_Xaxis, 1, LV_PART_ITEMS);   //LVGL-9.1 ticks are thicker by default
+    lv_obj_set_style_line_width(ui_TempDetailChart_Xaxis, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_TempDetailChart_Xaxis, 5, LV_PART_ITEMS);      //minor tick length
+    lv_obj_set_style_length(ui_TempDetailChart_Xaxis, 10, LV_PART_INDICATOR);      //major tick length
+    lv_scale_set_range(ui_TempDetailChart_Xaxis, 0, 13 > 0 ? 13 - 1 : 0);
+    lv_scale_set_total_tick_count(ui_TempDetailChart_Xaxis, (13 > 0 ? 13 - 1 : 0) * 2 + 1);
+    lv_scale_set_major_tick_every(ui_TempDetailChart_Xaxis, 2 >= 1 ? 2 : 1);
+    ui_TempDetailChart_Yaxis1 = lv_scale_create(ui_TempDetailChart);
+    lv_scale_set_mode(ui_TempDetailChart_Yaxis1, LV_SCALE_MODE_VERTICAL_LEFT);
+    lv_obj_set_size(ui_TempDetailChart_Yaxis1, 50, lv_pct(100));
+    lv_obj_set_align(ui_TempDetailChart_Yaxis1, LV_ALIGN_LEFT_MID);
+    lv_obj_set_x(ui_TempDetailChart_Yaxis1, -50 - lv_obj_get_style_pad_left(ui_TempDetailChart,
+                                                                            LV_PART_MAIN) - lv_obj_get_style_border_width(ui_TempDetailChart, LV_PART_MAIN) + 2);
+    lv_obj_set_style_line_width(ui_TempDetailChart_Yaxis1, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_TempDetailChart_Yaxis1, 1, LV_PART_ITEMS);
+    lv_obj_set_style_line_width(ui_TempDetailChart_Yaxis1, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_TempDetailChart_Yaxis1, 5, LV_PART_ITEMS);   //minor tick length
+    lv_obj_set_style_length(ui_TempDetailChart_Yaxis1, 13, LV_PART_INDICATOR);   //major tick length
+    lv_scale_set_range(ui_TempDetailChart_Yaxis1,  0, 50);
+    lv_scale_set_total_tick_count(ui_TempDetailChart_Yaxis1, (5 > 0 ? 5 - 1 : 0) * 2 + 1);
+    lv_scale_set_major_tick_every(ui_TempDetailChart_Yaxis1, 2 >= 1 ? 2 : 1);
+    ui_TempDetailChart_Yaxis2 = lv_scale_create(ui_TempDetailChart);
+    lv_scale_set_mode(ui_TempDetailChart_Yaxis2, LV_SCALE_MODE_VERTICAL_RIGHT);
+    lv_obj_set_size(ui_TempDetailChart_Yaxis2, 25, lv_pct(100));
+    lv_obj_set_align(ui_TempDetailChart_Yaxis2, LV_ALIGN_RIGHT_MID);
+    lv_obj_set_x(ui_TempDetailChart_Yaxis2, 25 + lv_obj_get_style_pad_right(ui_TempDetailChart,
+                                                                            LV_PART_MAIN) + lv_obj_get_style_border_width(ui_TempDetailChart, LV_PART_MAIN) + 1);
+    lv_obj_set_style_line_width(ui_TempDetailChart_Yaxis2, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_TempDetailChart_Yaxis2, 1, LV_PART_ITEMS);
+    lv_obj_set_style_line_width(ui_TempDetailChart_Yaxis2, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_TempDetailChart_Yaxis2, 5, LV_PART_ITEMS);   //minor tick length
+    lv_obj_set_style_length(ui_TempDetailChart_Yaxis2, 13, LV_PART_INDICATOR);   //major tick length
+    lv_scale_set_range(ui_TempDetailChart_Yaxis2,  0, 0);
+    lv_scale_set_total_tick_count(ui_TempDetailChart_Yaxis2, (0 > 0 ? 0 - 1 : 0) * 2 + 1);
+    lv_scale_set_major_tick_every(ui_TempDetailChart_Yaxis2, 2 >= 1 ? 2 : 1);
+    lv_scale_set_label_show(ui_TempDetailChart_Yaxis2, false);
 
 
 
     //This workaround (an invisible outline) is needed because without it chart overflow-visible doesn't work in LVGL-9.1
-    lv_obj_set_style_outline_pad(ui_Chart1, LV_MAX3(50, 50, 25),
+    lv_obj_set_style_outline_pad(ui_TempDetailChart, LV_MAX3(50, 50, 25),
                                  LV_PART_MAIN | LV_STATE_DEFAULT);   //workaround for ineffective 'overflow visible' flag
-    lv_obj_set_style_outline_width(ui_Chart1, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
-    ui_Sensor2 = lv_tabview_add_tab(ui_TabView1, "PH");
+    lv_obj_set_style_outline_width(ui_TempDetailChart, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_Sensor2 = lv_tabview_add_tab(ui_TabView1, "湿度");
     lv_obj_set_flex_flow(ui_Sensor2, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(ui_Sensor2, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 
@@ -231,80 +235,81 @@ void ui_DetailPage_screen_init(void)
     lv_obj_set_style_pad_row(ui_Container8, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_column(ui_Container8, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_Label12 = lv_label_create(ui_Container8);
-    lv_obj_set_height(ui_Label12, 20);
-    lv_obj_set_width(ui_Label12, lv_pct(100));
-    lv_obj_set_align(ui_Label12, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_Label12, "当日数据趋势");
-    lv_obj_set_style_text_color(ui_Label12, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_Label12, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_align(ui_Label12, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_Label12, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_DetailLabel1 = lv_label_create(ui_Container8);
+    lv_obj_set_height(ui_DetailLabel1, 20);
+    lv_obj_set_width(ui_DetailLabel1, lv_pct(100));
+    lv_obj_set_align(ui_DetailLabel1, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_DetailLabel1, "当日数据趋势");
+    lv_obj_set_style_text_color(ui_DetailLabel1, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_DetailLabel1, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_align(ui_DetailLabel1, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_DetailLabel1, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_Chart2 = lv_chart_create(ui_Container8);
-    lv_obj_set_width(ui_Chart2, lv_pct(75));
-    lv_obj_set_height(ui_Chart2, lv_pct(80));
-    lv_obj_set_x(ui_Chart2, -1);
-    lv_obj_set_y(ui_Chart2, 0);
-    lv_obj_set_align(ui_Chart2, LV_ALIGN_CENTER);
-    lv_obj_add_flag(ui_Chart2, LV_OBJ_FLAG_OVERFLOW_VISIBLE);     /// Flags
-    lv_obj_remove_flag(ui_Chart2, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_add_flag(ui_Chart2, LV_OBJ_FLAG_OVERFLOW_VISIBLE);      //make scales visible - Should it be forced to True?
-    //lv_obj_remove_flag( ui_Chart2, LV_OBJ_FLAG_SCROLLABLE );    //no chart-zoom in LVGL9 - Shouldn't it be forced to False?
-    lv_chart_set_type(ui_Chart2, LV_CHART_TYPE_LINE);
-    lv_chart_set_point_count(ui_Chart2, 13);
-    lv_chart_set_range(ui_Chart2, LV_CHART_AXIS_PRIMARY_Y, 0, 14);
+    ui_HumiDetailChart = lv_chart_create(ui_Container8);
+    lv_obj_set_width(ui_HumiDetailChart, lv_pct(75));
+    lv_obj_set_height(ui_HumiDetailChart, lv_pct(80));
+    lv_obj_set_x(ui_HumiDetailChart, -1);
+    lv_obj_set_y(ui_HumiDetailChart, 0);
+    lv_obj_set_align(ui_HumiDetailChart, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_HumiDetailChart, LV_OBJ_FLAG_OVERFLOW_VISIBLE);     /// Flags
+    lv_obj_remove_flag(ui_HumiDetailChart, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_add_flag(ui_HumiDetailChart,
+                    LV_OBJ_FLAG_OVERFLOW_VISIBLE);      //make scales visible - Should it be forced to True?
+    //lv_obj_remove_flag( ui_HumiDetailChart, LV_OBJ_FLAG_SCROLLABLE );    //no chart-zoom in LVGL9 - Shouldn't it be forced to False?
+    lv_chart_set_type(ui_HumiDetailChart, LV_CHART_TYPE_LINE);
+    lv_chart_set_point_count(ui_HumiDetailChart, 25);
+    lv_chart_set_range(ui_HumiDetailChart, LV_CHART_AXIS_PRIMARY_Y, 20, 90);
 
-    ui_Chart2_Xaxis = lv_scale_create(ui_Chart2);
-    lv_scale_set_mode(ui_Chart2_Xaxis, LV_SCALE_MODE_HORIZONTAL_BOTTOM);
-    lv_obj_set_size(ui_Chart2_Xaxis, lv_pct(100), 50);
-    lv_obj_set_align(ui_Chart2_Xaxis, LV_ALIGN_BOTTOM_MID);
-    lv_obj_set_y(ui_Chart2_Xaxis, 50 + lv_obj_get_style_pad_bottom(ui_Chart2,
-                                                                   LV_PART_MAIN) + lv_obj_get_style_border_width(ui_Chart2, LV_PART_MAIN));
-    lv_obj_set_style_line_width(ui_Chart2_Xaxis, 0, LV_PART_MAIN);
-    lv_obj_set_style_line_width(ui_Chart2_Xaxis, 1, LV_PART_ITEMS);   //LVGL-9.1 ticks are thicker by default
-    lv_obj_set_style_line_width(ui_Chart2_Xaxis, 1, LV_PART_INDICATOR);
-    lv_obj_set_style_length(ui_Chart2_Xaxis, 5, LV_PART_ITEMS);      //minor tick length
-    lv_obj_set_style_length(ui_Chart2_Xaxis, 10, LV_PART_INDICATOR);      //major tick length
-    lv_scale_set_range(ui_Chart2_Xaxis, 0, 13 > 0 ? 13 - 1 : 0);
-    lv_scale_set_total_tick_count(ui_Chart2_Xaxis, (13 > 0 ? 13 - 1 : 0) * 2 + 1);
-    lv_scale_set_major_tick_every(ui_Chart2_Xaxis, 2 >= 1 ? 2 : 1);
-    ui_Chart2_Yaxis1 = lv_scale_create(ui_Chart2);
-    lv_scale_set_mode(ui_Chart2_Yaxis1, LV_SCALE_MODE_VERTICAL_LEFT);
-    lv_obj_set_size(ui_Chart2_Yaxis1, 50, lv_pct(100));
-    lv_obj_set_align(ui_Chart2_Yaxis1, LV_ALIGN_LEFT_MID);
-    lv_obj_set_x(ui_Chart2_Yaxis1, -50 - lv_obj_get_style_pad_left(ui_Chart2,
-                                                                   LV_PART_MAIN) - lv_obj_get_style_border_width(ui_Chart2, LV_PART_MAIN) + 2);
-    lv_obj_set_style_line_width(ui_Chart2_Yaxis1, 0, LV_PART_MAIN);
-    lv_obj_set_style_line_width(ui_Chart2_Yaxis1, 1, LV_PART_ITEMS);
-    lv_obj_set_style_line_width(ui_Chart2_Yaxis1, 1, LV_PART_INDICATOR);
-    lv_obj_set_style_length(ui_Chart2_Yaxis1, 5, LV_PART_ITEMS);   //minor tick length
-    lv_obj_set_style_length(ui_Chart2_Yaxis1, 13, LV_PART_INDICATOR);   //major tick length
-    lv_scale_set_range(ui_Chart2_Yaxis1,  0, 14);
-    lv_scale_set_total_tick_count(ui_Chart2_Yaxis1, (5 > 0 ? 5 - 1 : 0) * 2 + 1);
-    lv_scale_set_major_tick_every(ui_Chart2_Yaxis1, 2 >= 1 ? 2 : 1);
-    ui_Chart2_Yaxis2 = lv_scale_create(ui_Chart2);
-    lv_scale_set_mode(ui_Chart2_Yaxis2, LV_SCALE_MODE_VERTICAL_RIGHT);
-    lv_obj_set_size(ui_Chart2_Yaxis2, 25, lv_pct(100));
-    lv_obj_set_align(ui_Chart2_Yaxis2, LV_ALIGN_RIGHT_MID);
-    lv_obj_set_x(ui_Chart2_Yaxis2, 25 + lv_obj_get_style_pad_right(ui_Chart2,
-                                                                   LV_PART_MAIN) + lv_obj_get_style_border_width(ui_Chart2, LV_PART_MAIN) + 1);
-    lv_obj_set_style_line_width(ui_Chart2_Yaxis2, 0, LV_PART_MAIN);
-    lv_obj_set_style_line_width(ui_Chart2_Yaxis2, 1, LV_PART_ITEMS);
-    lv_obj_set_style_line_width(ui_Chart2_Yaxis2, 1, LV_PART_INDICATOR);
-    lv_obj_set_style_length(ui_Chart2_Yaxis2, 5, LV_PART_ITEMS);   //minor tick length
-    lv_obj_set_style_length(ui_Chart2_Yaxis2, 13, LV_PART_INDICATOR);   //major tick length
-    lv_scale_set_total_tick_count(ui_Chart2_Yaxis2, (5 > 0 ? 5 - 1 : 0) * 0 + 1);
-    lv_scale_set_major_tick_every(ui_Chart2_Yaxis2, 0 >= 1 ? 0 : 1);
-    lv_scale_set_label_show(ui_Chart2_Yaxis2, false);
+    ui_HumiDetailChart_Xaxis = lv_scale_create(ui_HumiDetailChart);
+    lv_scale_set_mode(ui_HumiDetailChart_Xaxis, LV_SCALE_MODE_HORIZONTAL_BOTTOM);
+    lv_obj_set_size(ui_HumiDetailChart_Xaxis, lv_pct(100), 50);
+    lv_obj_set_align(ui_HumiDetailChart_Xaxis, LV_ALIGN_BOTTOM_MID);
+    lv_obj_set_y(ui_HumiDetailChart_Xaxis, 50 + lv_obj_get_style_pad_bottom(ui_HumiDetailChart,
+                                                                            LV_PART_MAIN) + lv_obj_get_style_border_width(ui_HumiDetailChart, LV_PART_MAIN));
+    lv_obj_set_style_line_width(ui_HumiDetailChart_Xaxis, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_HumiDetailChart_Xaxis, 1, LV_PART_ITEMS);   //LVGL-9.1 ticks are thicker by default
+    lv_obj_set_style_line_width(ui_HumiDetailChart_Xaxis, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_HumiDetailChart_Xaxis, 5, LV_PART_ITEMS);      //minor tick length
+    lv_obj_set_style_length(ui_HumiDetailChart_Xaxis, 10, LV_PART_INDICATOR);      //major tick length
+    lv_scale_set_range(ui_HumiDetailChart_Xaxis, 0, 13 > 0 ? 13 - 1 : 0);
+    lv_scale_set_total_tick_count(ui_HumiDetailChart_Xaxis, (13 > 0 ? 13 - 1 : 0) * 2 + 1);
+    lv_scale_set_major_tick_every(ui_HumiDetailChart_Xaxis, 2 >= 1 ? 2 : 1);
+    ui_HumiDetailChart_Yaxis1 = lv_scale_create(ui_HumiDetailChart);
+    lv_scale_set_mode(ui_HumiDetailChart_Yaxis1, LV_SCALE_MODE_VERTICAL_LEFT);
+    lv_obj_set_size(ui_HumiDetailChart_Yaxis1, 50, lv_pct(100));
+    lv_obj_set_align(ui_HumiDetailChart_Yaxis1, LV_ALIGN_LEFT_MID);
+    lv_obj_set_x(ui_HumiDetailChart_Yaxis1, -50 - lv_obj_get_style_pad_left(ui_HumiDetailChart,
+                                                                            LV_PART_MAIN) - lv_obj_get_style_border_width(ui_HumiDetailChart, LV_PART_MAIN) + 2);
+    lv_obj_set_style_line_width(ui_HumiDetailChart_Yaxis1, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_HumiDetailChart_Yaxis1, 1, LV_PART_ITEMS);
+    lv_obj_set_style_line_width(ui_HumiDetailChart_Yaxis1, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_HumiDetailChart_Yaxis1, 5, LV_PART_ITEMS);   //minor tick length
+    lv_obj_set_style_length(ui_HumiDetailChart_Yaxis1, 13, LV_PART_INDICATOR);   //major tick length
+    lv_scale_set_range(ui_HumiDetailChart_Yaxis1,  20, 90);
+    lv_scale_set_total_tick_count(ui_HumiDetailChart_Yaxis1, (5 > 0 ? 5 - 1 : 0) * 2 + 1);
+    lv_scale_set_major_tick_every(ui_HumiDetailChart_Yaxis1, 2 >= 1 ? 2 : 1);
+    ui_HumiDetailChart_Yaxis2 = lv_scale_create(ui_HumiDetailChart);
+    lv_scale_set_mode(ui_HumiDetailChart_Yaxis2, LV_SCALE_MODE_VERTICAL_RIGHT);
+    lv_obj_set_size(ui_HumiDetailChart_Yaxis2, 25, lv_pct(100));
+    lv_obj_set_align(ui_HumiDetailChart_Yaxis2, LV_ALIGN_RIGHT_MID);
+    lv_obj_set_x(ui_HumiDetailChart_Yaxis2, 25 + lv_obj_get_style_pad_right(ui_HumiDetailChart,
+                                                                            LV_PART_MAIN) + lv_obj_get_style_border_width(ui_HumiDetailChart, LV_PART_MAIN) + 1);
+    lv_obj_set_style_line_width(ui_HumiDetailChart_Yaxis2, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_HumiDetailChart_Yaxis2, 1, LV_PART_ITEMS);
+    lv_obj_set_style_line_width(ui_HumiDetailChart_Yaxis2, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_HumiDetailChart_Yaxis2, 5, LV_PART_ITEMS);   //minor tick length
+    lv_obj_set_style_length(ui_HumiDetailChart_Yaxis2, 13, LV_PART_INDICATOR);   //major tick length
+    lv_scale_set_total_tick_count(ui_HumiDetailChart_Yaxis2, (5 > 0 ? 5 - 1 : 0) * 0 + 1);
+    lv_scale_set_major_tick_every(ui_HumiDetailChart_Yaxis2, 0 >= 1 ? 0 : 1);
+    lv_scale_set_label_show(ui_HumiDetailChart_Yaxis2, false);
 
 
 
     //This workaround (an invisible outline) is needed because without it chart overflow-visible doesn't work in LVGL-9.1
-    lv_obj_set_style_outline_pad(ui_Chart2, LV_MAX3(50, 50, 25),
+    lv_obj_set_style_outline_pad(ui_HumiDetailChart, LV_MAX3(50, 50, 25),
                                  LV_PART_MAIN | LV_STATE_DEFAULT);   //workaround for ineffective 'overflow visible' flag
-    lv_obj_set_style_outline_width(ui_Chart2, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
-    ui_Sensor3 = lv_tabview_add_tab(ui_TabView1, "氮磷钾");
+    lv_obj_set_style_outline_width(ui_HumiDetailChart, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_Sensor3 = lv_tabview_add_tab(ui_TabView1, "光照");
     lv_obj_set_flex_flow(ui_Sensor3, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(ui_Sensor3, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 
@@ -319,81 +324,80 @@ void ui_DetailPage_screen_init(void)
     lv_obj_set_style_pad_row(ui_Container6, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_column(ui_Container6, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_Label10 = lv_label_create(ui_Container6);
-    lv_obj_set_height(ui_Label10, 20);
-    lv_obj_set_width(ui_Label10, lv_pct(100));
-    lv_obj_set_align(ui_Label10, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_Label10, "当日数据趋势");
-    lv_obj_set_style_text_color(ui_Label10, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_Label10, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_align(ui_Label10, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_Label10, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_DetailLabel2 = lv_label_create(ui_Container6);
+    lv_obj_set_height(ui_DetailLabel2, 20);
+    lv_obj_set_width(ui_DetailLabel2, lv_pct(100));
+    lv_obj_set_align(ui_DetailLabel2, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_DetailLabel2, "当日数据趋势");
+    lv_obj_set_style_text_color(ui_DetailLabel2, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_DetailLabel2, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_align(ui_DetailLabel2, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_DetailLabel2, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_Chart3 = lv_chart_create(ui_Container6);
-    lv_obj_set_width(ui_Chart3, lv_pct(75));
-    lv_obj_set_height(ui_Chart3, lv_pct(80));
-    lv_obj_set_x(ui_Chart3, -1);
-    lv_obj_set_y(ui_Chart3, 0);
-    lv_obj_set_align(ui_Chart3, LV_ALIGN_CENTER);
-    lv_obj_add_flag(ui_Chart3, LV_OBJ_FLAG_OVERFLOW_VISIBLE);     /// Flags
-    lv_obj_remove_flag(ui_Chart3, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_add_flag(ui_Chart3, LV_OBJ_FLAG_OVERFLOW_VISIBLE);      //make scales visible - Should it be forced to True?
-    //lv_obj_remove_flag( ui_Chart3, LV_OBJ_FLAG_SCROLLABLE );    //no chart-zoom in LVGL9 - Shouldn't it be forced to False?
-    lv_chart_set_type(ui_Chart3, LV_CHART_TYPE_LINE);
-    lv_chart_set_point_count(ui_Chart3, 13);
-    lv_chart_set_range(ui_Chart3, LV_CHART_AXIS_PRIMARY_Y, 0, 500);
-    lv_chart_set_range(ui_Chart3, LV_CHART_AXIS_SECONDARY_Y, 0, 30000);
+    ui_LightDetailChart = lv_chart_create(ui_Container6);
+    lv_obj_set_width(ui_LightDetailChart, lv_pct(75));
+    lv_obj_set_height(ui_LightDetailChart, lv_pct(80));
+    lv_obj_set_x(ui_LightDetailChart, -1);
+    lv_obj_set_y(ui_LightDetailChart, 0);
+    lv_obj_set_align(ui_LightDetailChart, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_LightDetailChart, LV_OBJ_FLAG_OVERFLOW_VISIBLE);     /// Flags
+    lv_obj_remove_flag(ui_LightDetailChart, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_add_flag(ui_LightDetailChart,
+                    LV_OBJ_FLAG_OVERFLOW_VISIBLE);      //make scales visible - Should it be forced to True?
+    //lv_obj_remove_flag( ui_LightDetailChart, LV_OBJ_FLAG_SCROLLABLE );    //no chart-zoom in LVGL9 - Shouldn't it be forced to False?
+    lv_chart_set_type(ui_LightDetailChart, LV_CHART_TYPE_LINE);
+    lv_chart_set_point_count(ui_LightDetailChart, 25);
+    lv_chart_set_range(ui_LightDetailChart, LV_CHART_AXIS_SECONDARY_Y, 0, 0);
 
-    ui_Chart3_Xaxis = lv_scale_create(ui_Chart3);
-    lv_scale_set_mode(ui_Chart3_Xaxis, LV_SCALE_MODE_HORIZONTAL_BOTTOM);
-    lv_obj_set_size(ui_Chart3_Xaxis, lv_pct(100), 50);
-    lv_obj_set_align(ui_Chart3_Xaxis, LV_ALIGN_BOTTOM_MID);
-    lv_obj_set_y(ui_Chart3_Xaxis, 50 + lv_obj_get_style_pad_bottom(ui_Chart3,
-                                                                   LV_PART_MAIN) + lv_obj_get_style_border_width(ui_Chart3, LV_PART_MAIN));
-    lv_obj_set_style_line_width(ui_Chart3_Xaxis, 0, LV_PART_MAIN);
-    lv_obj_set_style_line_width(ui_Chart3_Xaxis, 1, LV_PART_ITEMS);   //LVGL-9.1 ticks are thicker by default
-    lv_obj_set_style_line_width(ui_Chart3_Xaxis, 1, LV_PART_INDICATOR);
-    lv_obj_set_style_length(ui_Chart3_Xaxis, 5, LV_PART_ITEMS);      //minor tick length
-    lv_obj_set_style_length(ui_Chart3_Xaxis, 10, LV_PART_INDICATOR);      //major tick length
-    lv_scale_set_range(ui_Chart3_Xaxis, 0, 13 > 0 ? 13 - 1 : 0);
-    lv_scale_set_total_tick_count(ui_Chart3_Xaxis, (13 > 0 ? 13 - 1 : 0) * 2 + 1);
-    lv_scale_set_major_tick_every(ui_Chart3_Xaxis, 2 >= 1 ? 2 : 1);
-    ui_Chart3_Yaxis1 = lv_scale_create(ui_Chart3);
-    lv_scale_set_mode(ui_Chart3_Yaxis1, LV_SCALE_MODE_VERTICAL_LEFT);
-    lv_obj_set_size(ui_Chart3_Yaxis1, 50, lv_pct(100));
-    lv_obj_set_align(ui_Chart3_Yaxis1, LV_ALIGN_LEFT_MID);
-    lv_obj_set_x(ui_Chart3_Yaxis1, -50 - lv_obj_get_style_pad_left(ui_Chart3,
-                                                                   LV_PART_MAIN) - lv_obj_get_style_border_width(ui_Chart3, LV_PART_MAIN) + 2);
-    lv_obj_set_style_line_width(ui_Chart3_Yaxis1, 0, LV_PART_MAIN);
-    lv_obj_set_style_line_width(ui_Chart3_Yaxis1, 1, LV_PART_ITEMS);
-    lv_obj_set_style_line_width(ui_Chart3_Yaxis1, 1, LV_PART_INDICATOR);
-    lv_obj_set_style_length(ui_Chart3_Yaxis1, 5, LV_PART_ITEMS);   //minor tick length
-    lv_obj_set_style_length(ui_Chart3_Yaxis1, 13, LV_PART_INDICATOR);   //major tick length
-    lv_scale_set_range(ui_Chart3_Yaxis1,  0, 500);
-    lv_scale_set_total_tick_count(ui_Chart3_Yaxis1, (5 > 0 ? 5 - 1 : 0) * 2 + 1);
-    lv_scale_set_major_tick_every(ui_Chart3_Yaxis1, 2 >= 1 ? 2 : 1);
-    ui_Chart3_Yaxis2 = lv_scale_create(ui_Chart3);
-    lv_scale_set_mode(ui_Chart3_Yaxis2, LV_SCALE_MODE_VERTICAL_RIGHT);
-    lv_obj_set_size(ui_Chart3_Yaxis2, 25, lv_pct(100));
-    lv_obj_set_align(ui_Chart3_Yaxis2, LV_ALIGN_RIGHT_MID);
-    lv_obj_set_x(ui_Chart3_Yaxis2, 25 + lv_obj_get_style_pad_right(ui_Chart3,
-                                                                   LV_PART_MAIN) + lv_obj_get_style_border_width(ui_Chart3, LV_PART_MAIN) + 1);
-    lv_obj_set_style_line_width(ui_Chart3_Yaxis2, 0, LV_PART_MAIN);
-    lv_obj_set_style_line_width(ui_Chart3_Yaxis2, 1, LV_PART_ITEMS);
-    lv_obj_set_style_line_width(ui_Chart3_Yaxis2, 1, LV_PART_INDICATOR);
-    lv_obj_set_style_length(ui_Chart3_Yaxis2, 5, LV_PART_ITEMS);   //minor tick length
-    lv_obj_set_style_length(ui_Chart3_Yaxis2, 6, LV_PART_INDICATOR);   //major tick length
-    lv_scale_set_range(ui_Chart3_Yaxis2,  0, 30000);
-    lv_scale_set_total_tick_count(ui_Chart3_Yaxis2, (5 > 0 ? 5 - 1 : 0) * 2 + 1);
-    lv_scale_set_major_tick_every(ui_Chart3_Yaxis2, 2 >= 1 ? 2 : 1);
+    ui_LightDetailChart_Xaxis = lv_scale_create(ui_LightDetailChart);
+    lv_scale_set_mode(ui_LightDetailChart_Xaxis, LV_SCALE_MODE_HORIZONTAL_BOTTOM);
+    lv_obj_set_size(ui_LightDetailChart_Xaxis, lv_pct(100), 50);
+    lv_obj_set_align(ui_LightDetailChart_Xaxis, LV_ALIGN_BOTTOM_MID);
+    lv_obj_set_y(ui_LightDetailChart_Xaxis, 50 + lv_obj_get_style_pad_bottom(ui_LightDetailChart,
+                                                                             LV_PART_MAIN) + lv_obj_get_style_border_width(ui_LightDetailChart, LV_PART_MAIN));
+    lv_obj_set_style_line_width(ui_LightDetailChart_Xaxis, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_LightDetailChart_Xaxis, 1, LV_PART_ITEMS);   //LVGL-9.1 ticks are thicker by default
+    lv_obj_set_style_line_width(ui_LightDetailChart_Xaxis, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_LightDetailChart_Xaxis, 5, LV_PART_ITEMS);      //minor tick length
+    lv_obj_set_style_length(ui_LightDetailChart_Xaxis, 10, LV_PART_INDICATOR);      //major tick length
+    lv_scale_set_range(ui_LightDetailChart_Xaxis, 0, 13 > 0 ? 13 - 1 : 0);
+    lv_scale_set_total_tick_count(ui_LightDetailChart_Xaxis, (13 > 0 ? 13 - 1 : 0) * 2 + 1);
+    lv_scale_set_major_tick_every(ui_LightDetailChart_Xaxis, 2 >= 1 ? 2 : 1);
+    ui_LightDetailChart_Yaxis1 = lv_scale_create(ui_LightDetailChart);
+    lv_scale_set_mode(ui_LightDetailChart_Yaxis1, LV_SCALE_MODE_VERTICAL_LEFT);
+    lv_obj_set_size(ui_LightDetailChart_Yaxis1, 50, lv_pct(100));
+    lv_obj_set_align(ui_LightDetailChart_Yaxis1, LV_ALIGN_LEFT_MID);
+    lv_obj_set_x(ui_LightDetailChart_Yaxis1, -50 - lv_obj_get_style_pad_left(ui_LightDetailChart,
+                                                                             LV_PART_MAIN) - lv_obj_get_style_border_width(ui_LightDetailChart, LV_PART_MAIN) + 2);
+    lv_obj_set_style_line_width(ui_LightDetailChart_Yaxis1, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_LightDetailChart_Yaxis1, 1, LV_PART_ITEMS);
+    lv_obj_set_style_line_width(ui_LightDetailChart_Yaxis1, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_LightDetailChart_Yaxis1, 5, LV_PART_ITEMS);   //minor tick length
+    lv_obj_set_style_length(ui_LightDetailChart_Yaxis1, 13, LV_PART_INDICATOR);   //major tick length
+    lv_scale_set_total_tick_count(ui_LightDetailChart_Yaxis1, (5 > 0 ? 5 - 1 : 0) * 2 + 1);
+    lv_scale_set_major_tick_every(ui_LightDetailChart_Yaxis1, 2 >= 1 ? 2 : 1);
+    ui_LightDetailChart_Yaxis2 = lv_scale_create(ui_LightDetailChart);
+    lv_scale_set_mode(ui_LightDetailChart_Yaxis2, LV_SCALE_MODE_VERTICAL_RIGHT);
+    lv_obj_set_size(ui_LightDetailChart_Yaxis2, 25, lv_pct(100));
+    lv_obj_set_align(ui_LightDetailChart_Yaxis2, LV_ALIGN_RIGHT_MID);
+    lv_obj_set_x(ui_LightDetailChart_Yaxis2, 25 + lv_obj_get_style_pad_right(ui_LightDetailChart,
+                                                                             LV_PART_MAIN) + lv_obj_get_style_border_width(ui_LightDetailChart, LV_PART_MAIN) + 1);
+    lv_obj_set_style_line_width(ui_LightDetailChart_Yaxis2, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_LightDetailChart_Yaxis2, 1, LV_PART_ITEMS);
+    lv_obj_set_style_line_width(ui_LightDetailChart_Yaxis2, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_LightDetailChart_Yaxis2, 5, LV_PART_ITEMS);   //minor tick length
+    lv_obj_set_style_length(ui_LightDetailChart_Yaxis2, 6, LV_PART_INDICATOR);   //major tick length
+    lv_scale_set_range(ui_LightDetailChart_Yaxis2,  0, 0);
+    lv_scale_set_total_tick_count(ui_LightDetailChart_Yaxis2, (0 > 0 ? 0 - 1 : 0) * 2 + 1);
+    lv_scale_set_major_tick_every(ui_LightDetailChart_Yaxis2, 2 >= 1 ? 2 : 1);
 
 
 
     //This workaround (an invisible outline) is needed because without it chart overflow-visible doesn't work in LVGL-9.1
-    lv_obj_set_style_outline_pad(ui_Chart3, LV_MAX3(50, 50, 25),
+    lv_obj_set_style_outline_pad(ui_LightDetailChart, LV_MAX3(50, 50, 25),
                                  LV_PART_MAIN | LV_STATE_DEFAULT);   //workaround for ineffective 'overflow visible' flag
-    lv_obj_set_style_outline_width(ui_Chart3, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
-    ui_Sensor4 = lv_tabview_add_tab(ui_TabView1, "光照");
+    lv_obj_set_style_outline_width(ui_LightDetailChart, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_Sensor4 = lv_tabview_add_tab(ui_TabView1, "溶解氧");
     lv_obj_set_flex_flow(ui_Sensor4, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(ui_Sensor4, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 
@@ -408,80 +412,82 @@ void ui_DetailPage_screen_init(void)
     lv_obj_set_style_pad_row(ui_Container9, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_column(ui_Container9, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_Label13 = lv_label_create(ui_Container9);
-    lv_obj_set_height(ui_Label13, 20);
-    lv_obj_set_width(ui_Label13, lv_pct(100));
-    lv_obj_set_align(ui_Label13, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_Label13, "当日数据趋势");
-    lv_obj_set_style_text_color(ui_Label13, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_Label13, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_align(ui_Label13, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_Label13, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_DetailLabel3 = lv_label_create(ui_Container9);
+    lv_obj_set_height(ui_DetailLabel3, 20);
+    lv_obj_set_width(ui_DetailLabel3, lv_pct(100));
+    lv_obj_set_align(ui_DetailLabel3, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_DetailLabel3, "当日数据趋势");
+    lv_obj_set_style_text_color(ui_DetailLabel3, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_DetailLabel3, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_align(ui_DetailLabel3, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_DetailLabel3, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_Chart4 = lv_chart_create(ui_Container9);
-    lv_obj_set_width(ui_Chart4, lv_pct(75));
-    lv_obj_set_height(ui_Chart4, lv_pct(80));
-    lv_obj_set_x(ui_Chart4, -1);
-    lv_obj_set_y(ui_Chart4, 0);
-    lv_obj_set_align(ui_Chart4, LV_ALIGN_CENTER);
-    lv_obj_add_flag(ui_Chart4, LV_OBJ_FLAG_OVERFLOW_VISIBLE);     /// Flags
-    lv_obj_remove_flag(ui_Chart4, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_add_flag(ui_Chart4, LV_OBJ_FLAG_OVERFLOW_VISIBLE);      //make scales visible - Should it be forced to True?
-    //lv_obj_remove_flag( ui_Chart4, LV_OBJ_FLAG_SCROLLABLE );    //no chart-zoom in LVGL9 - Shouldn't it be forced to False?
-    lv_chart_set_type(ui_Chart4, LV_CHART_TYPE_LINE);
-    lv_chart_set_point_count(ui_Chart4, 13);
-    lv_chart_set_range(ui_Chart4, LV_CHART_AXIS_PRIMARY_Y, 0, 10000);
+    ui_DissolvedOxygenDetailChart = lv_chart_create(ui_Container9);
+    lv_obj_set_width(ui_DissolvedOxygenDetailChart, lv_pct(75));
+    lv_obj_set_height(ui_DissolvedOxygenDetailChart, lv_pct(80));
+    lv_obj_set_x(ui_DissolvedOxygenDetailChart, -1);
+    lv_obj_set_y(ui_DissolvedOxygenDetailChart, 0);
+    lv_obj_set_align(ui_DissolvedOxygenDetailChart, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_DissolvedOxygenDetailChart, LV_OBJ_FLAG_OVERFLOW_VISIBLE);     /// Flags
+    lv_obj_remove_flag(ui_DissolvedOxygenDetailChart, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_add_flag(ui_DissolvedOxygenDetailChart,
+                    LV_OBJ_FLAG_OVERFLOW_VISIBLE);      //make scales visible - Should it be forced to True?
+    //lv_obj_remove_flag( ui_DissolvedOxygenDetailChart, LV_OBJ_FLAG_SCROLLABLE );    //no chart-zoom in LVGL9 - Shouldn't it be forced to False?
+    lv_chart_set_type(ui_DissolvedOxygenDetailChart, LV_CHART_TYPE_LINE);
+    lv_chart_set_point_count(ui_DissolvedOxygenDetailChart, 25);
+    lv_chart_set_range(ui_DissolvedOxygenDetailChart, LV_CHART_AXIS_PRIMARY_Y, 0, 50);
 
-    ui_Chart4_Xaxis = lv_scale_create(ui_Chart4);
-    lv_scale_set_mode(ui_Chart4_Xaxis, LV_SCALE_MODE_HORIZONTAL_BOTTOM);
-    lv_obj_set_size(ui_Chart4_Xaxis, lv_pct(100), 50);
-    lv_obj_set_align(ui_Chart4_Xaxis, LV_ALIGN_BOTTOM_MID);
-    lv_obj_set_y(ui_Chart4_Xaxis, 50 + lv_obj_get_style_pad_bottom(ui_Chart4,
-                                                                   LV_PART_MAIN) + lv_obj_get_style_border_width(ui_Chart4, LV_PART_MAIN));
-    lv_obj_set_style_line_width(ui_Chart4_Xaxis, 0, LV_PART_MAIN);
-    lv_obj_set_style_line_width(ui_Chart4_Xaxis, 1, LV_PART_ITEMS);   //LVGL-9.1 ticks are thicker by default
-    lv_obj_set_style_line_width(ui_Chart4_Xaxis, 1, LV_PART_INDICATOR);
-    lv_obj_set_style_length(ui_Chart4_Xaxis, 5, LV_PART_ITEMS);      //minor tick length
-    lv_obj_set_style_length(ui_Chart4_Xaxis, 10, LV_PART_INDICATOR);      //major tick length
-    lv_scale_set_range(ui_Chart4_Xaxis, 0, 13 > 0 ? 13 - 1 : 0);
-    lv_scale_set_total_tick_count(ui_Chart4_Xaxis, (13 > 0 ? 13 - 1 : 0) * 2 + 1);
-    lv_scale_set_major_tick_every(ui_Chart4_Xaxis, 2 >= 1 ? 2 : 1);
-    ui_Chart4_Yaxis1 = lv_scale_create(ui_Chart4);
-    lv_scale_set_mode(ui_Chart4_Yaxis1, LV_SCALE_MODE_VERTICAL_LEFT);
-    lv_obj_set_size(ui_Chart4_Yaxis1, 50, lv_pct(100));
-    lv_obj_set_align(ui_Chart4_Yaxis1, LV_ALIGN_LEFT_MID);
-    lv_obj_set_x(ui_Chart4_Yaxis1, -50 - lv_obj_get_style_pad_left(ui_Chart4,
-                                                                   LV_PART_MAIN) - lv_obj_get_style_border_width(ui_Chart4, LV_PART_MAIN) + 2);
-    lv_obj_set_style_line_width(ui_Chart4_Yaxis1, 0, LV_PART_MAIN);
-    lv_obj_set_style_line_width(ui_Chart4_Yaxis1, 1, LV_PART_ITEMS);
-    lv_obj_set_style_line_width(ui_Chart4_Yaxis1, 1, LV_PART_INDICATOR);
-    lv_obj_set_style_length(ui_Chart4_Yaxis1, 5, LV_PART_ITEMS);   //minor tick length
-    lv_obj_set_style_length(ui_Chart4_Yaxis1, 10, LV_PART_INDICATOR);   //major tick length
-    lv_scale_set_range(ui_Chart4_Yaxis1,  0, 10000);
-    lv_scale_set_total_tick_count(ui_Chart4_Yaxis1, (5 > 0 ? 5 - 1 : 0) * 2 + 1);
-    lv_scale_set_major_tick_every(ui_Chart4_Yaxis1, 2 >= 1 ? 2 : 1);
-    ui_Chart4_Yaxis2 = lv_scale_create(ui_Chart4);
-    lv_scale_set_mode(ui_Chart4_Yaxis2, LV_SCALE_MODE_VERTICAL_RIGHT);
-    lv_obj_set_size(ui_Chart4_Yaxis2, 25, lv_pct(100));
-    lv_obj_set_align(ui_Chart4_Yaxis2, LV_ALIGN_RIGHT_MID);
-    lv_obj_set_x(ui_Chart4_Yaxis2, 25 + lv_obj_get_style_pad_right(ui_Chart4,
-                                                                   LV_PART_MAIN) + lv_obj_get_style_border_width(ui_Chart4, LV_PART_MAIN) + 1);
-    lv_obj_set_style_line_width(ui_Chart4_Yaxis2, 0, LV_PART_MAIN);
-    lv_obj_set_style_line_width(ui_Chart4_Yaxis2, 1, LV_PART_ITEMS);
-    lv_obj_set_style_line_width(ui_Chart4_Yaxis2, 1, LV_PART_INDICATOR);
-    lv_obj_set_style_length(ui_Chart4_Yaxis2, 5, LV_PART_ITEMS);   //minor tick length
-    lv_obj_set_style_length(ui_Chart4_Yaxis2, 13, LV_PART_INDICATOR);   //major tick length
-    lv_scale_set_total_tick_count(ui_Chart4_Yaxis2, (5 > 0 ? 5 - 1 : 0) * 0 + 1);
-    lv_scale_set_major_tick_every(ui_Chart4_Yaxis2, 0 >= 1 ? 0 : 1);
-    lv_scale_set_label_show(ui_Chart4_Yaxis2, false);
+    ui_DissolvedOxygenDetailChart_Xaxis = lv_scale_create(ui_DissolvedOxygenDetailChart);
+    lv_scale_set_mode(ui_DissolvedOxygenDetailChart_Xaxis, LV_SCALE_MODE_HORIZONTAL_BOTTOM);
+    lv_obj_set_size(ui_DissolvedOxygenDetailChart_Xaxis, lv_pct(100), 50);
+    lv_obj_set_align(ui_DissolvedOxygenDetailChart_Xaxis, LV_ALIGN_BOTTOM_MID);
+    lv_obj_set_y(ui_DissolvedOxygenDetailChart_Xaxis, 50 + lv_obj_get_style_pad_bottom(ui_DissolvedOxygenDetailChart,
+                                                                                       LV_PART_MAIN) + lv_obj_get_style_border_width(ui_DissolvedOxygenDetailChart, LV_PART_MAIN));
+    lv_obj_set_style_line_width(ui_DissolvedOxygenDetailChart_Xaxis, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_DissolvedOxygenDetailChart_Xaxis, 1,
+                                LV_PART_ITEMS);   //LVGL-9.1 ticks are thicker by default
+    lv_obj_set_style_line_width(ui_DissolvedOxygenDetailChart_Xaxis, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_DissolvedOxygenDetailChart_Xaxis, 5, LV_PART_ITEMS);      //minor tick length
+    lv_obj_set_style_length(ui_DissolvedOxygenDetailChart_Xaxis, 10, LV_PART_INDICATOR);      //major tick length
+    lv_scale_set_range(ui_DissolvedOxygenDetailChart_Xaxis, 0, 13 > 0 ? 13 - 1 : 0);
+    lv_scale_set_total_tick_count(ui_DissolvedOxygenDetailChart_Xaxis, (13 > 0 ? 13 - 1 : 0) * 2 + 1);
+    lv_scale_set_major_tick_every(ui_DissolvedOxygenDetailChart_Xaxis, 2 >= 1 ? 2 : 1);
+    ui_DissolvedOxygenDetailChart_Yaxis1 = lv_scale_create(ui_DissolvedOxygenDetailChart);
+    lv_scale_set_mode(ui_DissolvedOxygenDetailChart_Yaxis1, LV_SCALE_MODE_VERTICAL_LEFT);
+    lv_obj_set_size(ui_DissolvedOxygenDetailChart_Yaxis1, 50, lv_pct(100));
+    lv_obj_set_align(ui_DissolvedOxygenDetailChart_Yaxis1, LV_ALIGN_LEFT_MID);
+    lv_obj_set_x(ui_DissolvedOxygenDetailChart_Yaxis1, -50 - lv_obj_get_style_pad_left(ui_DissolvedOxygenDetailChart,
+                                                                                       LV_PART_MAIN) - lv_obj_get_style_border_width(ui_DissolvedOxygenDetailChart, LV_PART_MAIN) + 2);
+    lv_obj_set_style_line_width(ui_DissolvedOxygenDetailChart_Yaxis1, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_DissolvedOxygenDetailChart_Yaxis1, 1, LV_PART_ITEMS);
+    lv_obj_set_style_line_width(ui_DissolvedOxygenDetailChart_Yaxis1, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_DissolvedOxygenDetailChart_Yaxis1, 5, LV_PART_ITEMS);   //minor tick length
+    lv_obj_set_style_length(ui_DissolvedOxygenDetailChart_Yaxis1, 10, LV_PART_INDICATOR);   //major tick length
+    lv_scale_set_range(ui_DissolvedOxygenDetailChart_Yaxis1,  0, 50);
+    lv_scale_set_total_tick_count(ui_DissolvedOxygenDetailChart_Yaxis1, (5 > 0 ? 5 - 1 : 0) * 2 + 1);
+    lv_scale_set_major_tick_every(ui_DissolvedOxygenDetailChart_Yaxis1, 2 >= 1 ? 2 : 1);
+    ui_DissolvedOxygenDetailChart_Yaxis2 = lv_scale_create(ui_DissolvedOxygenDetailChart);
+    lv_scale_set_mode(ui_DissolvedOxygenDetailChart_Yaxis2, LV_SCALE_MODE_VERTICAL_RIGHT);
+    lv_obj_set_size(ui_DissolvedOxygenDetailChart_Yaxis2, 25, lv_pct(100));
+    lv_obj_set_align(ui_DissolvedOxygenDetailChart_Yaxis2, LV_ALIGN_RIGHT_MID);
+    lv_obj_set_x(ui_DissolvedOxygenDetailChart_Yaxis2, 25 + lv_obj_get_style_pad_right(ui_DissolvedOxygenDetailChart,
+                                                                                       LV_PART_MAIN) + lv_obj_get_style_border_width(ui_DissolvedOxygenDetailChart, LV_PART_MAIN) + 1);
+    lv_obj_set_style_line_width(ui_DissolvedOxygenDetailChart_Yaxis2, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_DissolvedOxygenDetailChart_Yaxis2, 1, LV_PART_ITEMS);
+    lv_obj_set_style_line_width(ui_DissolvedOxygenDetailChart_Yaxis2, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_DissolvedOxygenDetailChart_Yaxis2, 5, LV_PART_ITEMS);   //minor tick length
+    lv_obj_set_style_length(ui_DissolvedOxygenDetailChart_Yaxis2, 13, LV_PART_INDICATOR);   //major tick length
+    lv_scale_set_total_tick_count(ui_DissolvedOxygenDetailChart_Yaxis2, (5 > 0 ? 5 - 1 : 0) * 0 + 1);
+    lv_scale_set_major_tick_every(ui_DissolvedOxygenDetailChart_Yaxis2, 0 >= 1 ? 0 : 1);
+    lv_scale_set_label_show(ui_DissolvedOxygenDetailChart_Yaxis2, false);
 
 
 
     //This workaround (an invisible outline) is needed because without it chart overflow-visible doesn't work in LVGL-9.1
-    lv_obj_set_style_outline_pad(ui_Chart4, LV_MAX3(50, 50, 25),
+    lv_obj_set_style_outline_pad(ui_DissolvedOxygenDetailChart, LV_MAX3(50, 50, 25),
                                  LV_PART_MAIN | LV_STATE_DEFAULT);   //workaround for ineffective 'overflow visible' flag
-    lv_obj_set_style_outline_width(ui_Chart4, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
-    ui_Sensor5 = lv_tabview_add_tab(ui_TabView1, "PM2.5");
+    lv_obj_set_style_outline_width(ui_DissolvedOxygenDetailChart, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_Sensor5 = lv_tabview_add_tab(ui_TabView1, "PH");
     lv_obj_set_flex_flow(ui_Sensor5, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(ui_Sensor5, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 
@@ -496,80 +502,81 @@ void ui_DetailPage_screen_init(void)
     lv_obj_set_style_pad_row(ui_Container11, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_column(ui_Container11, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_Label14 = lv_label_create(ui_Container11);
-    lv_obj_set_height(ui_Label14, 20);
-    lv_obj_set_width(ui_Label14, lv_pct(100));
-    lv_obj_set_align(ui_Label14, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_Label14, "当日数据趋势");
-    lv_obj_set_style_text_color(ui_Label14, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_Label14, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_align(ui_Label14, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_Label14, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_DetailLabel4 = lv_label_create(ui_Container11);
+    lv_obj_set_height(ui_DetailLabel4, 20);
+    lv_obj_set_width(ui_DetailLabel4, lv_pct(100));
+    lv_obj_set_align(ui_DetailLabel4, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_DetailLabel4, "当日数据趋势");
+    lv_obj_set_style_text_color(ui_DetailLabel4, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_DetailLabel4, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_align(ui_DetailLabel4, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_DetailLabel4, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_Chart5 = lv_chart_create(ui_Container11);
-    lv_obj_set_width(ui_Chart5, lv_pct(75));
-    lv_obj_set_height(ui_Chart5, lv_pct(80));
-    lv_obj_set_x(ui_Chart5, -1);
-    lv_obj_set_y(ui_Chart5, 0);
-    lv_obj_set_align(ui_Chart5, LV_ALIGN_CENTER);
-    lv_obj_add_flag(ui_Chart5, LV_OBJ_FLAG_OVERFLOW_VISIBLE);     /// Flags
-    lv_obj_remove_flag(ui_Chart5, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_add_flag(ui_Chart5, LV_OBJ_FLAG_OVERFLOW_VISIBLE);      //make scales visible - Should it be forced to True?
-    //lv_obj_remove_flag( ui_Chart5, LV_OBJ_FLAG_SCROLLABLE );    //no chart-zoom in LVGL9 - Shouldn't it be forced to False?
-    lv_chart_set_type(ui_Chart5, LV_CHART_TYPE_LINE);
-    lv_chart_set_point_count(ui_Chart5, 13);
-    lv_chart_set_range(ui_Chart5, LV_CHART_AXIS_PRIMARY_Y, 0, 1000);
+    ui_PHDetailChart = lv_chart_create(ui_Container11);
+    lv_obj_set_width(ui_PHDetailChart, lv_pct(75));
+    lv_obj_set_height(ui_PHDetailChart, lv_pct(80));
+    lv_obj_set_x(ui_PHDetailChart, -1);
+    lv_obj_set_y(ui_PHDetailChart, 0);
+    lv_obj_set_align(ui_PHDetailChart, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_PHDetailChart, LV_OBJ_FLAG_OVERFLOW_VISIBLE);     /// Flags
+    lv_obj_remove_flag(ui_PHDetailChart, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_add_flag(ui_PHDetailChart,
+                    LV_OBJ_FLAG_OVERFLOW_VISIBLE);      //make scales visible - Should it be forced to True?
+    //lv_obj_remove_flag( ui_PHDetailChart, LV_OBJ_FLAG_SCROLLABLE );    //no chart-zoom in LVGL9 - Shouldn't it be forced to False?
+    lv_chart_set_type(ui_PHDetailChart, LV_CHART_TYPE_LINE);
+    lv_chart_set_point_count(ui_PHDetailChart, 25);
+    lv_chart_set_range(ui_PHDetailChart, LV_CHART_AXIS_PRIMARY_Y, 0, 14);
 
-    ui_Chart5_Xaxis = lv_scale_create(ui_Chart5);
-    lv_scale_set_mode(ui_Chart5_Xaxis, LV_SCALE_MODE_HORIZONTAL_BOTTOM);
-    lv_obj_set_size(ui_Chart5_Xaxis, lv_pct(100), 50);
-    lv_obj_set_align(ui_Chart5_Xaxis, LV_ALIGN_BOTTOM_MID);
-    lv_obj_set_y(ui_Chart5_Xaxis, 50 + lv_obj_get_style_pad_bottom(ui_Chart5,
-                                                                   LV_PART_MAIN) + lv_obj_get_style_border_width(ui_Chart5, LV_PART_MAIN));
-    lv_obj_set_style_line_width(ui_Chart5_Xaxis, 0, LV_PART_MAIN);
-    lv_obj_set_style_line_width(ui_Chart5_Xaxis, 1, LV_PART_ITEMS);   //LVGL-9.1 ticks are thicker by default
-    lv_obj_set_style_line_width(ui_Chart5_Xaxis, 1, LV_PART_INDICATOR);
-    lv_obj_set_style_length(ui_Chart5_Xaxis, 5, LV_PART_ITEMS);      //minor tick length
-    lv_obj_set_style_length(ui_Chart5_Xaxis, 10, LV_PART_INDICATOR);      //major tick length
-    lv_scale_set_range(ui_Chart5_Xaxis, 0, 13 > 0 ? 13 - 1 : 0);
-    lv_scale_set_total_tick_count(ui_Chart5_Xaxis, (13 > 0 ? 13 - 1 : 0) * 2 + 1);
-    lv_scale_set_major_tick_every(ui_Chart5_Xaxis, 2 >= 1 ? 2 : 1);
-    ui_Chart5_Yaxis1 = lv_scale_create(ui_Chart5);
-    lv_scale_set_mode(ui_Chart5_Yaxis1, LV_SCALE_MODE_VERTICAL_LEFT);
-    lv_obj_set_size(ui_Chart5_Yaxis1, 50, lv_pct(100));
-    lv_obj_set_align(ui_Chart5_Yaxis1, LV_ALIGN_LEFT_MID);
-    lv_obj_set_x(ui_Chart5_Yaxis1, -50 - lv_obj_get_style_pad_left(ui_Chart5,
-                                                                   LV_PART_MAIN) - lv_obj_get_style_border_width(ui_Chart5, LV_PART_MAIN) + 2);
-    lv_obj_set_style_line_width(ui_Chart5_Yaxis1, 0, LV_PART_MAIN);
-    lv_obj_set_style_line_width(ui_Chart5_Yaxis1, 1, LV_PART_ITEMS);
-    lv_obj_set_style_line_width(ui_Chart5_Yaxis1, 1, LV_PART_INDICATOR);
-    lv_obj_set_style_length(ui_Chart5_Yaxis1, 5, LV_PART_ITEMS);   //minor tick length
-    lv_obj_set_style_length(ui_Chart5_Yaxis1, 10, LV_PART_INDICATOR);   //major tick length
-    lv_scale_set_range(ui_Chart5_Yaxis1,  0, 1000);
-    lv_scale_set_total_tick_count(ui_Chart5_Yaxis1, (5 > 0 ? 5 - 1 : 0) * 2 + 1);
-    lv_scale_set_major_tick_every(ui_Chart5_Yaxis1, 2 >= 1 ? 2 : 1);
-    ui_Chart5_Yaxis2 = lv_scale_create(ui_Chart5);
-    lv_scale_set_mode(ui_Chart5_Yaxis2, LV_SCALE_MODE_VERTICAL_RIGHT);
-    lv_obj_set_size(ui_Chart5_Yaxis2, 25, lv_pct(100));
-    lv_obj_set_align(ui_Chart5_Yaxis2, LV_ALIGN_RIGHT_MID);
-    lv_obj_set_x(ui_Chart5_Yaxis2, 25 + lv_obj_get_style_pad_right(ui_Chart5,
-                                                                   LV_PART_MAIN) + lv_obj_get_style_border_width(ui_Chart5, LV_PART_MAIN) + 1);
-    lv_obj_set_style_line_width(ui_Chart5_Yaxis2, 0, LV_PART_MAIN);
-    lv_obj_set_style_line_width(ui_Chart5_Yaxis2, 1, LV_PART_ITEMS);
-    lv_obj_set_style_line_width(ui_Chart5_Yaxis2, 1, LV_PART_INDICATOR);
-    lv_obj_set_style_length(ui_Chart5_Yaxis2, 5, LV_PART_ITEMS);   //minor tick length
-    lv_obj_set_style_length(ui_Chart5_Yaxis2, 13, LV_PART_INDICATOR);   //major tick length
-    lv_scale_set_total_tick_count(ui_Chart5_Yaxis2, (5 > 0 ? 5 - 1 : 0) * 0 + 1);
-    lv_scale_set_major_tick_every(ui_Chart5_Yaxis2, 0 >= 1 ? 0 : 1);
-    lv_scale_set_label_show(ui_Chart5_Yaxis2, false);
+    ui_PHDetailChart_Xaxis = lv_scale_create(ui_PHDetailChart);
+    lv_scale_set_mode(ui_PHDetailChart_Xaxis, LV_SCALE_MODE_HORIZONTAL_BOTTOM);
+    lv_obj_set_size(ui_PHDetailChart_Xaxis, lv_pct(100), 50);
+    lv_obj_set_align(ui_PHDetailChart_Xaxis, LV_ALIGN_BOTTOM_MID);
+    lv_obj_set_y(ui_PHDetailChart_Xaxis, 50 + lv_obj_get_style_pad_bottom(ui_PHDetailChart,
+                                                                          LV_PART_MAIN) + lv_obj_get_style_border_width(ui_PHDetailChart, LV_PART_MAIN));
+    lv_obj_set_style_line_width(ui_PHDetailChart_Xaxis, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_PHDetailChart_Xaxis, 1, LV_PART_ITEMS);   //LVGL-9.1 ticks are thicker by default
+    lv_obj_set_style_line_width(ui_PHDetailChart_Xaxis, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_PHDetailChart_Xaxis, 5, LV_PART_ITEMS);      //minor tick length
+    lv_obj_set_style_length(ui_PHDetailChart_Xaxis, 10, LV_PART_INDICATOR);      //major tick length
+    lv_scale_set_range(ui_PHDetailChart_Xaxis, 0, 13 > 0 ? 13 - 1 : 0);
+    lv_scale_set_total_tick_count(ui_PHDetailChart_Xaxis, (13 > 0 ? 13 - 1 : 0) * 2 + 1);
+    lv_scale_set_major_tick_every(ui_PHDetailChart_Xaxis, 2 >= 1 ? 2 : 1);
+    ui_PHDetailChart_Yaxis1 = lv_scale_create(ui_PHDetailChart);
+    lv_scale_set_mode(ui_PHDetailChart_Yaxis1, LV_SCALE_MODE_VERTICAL_LEFT);
+    lv_obj_set_size(ui_PHDetailChart_Yaxis1, 50, lv_pct(100));
+    lv_obj_set_align(ui_PHDetailChart_Yaxis1, LV_ALIGN_LEFT_MID);
+    lv_obj_set_x(ui_PHDetailChart_Yaxis1, -50 - lv_obj_get_style_pad_left(ui_PHDetailChart,
+                                                                          LV_PART_MAIN) - lv_obj_get_style_border_width(ui_PHDetailChart, LV_PART_MAIN) + 2);
+    lv_obj_set_style_line_width(ui_PHDetailChart_Yaxis1, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_PHDetailChart_Yaxis1, 1, LV_PART_ITEMS);
+    lv_obj_set_style_line_width(ui_PHDetailChart_Yaxis1, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_PHDetailChart_Yaxis1, 5, LV_PART_ITEMS);   //minor tick length
+    lv_obj_set_style_length(ui_PHDetailChart_Yaxis1, 10, LV_PART_INDICATOR);   //major tick length
+    lv_scale_set_range(ui_PHDetailChart_Yaxis1,  0, 14);
+    lv_scale_set_total_tick_count(ui_PHDetailChart_Yaxis1, (5 > 0 ? 5 - 1 : 0) * 2 + 1);
+    lv_scale_set_major_tick_every(ui_PHDetailChart_Yaxis1, 2 >= 1 ? 2 : 1);
+    ui_PHDetailChart_Yaxis2 = lv_scale_create(ui_PHDetailChart);
+    lv_scale_set_mode(ui_PHDetailChart_Yaxis2, LV_SCALE_MODE_VERTICAL_RIGHT);
+    lv_obj_set_size(ui_PHDetailChart_Yaxis2, 25, lv_pct(100));
+    lv_obj_set_align(ui_PHDetailChart_Yaxis2, LV_ALIGN_RIGHT_MID);
+    lv_obj_set_x(ui_PHDetailChart_Yaxis2, 25 + lv_obj_get_style_pad_right(ui_PHDetailChart,
+                                                                          LV_PART_MAIN) + lv_obj_get_style_border_width(ui_PHDetailChart, LV_PART_MAIN) + 1);
+    lv_obj_set_style_line_width(ui_PHDetailChart_Yaxis2, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_PHDetailChart_Yaxis2, 1, LV_PART_ITEMS);
+    lv_obj_set_style_line_width(ui_PHDetailChart_Yaxis2, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_PHDetailChart_Yaxis2, 5, LV_PART_ITEMS);   //minor tick length
+    lv_obj_set_style_length(ui_PHDetailChart_Yaxis2, 13, LV_PART_INDICATOR);   //major tick length
+    lv_scale_set_total_tick_count(ui_PHDetailChart_Yaxis2, (5 > 0 ? 5 - 1 : 0) * 0 + 1);
+    lv_scale_set_major_tick_every(ui_PHDetailChart_Yaxis2, 0 >= 1 ? 0 : 1);
+    lv_scale_set_label_show(ui_PHDetailChart_Yaxis2, false);
 
 
 
     //This workaround (an invisible outline) is needed because without it chart overflow-visible doesn't work in LVGL-9.1
-    lv_obj_set_style_outline_pad(ui_Chart5, LV_MAX3(50, 50, 25),
+    lv_obj_set_style_outline_pad(ui_PHDetailChart, LV_MAX3(50, 50, 25),
                                  LV_PART_MAIN | LV_STATE_DEFAULT);   //workaround for ineffective 'overflow visible' flag
-    lv_obj_set_style_outline_width(ui_Chart5, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
-    ui_Sensor6 = lv_tabview_add_tab(ui_TabView1, "CO2");
+    lv_obj_set_style_outline_width(ui_PHDetailChart, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_Sensor6 = lv_tabview_add_tab(ui_TabView1, "水体浊度");
     lv_obj_set_flex_flow(ui_Sensor6, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(ui_Sensor6, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 
@@ -584,79 +591,80 @@ void ui_DetailPage_screen_init(void)
     lv_obj_set_style_pad_row(ui_Container12, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_column(ui_Container12, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_Label15 = lv_label_create(ui_Container12);
-    lv_obj_set_height(ui_Label15, 20);
-    lv_obj_set_width(ui_Label15, lv_pct(100));
-    lv_obj_set_align(ui_Label15, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_Label15, "当日数据趋势");
-    lv_obj_set_style_text_color(ui_Label15, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_Label15, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_align(ui_Label15, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_Label15, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_DetailLabel5 = lv_label_create(ui_Container12);
+    lv_obj_set_height(ui_DetailLabel5, 20);
+    lv_obj_set_width(ui_DetailLabel5, lv_pct(100));
+    lv_obj_set_align(ui_DetailLabel5, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_DetailLabel5, "当日数据趋势");
+    lv_obj_set_style_text_color(ui_DetailLabel5, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_DetailLabel5, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_align(ui_DetailLabel5, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_DetailLabel5, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_Chart6 = lv_chart_create(ui_Container12);
-    lv_obj_set_width(ui_Chart6, lv_pct(75));
-    lv_obj_set_height(ui_Chart6, lv_pct(80));
-    lv_obj_set_x(ui_Chart6, -1);
-    lv_obj_set_y(ui_Chart6, 0);
-    lv_obj_set_align(ui_Chart6, LV_ALIGN_CENTER);
-    lv_obj_add_flag(ui_Chart6, LV_OBJ_FLAG_OVERFLOW_VISIBLE);     /// Flags
-    lv_obj_remove_flag(ui_Chart6, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_add_flag(ui_Chart6, LV_OBJ_FLAG_OVERFLOW_VISIBLE);      //make scales visible - Should it be forced to True?
-    //lv_obj_remove_flag( ui_Chart6, LV_OBJ_FLAG_SCROLLABLE );    //no chart-zoom in LVGL9 - Shouldn't it be forced to False?
-    lv_chart_set_type(ui_Chart6, LV_CHART_TYPE_LINE);
-    lv_chart_set_point_count(ui_Chart6, 13);
-    lv_chart_set_range(ui_Chart6, LV_CHART_AXIS_PRIMARY_Y, 0, 50000);
+    ui_TurbidityDetailChart = lv_chart_create(ui_Container12);
+    lv_obj_set_width(ui_TurbidityDetailChart, lv_pct(75));
+    lv_obj_set_height(ui_TurbidityDetailChart, lv_pct(80));
+    lv_obj_set_x(ui_TurbidityDetailChart, -1);
+    lv_obj_set_y(ui_TurbidityDetailChart, 0);
+    lv_obj_set_align(ui_TurbidityDetailChart, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_TurbidityDetailChart, LV_OBJ_FLAG_OVERFLOW_VISIBLE);     /// Flags
+    lv_obj_remove_flag(ui_TurbidityDetailChart, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_add_flag(ui_TurbidityDetailChart,
+                    LV_OBJ_FLAG_OVERFLOW_VISIBLE);      //make scales visible - Should it be forced to True?
+    //lv_obj_remove_flag( ui_TurbidityDetailChart, LV_OBJ_FLAG_SCROLLABLE );    //no chart-zoom in LVGL9 - Shouldn't it be forced to False?
+    lv_chart_set_type(ui_TurbidityDetailChart, LV_CHART_TYPE_LINE);
+    lv_chart_set_point_count(ui_TurbidityDetailChart, 25);
+    lv_chart_set_range(ui_TurbidityDetailChart, LV_CHART_AXIS_PRIMARY_Y, 0, 1000);
 
-    ui_Chart6_Xaxis = lv_scale_create(ui_Chart6);
-    lv_scale_set_mode(ui_Chart6_Xaxis, LV_SCALE_MODE_HORIZONTAL_BOTTOM);
-    lv_obj_set_size(ui_Chart6_Xaxis, lv_pct(100), 50);
-    lv_obj_set_align(ui_Chart6_Xaxis, LV_ALIGN_BOTTOM_MID);
-    lv_obj_set_y(ui_Chart6_Xaxis, 50 + lv_obj_get_style_pad_bottom(ui_Chart6,
-                                                                   LV_PART_MAIN) + lv_obj_get_style_border_width(ui_Chart6, LV_PART_MAIN));
-    lv_obj_set_style_line_width(ui_Chart6_Xaxis, 0, LV_PART_MAIN);
-    lv_obj_set_style_line_width(ui_Chart6_Xaxis, 1, LV_PART_ITEMS);   //LVGL-9.1 ticks are thicker by default
-    lv_obj_set_style_line_width(ui_Chart6_Xaxis, 1, LV_PART_INDICATOR);
-    lv_obj_set_style_length(ui_Chart6_Xaxis, 5, LV_PART_ITEMS);      //minor tick length
-    lv_obj_set_style_length(ui_Chart6_Xaxis, 10, LV_PART_INDICATOR);      //major tick length
-    lv_scale_set_range(ui_Chart6_Xaxis, 0, 13 > 0 ? 13 - 1 : 0);
-    lv_scale_set_total_tick_count(ui_Chart6_Xaxis, (13 > 0 ? 13 - 1 : 0) * 2 + 1);
-    lv_scale_set_major_tick_every(ui_Chart6_Xaxis, 2 >= 1 ? 2 : 1);
-    ui_Chart6_Yaxis1 = lv_scale_create(ui_Chart6);
-    lv_scale_set_mode(ui_Chart6_Yaxis1, LV_SCALE_MODE_VERTICAL_LEFT);
-    lv_obj_set_size(ui_Chart6_Yaxis1, 50, lv_pct(100));
-    lv_obj_set_align(ui_Chart6_Yaxis1, LV_ALIGN_LEFT_MID);
-    lv_obj_set_x(ui_Chart6_Yaxis1, -50 - lv_obj_get_style_pad_left(ui_Chart6,
-                                                                   LV_PART_MAIN) - lv_obj_get_style_border_width(ui_Chart6, LV_PART_MAIN) + 2);
-    lv_obj_set_style_line_width(ui_Chart6_Yaxis1, 0, LV_PART_MAIN);
-    lv_obj_set_style_line_width(ui_Chart6_Yaxis1, 1, LV_PART_ITEMS);
-    lv_obj_set_style_line_width(ui_Chart6_Yaxis1, 1, LV_PART_INDICATOR);
-    lv_obj_set_style_length(ui_Chart6_Yaxis1, 5, LV_PART_ITEMS);   //minor tick length
-    lv_obj_set_style_length(ui_Chart6_Yaxis1, 6, LV_PART_INDICATOR);   //major tick length
-    lv_scale_set_range(ui_Chart6_Yaxis1,  0, 50000);
-    lv_scale_set_total_tick_count(ui_Chart6_Yaxis1, (5 > 0 ? 5 - 1 : 0) * 2 + 1);
-    lv_scale_set_major_tick_every(ui_Chart6_Yaxis1, 2 >= 1 ? 2 : 1);
-    ui_Chart6_Yaxis2 = lv_scale_create(ui_Chart6);
-    lv_scale_set_mode(ui_Chart6_Yaxis2, LV_SCALE_MODE_VERTICAL_RIGHT);
-    lv_obj_set_size(ui_Chart6_Yaxis2, 25, lv_pct(100));
-    lv_obj_set_align(ui_Chart6_Yaxis2, LV_ALIGN_RIGHT_MID);
-    lv_obj_set_x(ui_Chart6_Yaxis2, 25 + lv_obj_get_style_pad_right(ui_Chart6,
-                                                                   LV_PART_MAIN) + lv_obj_get_style_border_width(ui_Chart6, LV_PART_MAIN) + 1);
-    lv_obj_set_style_line_width(ui_Chart6_Yaxis2, 0, LV_PART_MAIN);
-    lv_obj_set_style_line_width(ui_Chart6_Yaxis2, 1, LV_PART_ITEMS);
-    lv_obj_set_style_line_width(ui_Chart6_Yaxis2, 1, LV_PART_INDICATOR);
-    lv_obj_set_style_length(ui_Chart6_Yaxis2, 5, LV_PART_ITEMS);   //minor tick length
-    lv_obj_set_style_length(ui_Chart6_Yaxis2, 13, LV_PART_INDICATOR);   //major tick length
-    lv_scale_set_total_tick_count(ui_Chart6_Yaxis2, (5 > 0 ? 5 - 1 : 0) * 0 + 1);
-    lv_scale_set_major_tick_every(ui_Chart6_Yaxis2, 0 >= 1 ? 0 : 1);
-    lv_scale_set_label_show(ui_Chart6_Yaxis2, false);
+    ui_TurbidityDetailChart_Xaxis = lv_scale_create(ui_TurbidityDetailChart);
+    lv_scale_set_mode(ui_TurbidityDetailChart_Xaxis, LV_SCALE_MODE_HORIZONTAL_BOTTOM);
+    lv_obj_set_size(ui_TurbidityDetailChart_Xaxis, lv_pct(100), 50);
+    lv_obj_set_align(ui_TurbidityDetailChart_Xaxis, LV_ALIGN_BOTTOM_MID);
+    lv_obj_set_y(ui_TurbidityDetailChart_Xaxis, 50 + lv_obj_get_style_pad_bottom(ui_TurbidityDetailChart,
+                                                                                 LV_PART_MAIN) + lv_obj_get_style_border_width(ui_TurbidityDetailChart, LV_PART_MAIN));
+    lv_obj_set_style_line_width(ui_TurbidityDetailChart_Xaxis, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_TurbidityDetailChart_Xaxis, 1, LV_PART_ITEMS);   //LVGL-9.1 ticks are thicker by default
+    lv_obj_set_style_line_width(ui_TurbidityDetailChart_Xaxis, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_TurbidityDetailChart_Xaxis, 5, LV_PART_ITEMS);      //minor tick length
+    lv_obj_set_style_length(ui_TurbidityDetailChart_Xaxis, 10, LV_PART_INDICATOR);      //major tick length
+    lv_scale_set_range(ui_TurbidityDetailChart_Xaxis, 0, 13 > 0 ? 13 - 1 : 0);
+    lv_scale_set_total_tick_count(ui_TurbidityDetailChart_Xaxis, (13 > 0 ? 13 - 1 : 0) * 2 + 1);
+    lv_scale_set_major_tick_every(ui_TurbidityDetailChart_Xaxis, 2 >= 1 ? 2 : 1);
+    ui_TurbidityDetailChart_Yaxis1 = lv_scale_create(ui_TurbidityDetailChart);
+    lv_scale_set_mode(ui_TurbidityDetailChart_Yaxis1, LV_SCALE_MODE_VERTICAL_LEFT);
+    lv_obj_set_size(ui_TurbidityDetailChart_Yaxis1, 50, lv_pct(100));
+    lv_obj_set_align(ui_TurbidityDetailChart_Yaxis1, LV_ALIGN_LEFT_MID);
+    lv_obj_set_x(ui_TurbidityDetailChart_Yaxis1, -50 - lv_obj_get_style_pad_left(ui_TurbidityDetailChart,
+                                                                                 LV_PART_MAIN) - lv_obj_get_style_border_width(ui_TurbidityDetailChart, LV_PART_MAIN) + 2);
+    lv_obj_set_style_line_width(ui_TurbidityDetailChart_Yaxis1, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_TurbidityDetailChart_Yaxis1, 1, LV_PART_ITEMS);
+    lv_obj_set_style_line_width(ui_TurbidityDetailChart_Yaxis1, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_TurbidityDetailChart_Yaxis1, 5, LV_PART_ITEMS);   //minor tick length
+    lv_obj_set_style_length(ui_TurbidityDetailChart_Yaxis1, 6, LV_PART_INDICATOR);   //major tick length
+    lv_scale_set_range(ui_TurbidityDetailChart_Yaxis1,  0, 1000);
+    lv_scale_set_total_tick_count(ui_TurbidityDetailChart_Yaxis1, (5 > 0 ? 5 - 1 : 0) * 2 + 1);
+    lv_scale_set_major_tick_every(ui_TurbidityDetailChart_Yaxis1, 2 >= 1 ? 2 : 1);
+    ui_TurbidityDetailChart_Yaxis2 = lv_scale_create(ui_TurbidityDetailChart);
+    lv_scale_set_mode(ui_TurbidityDetailChart_Yaxis2, LV_SCALE_MODE_VERTICAL_RIGHT);
+    lv_obj_set_size(ui_TurbidityDetailChart_Yaxis2, 25, lv_pct(100));
+    lv_obj_set_align(ui_TurbidityDetailChart_Yaxis2, LV_ALIGN_RIGHT_MID);
+    lv_obj_set_x(ui_TurbidityDetailChart_Yaxis2, 25 + lv_obj_get_style_pad_right(ui_TurbidityDetailChart,
+                                                                                 LV_PART_MAIN) + lv_obj_get_style_border_width(ui_TurbidityDetailChart, LV_PART_MAIN) + 1);
+    lv_obj_set_style_line_width(ui_TurbidityDetailChart_Yaxis2, 0, LV_PART_MAIN);
+    lv_obj_set_style_line_width(ui_TurbidityDetailChart_Yaxis2, 1, LV_PART_ITEMS);
+    lv_obj_set_style_line_width(ui_TurbidityDetailChart_Yaxis2, 1, LV_PART_INDICATOR);
+    lv_obj_set_style_length(ui_TurbidityDetailChart_Yaxis2, 5, LV_PART_ITEMS);   //minor tick length
+    lv_obj_set_style_length(ui_TurbidityDetailChart_Yaxis2, 13, LV_PART_INDICATOR);   //major tick length
+    lv_scale_set_total_tick_count(ui_TurbidityDetailChart_Yaxis2, (5 > 0 ? 5 - 1 : 0) * 0 + 1);
+    lv_scale_set_major_tick_every(ui_TurbidityDetailChart_Yaxis2, 0 >= 1 ? 0 : 1);
+    lv_scale_set_label_show(ui_TurbidityDetailChart_Yaxis2, false);
 
 
 
     //This workaround (an invisible outline) is needed because without it chart overflow-visible doesn't work in LVGL-9.1
-    lv_obj_set_style_outline_pad(ui_Chart6, LV_MAX3(50, 50, 25),
+    lv_obj_set_style_outline_pad(ui_TurbidityDetailChart, LV_MAX3(50, 50, 25),
                                  LV_PART_MAIN | LV_STATE_DEFAULT);   //workaround for ineffective 'overflow visible' flag
-    lv_obj_set_style_outline_width(ui_Chart6, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_outline_width(ui_TurbidityDetailChart, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
     ui_DateSelector = lv_obj_create(ui_DetailPageCenterArea);
     lv_obj_remove_style_all(ui_DateSelector);
     lv_obj_set_width(ui_DateSelector, lv_pct(30));

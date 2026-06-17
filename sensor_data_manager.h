@@ -5,7 +5,7 @@
 #include "../sqlite3/sqlite3.h"
 
 #define MAX_SENSORS 6
-#define DATA_POINTS_PER_DAY 13
+#define DATA_POINTS_PER_DAY 25
 #define INVALID_VALUE -1.0f
 
 typedef struct {

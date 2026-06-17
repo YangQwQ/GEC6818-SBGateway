@@ -325,7 +325,7 @@ void ui_SettingPage_screen_init(void)
 
     ui_ContainerCfgSave = lv_obj_create(ui_AgentConfig);
     lv_obj_remove_style_all(ui_ContainerCfgSave);
-    lv_obj_set_height(ui_ContainerCfgSave, 110);
+    lv_obj_set_height(ui_ContainerCfgSave, 85);
     lv_obj_set_width(ui_ContainerCfgSave, lv_pct(100));
     lv_obj_set_align(ui_ContainerCfgSave, LV_ALIGN_CENTER);
     lv_obj_set_flex_flow(ui_ContainerCfgSave, LV_FLEX_FLOW_ROW);

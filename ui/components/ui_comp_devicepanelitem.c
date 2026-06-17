@@ -33,6 +33,8 @@ lv_obj_t * ui_DevicePanelItem_create(lv_obj_t * comp_parent)
     lv_obj_set_height(cui_LabelDeviceName1, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(cui_LabelDeviceName1, LV_ALIGN_CENTER);
     lv_label_set_text(cui_LabelDeviceName1, "设备1");
+    lv_obj_set_style_text_color(cui_LabelDeviceName1, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(cui_LabelDeviceName1, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(cui_LabelDeviceName1, &ui_font_SarasaSmall, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     lv_obj_t * cui_LabelDeviceStat1;
@@ -41,6 +43,8 @@ lv_obj_t * ui_DevicePanelItem_create(lv_obj_t * comp_parent)
     lv_obj_set_height(cui_LabelDeviceStat1, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(cui_LabelDeviceStat1, LV_ALIGN_CENTER);
     lv_label_set_text(cui_LabelDeviceStat1, "离线(999)");
+    lv_obj_set_style_text_color(cui_LabelDeviceStat1, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(cui_LabelDeviceStat1, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(cui_LabelDeviceStat1, &ui_font_SarasaSmall, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     lv_obj_t * cui_BtnGoDevice1;

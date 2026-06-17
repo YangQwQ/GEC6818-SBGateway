@@ -214,6 +214,16 @@ static void ex_custom_style() {
   if (ui_AgentCtrlOptBtn2) {
     lv_obj_add_flag(ui_AgentCtrlOptBtn2, LV_OBJ_FLAG_HIDDEN);
   }
+
+  // === Debug 页面字体修复 ===
+  if (ui_ValueLabel) {
+    lv_obj_set_style_text_font(ui_ValueLabel, font, 0);
+  }
+
+  // Debug 页面传感器下拉框字体
+  if (ui_DropdownSensorType) {
+    lv_obj_set_style_text_font(ui_DropdownSensorType, font, 0);
+  }
 }
 
 /*********************************** MQTT连接管理 ***********************************/

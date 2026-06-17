@@ -68,7 +68,7 @@ lv_init() → lv_io_init() → 加载字体 → ui_init() → ex_custom_style()
 | **REST API** | `tb_rest_api.c/h` | ThingsBoard REST API 客户端，后台拉取传感器遥测数据并存入 SQLite |
 | **HTTP 客户端** | `http_client.c/h` | 支持 HTTP 和 HTTPS（mbedTLS），原生 socket 实现的轻量客户端（无 libcurl 依赖） |
 | **配置管理** | `config_manager.c/h` | 基于 SQLite 的配置读写（config 表 key-value 存储） |
-| **传感器数据** | `sensor_data_manager.c/h` | 传感器历史数据 SQLite 存储和图表数据查询 |
+| **传感器数据** | `sensor_data_manager.c/h` | 传感器历史数据 SQLite 存储（25 点/天，每小时一个槽位），线性插值填充缺失数据 |
 | **时间同步** | `sync_time.c/h` | SNTP 协议的 NTP 时间同步 |
 | **UI 更新队列** | `ui_queue_manager.c/h` | 线程安全的 UI 更新消息队列（后台线程 → LVGL 主线程），支持传感器数据/日志/AI响应/摄像头状态 |
 | **全局类型/声明** | `ui_global.h` | 跨模块共享的类型定义、全局变量和函数声明 |
@@ -93,7 +93,7 @@ LoginPage → MainPage → SettingPage
   - 左侧设备列表和日志
 - **SettingPage**: MQTT 配置、Agent 配置（LLM 供应商选择 + API Key）、网络连通性测试（Ping）
 - **DetailPage**: 6 类传感器按年月日选择的历史数据折线图
-- **DebugPage**: 选择传感器类型、输入模拟值、本地更新或上传云端（长按 MainPage 顶栏 `ui_TopBar2` 进入）
+- **DebugPage**: 选择传感器类型、输入单一模拟值、本地更新或上传云端（长按 MainPage 顶栏 `ui_TopBar2` 进入）
 
 ### 线程安全模型
 
@@ -211,6 +211,10 @@ AI 回复末尾必须包含选项 JSON 块：
 - **mbedTLS**: ARM 静态库位于 `mbedtls/lib/`，头文件位于 `mbedtls/include/`。编译参数 `-DUSE_MBEDTLS`。证书验证当前为 `MBEDTLS_SSL_VERIFY_NONE`（生产环境应启用）。
 - **UI 字体**: 中文渲染依赖 FreeType + `/root/zhunyuan.ttf`。所有动态创建的标签（聊天气泡、选项按钮等）需在代码中手动设置字体。
 - **传感器类型** (sensor_type_t): SENSOR_TEMPERATURE(1)/HUMIDITY(2)/LIGHT(3)/DISSOLVED_OXYGEN(4)/PH(5)/TURBIDITY(6)，对应 ThingsBoard 设备 Sensor1-Sensor6
+- **传感器面板/图表数值范围**（SensorKV 进度条 = TodayChart = DetailChart Y 轴）:
+  - 温度: 0-50 | 湿度: 20-90 | 光照: 0-100 | 溶解氧: 0-50 | PH: 0-14 | 浊度: 0-1000
+- **图表设计**: TodayChart（Tab2）和 DetailChart（DetailPage）统一为 25 个数据点（当日 0 点至次日 0 点，每小时一个槽位）。X 轴刻度范围 0-6，共 25 个 tick（6×4+1），主刻度每 4 个（对应 0h/4h/8h/12h/16h/20h/24h）。图表对象命名: `ui_{Sensor}TodayChart` / `ui_{Sensor}DetailChart`，X/Y 轴对象带 `_Xaxis`/`_Yaxis1`/`_Yaxis2` 后缀
+- **图表数据插值**: 缺失数据点通过 `fill_invalid_values()` 线性插值填充（最近两个有效点之间按比例计算），无有效点时全部置为 0
 - **面板可见性**: `update_sensor_visibility()` 自动隐藏离线且从未收到数据的传感器面板/图表，收到数据后自动显示
 - **ThingsBoard RPC**: 开关控制指令方法名为 `setSwitchState`，参数 `{'id': <1-7>, 'state': <bool>}`
 - **设备命名**: 7 个开关设备名为 `Switch_01` 到 `Switch_07`

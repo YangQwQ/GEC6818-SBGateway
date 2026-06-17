@@ -246,9 +246,10 @@ void update_sensor_data(sensor_type_t sensor_type, float v1, float v2, float v3)
 // ===================================== 图表数据查询 =====================================
 int get_data_index_by_hour(int hour)
 {
-    if (hour == 0 || hour == 1) return 0;
-    else if (hour == 23) return 11;
-    else return hour / 2;
+    // 每小时一个槽位：0→00:00, 1→01:00, ..., 23→23:00
+    // 点 24 留给次日 00:00，不由当日直接填充
+    if (hour >= 0 && hour <= 23) return hour;
+    return 0;
 }
 
 void get_chart_data_for_date(const char *date, sensor_type_t sensor_type,
@@ -274,27 +275,57 @@ void get_chart_data_for_date(const char *date, sensor_type_t sensor_type,
 
 void fill_invalid_values(float *data, int size)
 {
-    int first_valid = -1;
+    // 收集所有有效点的 (index, value)
+    int valid_indices[25]; // DATA_POINTS_PER_DAY
+    float valid_values[25];
+    int valid_count = 0;
+
     for (int i = 0; i < size; i++) {
-        if (data[i] != INVALID_VALUE) { first_valid = i; break; }
-    }
-    if (first_valid == -1) return;
-
-    int last_valid = -1;
-    for (int i = size - 1; i >= 0; i--) {
-        if (data[i] != INVALID_VALUE) { last_valid = i; break; }
+        if (data[i] != INVALID_VALUE) {
+            valid_indices[valid_count] = i;
+            valid_values[valid_count] = data[i];
+            valid_count++;
+        }
     }
 
-    float prev_valid = data[first_valid];
-    for (int i = 0; i < first_valid; i++) data[i] = prev_valid;
-
-    prev_valid = data[first_valid];
-    for (int i = first_valid; i <= last_valid; i++) {
-        if (data[i] != INVALID_VALUE) prev_valid = data[i];
-        else data[i] = prev_valid;
+    // 完全无数据：全部置为 0（垂直掉到 0 点）
+    if (valid_count == 0) {
+        for (int i = 0; i < size; i++) data[i] = 0.0f;
+        return;
     }
 
-    for (int i = last_valid + 1; i < size; i++) data[i] = data[last_valid];
+    // 仅一个有效点：全部设为该值（水平线）
+    if (valid_count == 1) {
+        for (int i = 0; i < size; i++) data[i] = valid_values[0];
+        return;
+    }
+
+    // 线性插值
+    int seg = 0; // 当前区段 [valid_indices[seg], valid_indices[seg+1]]
+    for (int i = 0; i < size; i++) {
+        if (data[i] != INVALID_VALUE) continue; // 已有数据跳过
+
+        // 找到 i 所在的区段
+        if (i < valid_indices[0]) {
+            // 左端外侧 — 外推到第一个有效点
+            data[i] = valid_values[0];
+        } else if (i > valid_indices[valid_count - 1]) {
+            // 右端外侧 — 外推到最后一个有效点
+            data[i] = valid_values[valid_count - 1];
+        } else {
+            // 在两个有效点之间 — 线性插值
+            // 推进 seg 直到 i 落在 [valid_indices[seg], valid_indices[seg+1]] 之间
+            while (seg < valid_count - 1 && i > valid_indices[seg + 1]) seg++;
+
+            int idx_left  = valid_indices[seg];
+            int idx_right = valid_indices[seg + 1];
+            float val_left  = valid_values[seg];
+            float val_right = valid_values[seg + 1];
+
+            float t = (float)(i - idx_left) / (float)(idx_right - idx_left);
+            data[i] = val_left + (val_right - val_left) * t;
+        }
+    }
 }
 
 // ===================================== 日期下拉框 =====================================
