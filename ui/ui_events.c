@@ -1,4 +1,5 @@
 // ui_events.c - UI事件处理模块
+#include "../ai_agent.h"
 #include "../config_manager.h"
 #include "../device_manager.h"
 #include "../mqtt_manager.h"
@@ -8,7 +9,9 @@
 #include <ctype.h>
 #include <pthread.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 
 /*********************************** 宏定义 ***********************************/
@@ -45,6 +48,9 @@ static void save_mqtt_config(void);
 static void start_mqtt_status_timer(void);
 static void stop_mqtt_status_timer(void);
 static void mqtt_status_check_timer_cb(lv_timer_t *timer);
+
+// AI配置
+static void load_agent_config_to_ui(void);
 
 // Ping功能
 static void wait_for_ping_thread(void);
@@ -202,6 +208,7 @@ void LoginConfirmBtnClick(lv_event_t *e) {
     if (verify_user_password(InputUserName, InputPassword)) {
       lv_scr_load_anim(ui_MainPage, LV_SCR_LOAD_ANIM_MOVE_TOP, 300, 0, false);
       load_mqtt_config();
+      load_agent_config_to_ui();
     } else {
       if (find_user_index(InputUserName) == -1) {
         setMessage("帐户不存在");
@@ -312,6 +319,41 @@ static void load_mqtt_config(void) {
   }
 }
 
+// 从 config.db 读取 AI 配置并填回 UI 输入框
+static void load_agent_config_to_ui(void) {
+  if (!config) return;
+
+  char buffer[256];
+
+  // 读 API Key 并填入 LineEdit
+  if (config_read_string(config, "agent_api_key", buffer, sizeof(buffer))
+      && strlen(buffer) > 0) {
+    LINEEDIT_SET_TEXT(ui_ApiKey, buffer);
+  }
+
+  // 读供应商并选中下拉框对应选项
+  if (config_read_string(config, "agent_supplier", buffer, sizeof(buffer))
+      && strlen(buffer) > 0) {
+    // 遍历下拉选项 (选项用 \n 分隔)，找到匹配的索引
+    const char *opts = lv_dropdown_get_options(ui_ModelSupplier);
+    if (opts) {
+      int idx = 0;
+      const char *p = opts;
+      while (*p) {
+        // 提取当前选项
+        const char *end = strchr(p, '\n');
+        int len = end ? (int)(end - p) : (int)strlen(p);
+        if (len > 0 && strncmp(p, buffer, len) == 0 && (int)strlen(buffer) == len) {
+          lv_dropdown_set_selected(ui_ModelSupplier, idx);
+          break;
+        }
+        idx++;
+        if (end) p = end + 1; else break;
+      }
+    }
+  }
+}
+
 static void save_mqtt_config(void) {
   if (!config) {
     add_log("配置管理器未初始化\n");
@@ -406,22 +448,35 @@ void OnConnectMqttBtnClick(lv_event_t *e) {
 
 /*********************************** Agent配置事件 ***********************************/
 void OnAgentCfgSaveBtnClick(lv_event_t *e) {
+  (void)e;
   if (!config) {
-    add_log("配置管理器未初始化\n");
+    add_log("AI配置: 配置管理器未初始化\n");
     return;
   }
 
+  // 保存 API Key
   const char *api_key = LINEEDIT_TEXT(ui_ApiKey);
   config_write_string(config, "agent_api_key", api_key);
 
-  char supplier_buf[32];
+  // 保存供应商
+  char supplier_buf[32] = {0};
   lv_dropdown_get_selected_str(ui_ModelSupplier, supplier_buf, sizeof(supplier_buf));
   config_write_string(config, "agent_supplier", supplier_buf);
 
+  // 根据供应商确定默认模型并保存
+  const char *model = ai_agent_get_model_for_supplier(supplier_buf);
+  config_write_string(config, "agent_model", model);
+
   if (config_save(config)) {
-    add_log("Agent配置保存成功\n");
+    safe_add_log("AI配置已保存: %s / %s\n", supplier_buf, model);
+    // 重新加载 AI Agent 配置
+    ai_agent_load_config(config);
+    // 确认 UI 已同步
+    load_agent_config_to_ui();
+    // 自动连接 AI 生成初始操作选项
+    ai_agent_start_initial();
   } else {
-    add_log("Agent配置保存失败\n");
+    safe_add_log("AI配置保存失败\n");
   }
 }
 
@@ -964,4 +1019,95 @@ void clear_all_charts() {
       lv_chart_refresh(detail_charts[i]);
     }
   }
+}
+
+/*********************************** AI 分析标签页 (Tab3) 回调 ***********************************/
+
+// 后台线程包装 — ai_agent_process_message 需要 const char* 参数
+static void *ai_thread_wrapper(void *arg) {
+    const char *msg = (const char *)arg;
+    ai_agent_process_message(msg);
+    free(arg);
+    return NULL;
+}
+
+void OnAgentCtrlOptBtnClick(lv_event_t *e) {
+  lv_obj_t *btn = lv_event_get_target(e);
+  if (!btn) return;
+
+  // 获取被点击按钮上的标签文本
+  lv_obj_t *label = lv_obj_get_child(btn, 0);
+  if (!label) return;
+
+  const char *selected_text = lv_label_get_text(label);
+  if (!selected_text || strlen(selected_text) == 0) return;
+
+  // 在聊天容器中新建用户消息气泡（和 AI 回复一样累积）
+  if (ui_AgentChatContainer) {
+    // 隐藏初始提示
+    if (ui_ChatBubble && !lv_obj_has_flag(ui_ChatBubble, LV_OBJ_FLAG_HIDDEN)) {
+      lv_obj_add_flag(ui_ChatBubble, LV_OBJ_FLAG_HIDDEN);
+    }
+
+    lv_obj_t *user_label = lv_label_create(ui_AgentChatContainer);
+    lv_label_set_text(user_label, selected_text);
+    lv_obj_set_width(user_label, lv_pct(90));
+    lv_obj_set_style_bg_color(user_label, lv_color_hex(0x3256DC), 0);
+    lv_obj_set_style_text_color(user_label, lv_color_hex(0xFFFFFF), 0);
+    if (font) lv_obj_set_style_text_font(user_label, font, 0);
+    lv_obj_set_style_bg_opa(user_label, LV_OPA_COVER, 0);
+    lv_obj_set_style_pad_all(user_label, 10, 0);
+    lv_obj_set_style_radius(user_label, 8, 0);
+    lv_obj_scroll_to_view(user_label, LV_ANIM_ON);
+  }
+
+  // 如果 AI 繁忙则提示等待
+  if (ai_agent_is_busy()) {
+    safe_add_log("AI: 请等待当前请求完成\n");
+    return;
+  }
+
+  // 创建后台线程发送 AI 请求
+  char *msg_copy = strdup(selected_text);
+  if (!msg_copy) return;
+
+  pthread_t ai_thread;
+  int ret = pthread_create(&ai_thread, NULL, ai_thread_wrapper, msg_copy);
+  if (ret != 0) {
+    free(msg_copy);
+    safe_add_log("AI: 无法创建请求线程\n");
+    return;
+  }
+  pthread_detach(ai_thread);
+
+  safe_add_log("用户: %s\n", selected_text);
+}
+
+/*********************************** 摄像头控制标签页 (Tab4) 回调 ***********************************/
+
+void OnCameraHistoryBtnClick(lv_event_t *e) {
+  (void)e;
+  safe_add_log("摄像头历史: 功能尚未实现\n");
+}
+
+void OnCameraPowerBtnClick(lv_event_t *e) {
+  (void)e;
+  static bool camera_on = true;
+  camera_on = !camera_on;
+  lv_label_set_text(ui_BtnLabel3, camera_on ? "On" : "Off");
+  lv_obj_set_style_bg_color(ui_CameraPowerBtn,
+      camera_on ? lv_color_hex(0x00AA00) : lv_color_hex(0xAA0000),
+      LV_PART_MAIN | LV_STATE_DEFAULT);
+  safe_add_log("摄像头电源: %s\n", camera_on ? "打开" : "关闭");
+}
+
+void OnCameraCaptureBtnClick(lv_event_t *e) {
+  (void)e;
+  time_t now = time(NULL);
+  struct tm *tm_info = localtime(&now);
+  char time_str[32];
+  strftime(time_str, sizeof(time_str), "%m-%d %H:%M", tm_info);
+  lv_label_set_text(ui_CaptureTimeLabel, time_str);
+  lv_image_set_src(ui_ImageSource, &ui_img_place_holder_png);
+  safe_add_log("摄像头捕获: %s\n", time_str);
 }

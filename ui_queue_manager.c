@@ -1,5 +1,6 @@
 // ui_queue_manager.c - UI更新队列管理器
 #include "ui_global.h"
+#include "./ui/ui.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -82,14 +83,17 @@ void safe_device_set_value(sensor_type_t deviceType, int32_t value1, int32_t val
 void safe_add_log(const char *format, ...) {
     ui_update_msg_t msg;
     memset(&msg, 0, sizeof(ui_update_msg_t));
-    
+
     msg.type = UI_UPDATE_LOG_MESSAGE;
-    
+
     va_list args;
     va_start(args, format);
     vsnprintf(msg.log_message, sizeof(msg.log_message), format, args);
     va_end(args);
-    
+
+    // 终端即时输出（线程安全）
+    printf("%s", msg.log_message);
+
     if (!ui_update_queue_push(&msg)) {
         printf("无法将日志消息加入队列: %s\n", msg.log_message);
     }
@@ -116,9 +120,72 @@ void ui_update_queue_process(void) {
                 break;
                 
             case UI_UPDATE_CHART_DATA:
-                // 如果需要更新图表，在这里处理
                 break;
-                
+
+            case UI_UPDATE_AGENT_RESPONSE: {
+                // 隐藏初始提示气泡
+                if (ui_ChatBubble && !lv_obj_has_flag(ui_ChatBubble, LV_OBJ_FLAG_HIDDEN)) {
+                    lv_obj_add_flag(ui_ChatBubble, LV_OBJ_FLAG_HIDDEN);
+                }
+
+                // 创建新的 AI 回复气泡
+                if (ui_AgentChatContainer) {
+                    lv_obj_t *ai_label = lv_label_create(ui_AgentChatContainer);
+                    lv_label_set_text(ai_label, msg.agent_response);
+                    lv_obj_set_width(ai_label, lv_pct(90));
+                    lv_obj_set_style_bg_color(ai_label, lv_color_hex(0x2A4A5C), 0);
+                    lv_obj_set_style_text_color(ai_label, lv_color_hex(0xFFFFFF), 0);
+                    if (font) lv_obj_set_style_text_font(ai_label, font, 0);
+                    lv_obj_set_style_bg_opa(ai_label, LV_OPA_COVER, 0);
+                    lv_obj_set_style_pad_all(ai_label, 10, 0);
+                    lv_obj_set_style_radius(ai_label, 8, 0);
+                    lv_obj_scroll_to_view(ai_label, LV_ANIM_ON);
+                }
+
+                // 动态更新选项按钮
+                if (ui_AgentCtrlContainer) {
+                    // 清除旧按钮
+                    lv_obj_clean(ui_AgentCtrlContainer);
+
+                    lv_obj_t *opt_btns[AI_MAX_OPTIONS] = {0};
+                    int count = msg.agent_option_count;
+                    if (count > AI_MAX_OPTIONS) count = AI_MAX_OPTIONS;
+
+                    for (int i = 0; i < count; i++) {
+                        if (strlen(msg.agent_options[i]) == 0) continue;
+
+                        lv_obj_t *btn = lv_button_create(ui_AgentCtrlContainer);
+                        lv_obj_set_height(btn, 40);
+                        lv_obj_set_width(btn, LV_SIZE_CONTENT);
+                        lv_obj_set_style_pad_hor(btn, 12, 0);
+                        lv_obj_add_flag(btn, LV_OBJ_FLAG_SCROLL_ON_FOCUS);
+                        lv_obj_remove_flag(btn, LV_OBJ_FLAG_SCROLLABLE);
+                        lv_obj_set_style_bg_color(btn, lv_color_hex(0x3256DC), 0);
+                        lv_obj_set_style_bg_opa(btn, LV_OPA_COVER, 0);
+
+                        lv_obj_t *label = lv_label_create(btn);
+                        lv_obj_set_width(label, LV_SIZE_CONTENT);
+                        lv_obj_set_height(label, LV_SIZE_CONTENT);
+                        lv_obj_set_align(label, LV_ALIGN_CENTER);
+                        lv_label_set_text(label, msg.agent_options[i]);
+                        if (font) lv_obj_set_style_text_font(label, font, 0);
+
+                        lv_obj_add_event_cb(btn, ui_event_AgentCtrlOptBtn,
+                                           LV_EVENT_ALL, (void *)(intptr_t)i);
+                        opt_btns[i] = btn;
+                    }
+
+                    // 确保容器可滚动
+                    if (count > 3) {
+                        lv_obj_set_flex_flow(ui_AgentCtrlContainer, LV_FLEX_FLOW_ROW);
+                    }
+                }
+                break;
+            }
+
+            case UI_UPDATE_CAMERA_STATUS:
+                break;
+
             default:
                 printf("未知的UI更新消息类型: %d\n", msg.type);
                 break;

@@ -9,13 +9,16 @@
 #include <unistd.h>
 
 #include "./ui/ui.h"
+#include "ai_agent.h"
 #include "config_manager.h"
 #include "device_manager.h"
+#include "device_registry.h"
+#include "http_client.h"
 #include "mqtt_manager.h"
-#include "rpc_queue_manager.h" // 改为包含RPC队列头文件
+#include "rpc_queue_manager.h"
 #include "sensor_data_manager.h"
 #include "sync_time.h"
-#include "tb_rest_api.h" // 新增
+#include "tb_rest_api.h"
 
 /*********************************** 宏定义 ***********************************/
 #define RPC_QUEUE_SIZE 10
@@ -57,16 +60,9 @@ void add_log(const char *format, ...) {
   char buffer[LOG_BUFFER_SIZE];
   va_list args;
   va_start(args, format);
-  int len = vsnprintf(buffer, LOG_BUFFER_SIZE, format, args);
+  vsnprintf(buffer, LOG_BUFFER_SIZE, format, args);
   va_end(args);
-
-  // if (len > 0 && buffer[len - 1] != '\n' && len < LOG_BUFFER_SIZE - 1) {
-  //   buffer[len] = '\n';
-  //   buffer[len + 1] = '\0';
-  // }
-
-  lv_textarea_set_cursor_pos(ui_LogDisplayer, LV_TEXTAREA_CURSOR_LAST);
-  lv_textarea_add_text(ui_LogDisplayer, buffer);
+  safe_add_log("%s", buffer);
 }
 
 static void update_mqtt_status_display(void) {
@@ -164,13 +160,59 @@ static void ex_custom_style() {
     lv_obj_add_event_cb(ui_TopBar2, on_topbar_long_press, LV_EVENT_ALL, NULL);
   }
 
-  lv_obj_t *infoLabels[7] = {ui_LabelInfoPump, ui_LabelInfoFertilizer, ui_LabelInfoPesticide, ui_LabelInfoLight, ui_LabelInfoCurlDoor, ui_LabelInfoDustDown, ui_LabelInfoCO2};
+  // 旧的 infoLabels 已在 UI 重构中移除，保留注释以便后续恢复
+  // lv_obj_t *infoLabels[7] = {ui_LabelInfoPump, ui_LabelInfoFertilizer, ui_LabelInfoPesticide, ui_LabelInfoLight, ui_LabelInfoCurlDoor, ui_LabelInfoDustDown, ui_LabelInfoCO2};
+  // for (int i = 0; i < 7; i++) { ... }
 
-  for (int i = 0; i < 7; i++) {
-    if (infoLabels[i]) {
-      lv_obj_set_style_text_font(infoLabels[i], font, 0);
-      lv_label_set_text(infoLabels[i], "设备描述");
+  // === AI 分析标签页 (Tab3) 字体修复 ===
+  if (ui_ChatBubble) {
+    lv_obj_set_style_text_font(ui_ChatBubble, font, 0);
+  }
+
+  if (ui_ResponseBubble) {
+    lv_obj_set_style_text_font(ui_ResponseBubble, font, 0);
+  }
+
+  // 选项按钮标签 (Opt1~3)
+  lv_obj_t *optLabels[3] = {ui_BtnLabel6, ui_BtnLabel4, ui_BtnLabel5};
+  for (int i = 0; i < 3; i++) {
+    if (optLabels[i]) {
+      lv_obj_set_style_text_font(optLabels[i], font, 0);
     }
+  }
+
+  // === 摄像控制标签页 (Tab4) 字体修复 ===
+  if (ui_CaptureTimeLabel) {
+    lv_obj_set_style_text_font(ui_CaptureTimeLabel, font, 0);
+  }
+
+  if (ui_DeviceNumLabel) {
+    lv_obj_set_style_text_font(ui_DeviceNumLabel, font, 0);
+  }
+
+  // 摄像头按钮标签
+  lv_obj_t *camLabels[3] = {ui_BtnLabel1, ui_BtnLabel2, ui_BtnLabel3};
+  for (int i = 0; i < 3; i++) {
+    if (camLabels[i]) {
+      lv_obj_set_style_text_font(camLabels[i], font, 0);
+    }
+  }
+
+  // 更新 AI 供应商下拉选项（6 个，覆盖 SquareLine 默认的 3 个）
+  if (ui_ModelSupplier) {
+    lv_dropdown_set_options(ui_ModelSupplier,
+        "DeepSeek\nDouBao\nChatGPT\nMoonshot\nZhipu\nQwen");
+  }
+
+  // AI 分析页初始状态：显示一个"打个招呼"按钮，隐藏多余按钮
+  if (ui_BtnLabel6) {
+    lv_label_set_text(ui_BtnLabel6, "打个招呼");
+  }
+  if (ui_AgentCtrlOptBtn1) {
+    lv_obj_add_flag(ui_AgentCtrlOptBtn1, LV_OBJ_FLAG_HIDDEN);
+  }
+  if (ui_AgentCtrlOptBtn2) {
+    lv_obj_add_flag(ui_AgentCtrlOptBtn2, LV_OBJ_FLAG_HIDDEN);
   }
 }
 
@@ -221,11 +263,9 @@ static void delayed_send_initial_states(lv_timer_t *timer) {
 
   already_sent = true;
 
-  lv_obj_t *tab_switches[7] = {ui_Tab4Switch1, ui_Tab4Switch2, ui_Tab4Switch3, ui_Tab4Switch4, ui_Tab4Switch5, ui_Tab4Switch6, ui_Tab4Switch7};
-
-  // 添加延迟发送，避免一次性发送太多消息
+  // 使用内部开关状态（UI 开关对象在重构中已移除）
   for (int i = 0; i < 7; i++) {
-    bool state = lv_obj_has_state(tab_switches[i], LV_STATE_CHECKED);
+    bool state = rpc_get_switch_state(i + 1);
     char device_name[32];
     snprintf(device_name, sizeof(device_name), "Switch_%02d", i + 1);
 
@@ -235,7 +275,6 @@ static void delayed_send_initial_states(lv_timer_t *timer) {
       printf("发送开关%d状态失败\n", i + 1);
     }
 
-    // 增加间隔时间，避免服务器断开连接
     usleep(500000); // 500ms间隔
   }
 
@@ -250,12 +289,10 @@ static void mqtt_heartbeat_callback(lv_timer_t *timer) {
   if (!mqtt_is_connected())
     return;
 
-  // 改为每60秒上报一次所有开关状态，减少服务器压力
+  // 每60秒上报一次所有开关状态
   if (counter % 60 == 0) {
-    lv_obj_t *tab_switches[7] = {ui_Tab4Switch1, ui_Tab4Switch2, ui_Tab4Switch3, ui_Tab4Switch4, ui_Tab4Switch5, ui_Tab4Switch6, ui_Tab4Switch7};
-
     for (int i = 0; i < 7; i++) {
-      bool state = lv_obj_has_state(tab_switches[i], LV_STATE_CHECKED);
+      bool state = rpc_get_switch_state(i + 1);
       char device_name[32];
       snprintf(device_name, sizeof(device_name), "Switch_%02d", i + 1);
 
@@ -473,6 +510,15 @@ int main(void) {
   device_init();
   update_sensor_visibility(); // 初始化传感器面板可见性
 
+  // 初始化 HTTPS 支持 (mbedTLS)
+  http_client_global_init();
+
+  // 初始化设备注册表
+  dev_reg_init();
+
+  // 初始化 AI Agent
+  ai_agent_init(config);
+
   printf("进入主循环...\n");
   add_log("系统启动完成，进入主循环\n");
 
@@ -486,6 +532,7 @@ int main(void) {
   }
 
   // 清理
+  http_client_global_cleanup();
   printf("系统退出，清理资源...\n");
   cleanup_time_sync();
   mqtt_cleanup();

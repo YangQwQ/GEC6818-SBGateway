@@ -4,7 +4,7 @@
 // Project name: setting
 
 #include "../ui.h"
-#include <stdio.h>
+
 
 // COMPONENT SensorKV
 
@@ -32,7 +32,7 @@ lv_obj_t * ui_SensorKV_create(lv_obj_t * comp_parent)
     lv_obj_set_style_text_color(cui_KeyLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(cui_KeyLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_align(cui_KeyLabel, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(cui_KeyLabel, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(cui_KeyLabel, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     lv_obj_t * cui_ValueBar;
     cui_ValueBar = lv_bar_create(cui_SensorKV);
@@ -66,70 +66,6 @@ lv_obj_t * ui_SensorKV_create(lv_obj_t * comp_parent)
     lv_obj_add_event_cb(cui_SensorKV, get_component_child_event_cb, LV_EVENT_GET_COMP_CHILD, children);
     lv_obj_add_event_cb(cui_SensorKV, del_component_child_event_cb, LV_EVENT_DELETE, children);
     ui_comp_SensorKV_create_hook(cui_SensorKV);
-
-    // 设置初始颜色
-    int32_t init_val = lv_bar_get_value(cui_ValueBar);
-    int32_t init_min = lv_bar_get_min_value(cui_ValueBar);
-    int32_t init_max = lv_bar_get_max_value(cui_ValueBar);
-    int32_t init_range = init_max - init_min;
-    if (init_range > 0) {
-        int32_t init_pct = (init_val - init_min) * 100 / init_range;
-        if (init_pct < 0) init_pct = 0;
-        if (init_pct > 100) init_pct = 100;
-        uint16_t init_h = (uint16_t)(120 - (init_pct * 120 / 100));
-        lv_color_t init_color = lv_color_hsv_to_rgb(init_h, 100, 75);
-        lv_obj_set_style_bg_color(cui_ValueBar, init_color, LV_PART_INDICATOR);
-    }
-
     return cui_SensorKV;
-}
-
-// 按比例更新 bar 颜色
-static void sensorkv_update_bar_color(lv_obj_t * bar, int32_t value)
-{
-    int32_t min = lv_bar_get_min_value(bar);
-    int32_t max = lv_bar_get_max_value(bar);
-    int32_t range = max - min;
-    if (range > 0) {
-        int32_t percent = (value - min) * 100 / range;
-        if (percent < 0) percent = 0;
-        if (percent > 100) percent = 100;
-        uint16_t h = (uint16_t)(120 - (percent * 120 / 100));
-        lv_color_t color = lv_color_hsv_to_rgb(h, 100, 75);
-        lv_obj_set_style_bg_color(bar, color, LV_PART_INDICATOR);
-    }
-}
-
-void ui_SensorKV_set_key(lv_obj_t * sensorkv, const char * key)
-{
-    if (!sensorkv || !key) return;
-    lv_obj_t * label = ui_comp_get_child(sensorkv, UI_COMP_SENSORKV_KEYLABEL);
-    if (label) lv_label_set_text(label, key);
-}
-
-void ui_SensorKV_set_range(lv_obj_t * sensorkv, int32_t min, int32_t max)
-{
-    if (!sensorkv) return;
-    lv_obj_t * bar = ui_comp_get_child(sensorkv, UI_COMP_SENSORKV_VALUEBAR);
-    if (bar) lv_bar_set_range(bar, min, max);
-}
-
-void ui_SensorKV_set_value(lv_obj_t * sensorkv, int32_t value)
-{
-    if (!sensorkv) return;
-
-    lv_obj_t * bar = ui_comp_get_child(sensorkv, UI_COMP_SENSORKV_VALUEBAR);
-    lv_obj_t * label = ui_comp_get_child(sensorkv, UI_COMP_SENSORKV_VALUELABEL);
-
-    if (bar) {
-        lv_bar_set_value(bar, value, LV_ANIM_ON);
-        sensorkv_update_bar_color(bar, value);
-    }
-
-    if (label) {
-        char buf[16];
-        snprintf(buf, sizeof(buf), "%d", value);
-        lv_label_set_text(label, buf);
-    }
 }
 

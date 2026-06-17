@@ -1,9 +1,13 @@
-// http_client.h - 轻量级HTTP客户端（无需curl）
+// http_client.h - 轻量级HTTP/HTTPS客户端
 #ifndef HTTP_CLIENT_H
 #define HTTP_CLIENT_H
 
 #include <stdbool.h>
 #include <stddef.h>
+
+// mbedTLS 全局初始化（程序启动时调用一次）
+bool http_client_global_init(void);
+void http_client_global_cleanup(void);
 
 // HTTP响应结构
 typedef struct {

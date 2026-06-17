@@ -51,7 +51,7 @@ void ui_DetailPage_screen_init(void)
     lv_label_set_text(ui_Label7, "传感器详情");
     lv_obj_set_style_text_color(ui_Label7, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_Label7, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_Label7, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_Label7, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_BackBtn1 = lv_button_create(ui_TopBar5);
     lv_obj_set_width(ui_BackBtn1, lv_pct(10));
@@ -81,7 +81,7 @@ void ui_DetailPage_screen_init(void)
     lv_obj_set_style_text_color(ui_LoginSwitchBtnLabel2, lv_color_hex(0xF8FFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_LoginSwitchBtnLabel2, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_align(ui_LoginSwitchBtnLabel2, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_LoginSwitchBtnLabel2, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_LoginSwitchBtnLabel2, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_DetailPageCenterArea = lv_obj_create(ui_DetailPage);
     lv_obj_remove_style_all(ui_DetailPageCenterArea);
@@ -118,7 +118,7 @@ void ui_DetailPage_screen_init(void)
                                            LV_STYLE_TEXT_COLOR, _ui_theme_color_White);
     ui_object_set_themeable_style_property(lv_tabview_get_tab_bar(ui_TabView1),  LV_PART_MAIN | LV_STATE_DEFAULT,
                                            LV_STYLE_TEXT_OPA, _ui_theme_alpha_White);
-    lv_obj_set_style_text_font(lv_tabview_get_tab_bar(ui_TabView1), &ui_font_Maple,  LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(lv_tabview_get_tab_bar(ui_TabView1), &ui_font_Sarasa,  LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_radius(lv_tabview_get_tab_bar(ui_TabView1), 10,  LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_color(lv_tabview_get_tab_bar(ui_TabView1), lv_color_hex(0x6359FB),
                               LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -152,7 +152,7 @@ void ui_DetailPage_screen_init(void)
     lv_obj_set_style_text_color(ui_Label9, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_Label9, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_align(ui_Label9, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_Label9, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_Label9, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_Chart1 = lv_chart_create(ui_Container4);
     lv_obj_set_width(ui_Chart1, lv_pct(75));
@@ -239,7 +239,7 @@ void ui_DetailPage_screen_init(void)
     lv_obj_set_style_text_color(ui_Label12, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_Label12, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_align(ui_Label12, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_Label12, &lv_font_montserrat_8, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_Label12, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_Chart2 = lv_chart_create(ui_Container8);
     lv_obj_set_width(ui_Chart2, lv_pct(75));
@@ -327,7 +327,7 @@ void ui_DetailPage_screen_init(void)
     lv_obj_set_style_text_color(ui_Label10, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_Label10, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_align(ui_Label10, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_Label10, &lv_font_montserrat_8, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_Label10, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_Chart3 = lv_chart_create(ui_Container6);
     lv_obj_set_width(ui_Chart3, lv_pct(75));
@@ -416,7 +416,7 @@ void ui_DetailPage_screen_init(void)
     lv_obj_set_style_text_color(ui_Label13, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_Label13, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_align(ui_Label13, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_Label13, &lv_font_montserrat_8, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_Label13, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_Chart4 = lv_chart_create(ui_Container9);
     lv_obj_set_width(ui_Chart4, lv_pct(75));
@@ -504,7 +504,7 @@ void ui_DetailPage_screen_init(void)
     lv_obj_set_style_text_color(ui_Label14, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_Label14, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_align(ui_Label14, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_Label14, &lv_font_montserrat_8, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_Label14, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_Chart5 = lv_chart_create(ui_Container11);
     lv_obj_set_width(ui_Chart5, lv_pct(75));
@@ -592,7 +592,7 @@ void ui_DetailPage_screen_init(void)
     lv_obj_set_style_text_color(ui_Label15, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_Label15, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_align(ui_Label15, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_Label15, &lv_font_montserrat_8, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_Label15, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_Chart6 = lv_chart_create(ui_Container12);
     lv_obj_set_width(ui_Chart6, lv_pct(75));
@@ -683,7 +683,7 @@ void ui_DetailPage_screen_init(void)
     lv_obj_set_style_text_color(ui_Label16, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_Label16, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_align(ui_Label16, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_Label16, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_Label16, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_DropdownYear = lv_dropdown_create(ui_DateSelector);
     lv_obj_set_width(ui_DropdownYear, 150);
@@ -705,7 +705,7 @@ void ui_DetailPage_screen_init(void)
     lv_obj_set_style_text_color(ui_Label17, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_Label17, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_align(ui_Label17, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_Label17, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_Label17, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_DropdownMonth = lv_dropdown_create(ui_DateSelector);
     lv_obj_set_width(ui_DropdownMonth, 150);
@@ -727,7 +727,7 @@ void ui_DetailPage_screen_init(void)
     lv_obj_set_style_text_color(ui_Label18, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_Label18, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_align(ui_Label18, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_Label18, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_Label18, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_DropdownDay = lv_dropdown_create(ui_DateSelector);
     lv_obj_set_width(ui_DropdownDay, 150);

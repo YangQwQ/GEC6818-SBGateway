@@ -52,7 +52,7 @@ lv_obj_t * ui_LineEdit_create(lv_obj_t * comp_parent)
     lv_obj_set_style_text_color(cui_Desc, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(cui_Desc, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_align(cui_Desc, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(cui_Desc, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(cui_Desc, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     lv_obj_t * cui_TextInput;
     cui_TextInput = lv_textarea_create(cui_LineEdit);

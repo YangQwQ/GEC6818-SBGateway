@@ -20,13 +20,6 @@ extern "C" {
 #define _UI_COMP_SENSORKV_NUM 4
 lv_obj_t * ui_SensorKV_create(lv_obj_t * comp_parent);
 
-// 辅助函数：设置标签文本
-void ui_SensorKV_set_key(lv_obj_t * sensorkv, const char * key);
-// 辅助函数：设置进度条范围
-void ui_SensorKV_set_range(lv_obj_t * sensorkv, int32_t min, int32_t max);
-// 辅助函数：设置值（同时更新进度条、标签和颜色）
-void ui_SensorKV_set_value(lv_obj_t * sensorkv, int32_t value);
-
 #ifdef __cplusplus
 } /*extern "C"*/
 #endif

@@ -16,6 +16,9 @@ int queue_tail = 0;
 pthread_mutex_t queue_mutex = PTHREAD_MUTEX_INITIALIZER;
 volatile bool is_rpc_updating = false;
 
+// 内部开关状态跟踪（UI 开关对象可能在重构中被移除，使用内部状态兜底）
+static bool g_switch_states[7] = {false};
+
 /*********************************** RPC队列管理 ***********************************/
 bool enqueue_rpc_message(int switch_id, bool state) {
     pthread_mutex_lock(&queue_mutex);
@@ -76,19 +79,15 @@ void update_switch_by_rpc(int switch_id, bool state) {
     // 标记为RPC更新中
     is_rpc_updating = true;
 
-    // 获取对应开关对象
+    // 更新内部状态（UI 开关对象可能在重构中不可用，内部状态始终可靠）
     int index = switch_id - 1;
+    g_switch_states[index] = state;
 
-    // Tab4中的开关
-    lv_obj_t *tab_switches[7] = {ui_Tab4Switch1, ui_Tab4Switch2, ui_Tab4Switch3, ui_Tab4Switch4,
-                                 ui_Tab4Switch5, ui_Tab4Switch6, ui_Tab4Switch7};
-
-    // 更新开关状态
-    if (state) {
-        lv_obj_add_state(tab_switches[index], LV_STATE_CHECKED);
-    } else {
-        lv_obj_clear_state(tab_switches[index], LV_STATE_CHECKED);
-    }
+    // Tab4 开关 — UI 重构后可能为 NULL，添加保护
+    // lv_obj_t *tab_switches[7] = {ui_Tab4Switch1, ..., ui_Tab4Switch7};
+    // 当前 UI 开关对象不可用，仅更新内部状态
+    printf("RPC: Switch_%02d 内部状态更新为 %s (UI开关暂不可用)\n",
+           switch_id, state ? "开" : "关");
 
     // 创建定时器来重置RPC标志
     lv_timer_t *reset_timer = lv_timer_create(reset_rpc_flag, 50, NULL);
@@ -97,7 +96,7 @@ void update_switch_by_rpc(int switch_id, bool state) {
     char log_msg[100];
     snprintf(log_msg, sizeof(log_msg), "RPC控制: Switch_%02d -> %s\n", switch_id, state ? "开" : "关");
     printf("%s", log_msg);
-    
+
     // 使用安全的方式添加日志
     ui_update_msg_t msg;
     memset(&msg, 0, sizeof(ui_update_msg_t));
@@ -195,6 +194,8 @@ void switch_sync_event_handler(lv_event_t *e) {
 
     // 获取被操作的开关对象
     lv_obj_t *target_switch = lv_event_get_target(e);
+    if (!target_switch) return;
+
     bool is_on = lv_obj_has_state(target_switch, LV_STATE_CHECKED);
 
     // 获取兄弟开关对象（用户数据）
@@ -209,25 +210,49 @@ void switch_sync_event_handler(lv_event_t *e) {
         }
     }
 
-    // 找出是哪个开关被操作了
-    lv_obj_t *tab_switches[7] = {ui_Tab4Switch1, ui_Tab4Switch2, ui_Tab4Switch3, ui_Tab4Switch4,
-                                 ui_Tab4Switch5, ui_Tab4Switch6, ui_Tab4Switch7};
-
+    // Tab4 开关对象在 UI 重构中已移除，无法通过对象比较确定开关 ID。
+    // 同步内部状态：遍历查找匹配的开关索引
+    // lv_obj_t *tab_switches[7] = {ui_Tab4Switch1, ..., ui_Tab4Switch7};
+    // 目前 UI 开关不可用，仅依赖内部状态
     for (int i = 0; i < 7; i++) {
-        if (target_switch == tab_switches[i]) {
-            // 使用统一的Switch_XX格式
-            char device_name[32];
-            snprintf(device_name, sizeof(device_name), "Switch_%02d", i + 1);
-            
-            // 这里需要调用MQTT发布函数，但为了简化先注释
-            if (mqtt_publish_switch_attribute(device_name, is_on)) {
-                printf("上报状态: %s -> %s\n", device_name, is_on ? "开" : "关");
-            } else {
-                printf("上报失败: %s -> %s\n", device_name, is_on ? "开" : "关");
-            }
-            break;
+        // 更新内部状态以匹配 UI 开关状态
+        g_switch_states[i] = false; // 无法匹配 UI 对象，重置为默认
+    }
+
+    // 通过用户数据获取开关索引（如果设置了的话）
+    int switch_index = (int)(intptr_t)lv_event_get_user_data(e);
+    if (switch_index >= 1 && switch_index <= 7) {
+        g_switch_states[switch_index - 1] = is_on;
+        char device_name[32];
+        snprintf(device_name, sizeof(device_name), "Switch_%02d", switch_index);
+
+        if (mqtt_publish_switch_attribute(device_name, is_on)) {
+            printf("上报状态: %s -> %s\n", device_name, is_on ? "开" : "关");
+        } else {
+            printf("上报失败: %s -> %s\n", device_name, is_on ? "开" : "关");
         }
     }
+}
+
+// 获取开关状态（供 device_registry 等模块查询）
+bool rpc_get_switch_state(int switch_id) {
+    if (switch_id < 1 || switch_id > 7) return false;
+    return g_switch_states[switch_id - 1];
+}
+
+// 获取所有开关状态 JSON
+int rpc_get_all_switches_json(char *out, size_t out_size) {
+    int pos = 0;
+    pos += snprintf(out + pos, out_size - pos, "{");
+    for (int i = 0; i < 7; i++) {
+        char name[16];
+        snprintf(name, sizeof(name), "Switch_%02d", i + 1);
+        pos += snprintf(out + pos, out_size - pos, "%s\"%s\":%s",
+                        i > 0 ? "," : "", name,
+                        g_switch_states[i] ? "true" : "false");
+    }
+    pos += snprintf(out + pos, out_size - pos, "}");
+    return pos;
 }
 
 void reset_rpc_flag(lv_timer_t *timer) {

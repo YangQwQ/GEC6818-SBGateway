@@ -1,4 +1,4 @@
-// http_client.c - 修复版，正确处理HTTP响应
+// http_client.c - 支持 HTTP 和 HTTPS (mbedTLS)
 #include "http_client.h"
 #include <arpa/inet.h>
 #include <ctype.h>
@@ -13,7 +13,16 @@
 #include <sys/time.h>
 #include <unistd.h>
 
-#define MAX_HEADER_SIZE 4096
+#ifdef USE_MBEDTLS
+#include <mbedtls/ssl.h>
+#include <mbedtls/net_sockets.h>
+#include <mbedtls/error.h>
+#include <mbedtls/ctr_drbg.h>
+#include <mbedtls/entropy.h>
+#include <mbedtls/debug.h>
+#endif
+
+#define MAX_HEADER_SIZE 8192
 #define MAX_RESPONSE_SIZE 1048576 // 1MB
 
 // 解析URL
@@ -21,7 +30,47 @@ typedef struct {
   char host[256];
   int port;
   char path[1024];
+  bool is_https;
 } url_parts_t;
+
+#ifdef USE_MBEDTLS
+// mbedTLS 全局上下文
+static mbedtls_entropy_context  g_mbedtls_entropy;
+static mbedtls_ctr_drbg_context g_mbedtls_ctr_drbg;
+static bool g_mbedtls_ready = false;
+
+bool http_client_global_init(void) {
+    if (g_mbedtls_ready) return true;
+
+    mbedtls_entropy_init(&g_mbedtls_entropy);
+    mbedtls_ctr_drbg_init(&g_mbedtls_ctr_drbg);
+
+    const char *pers = "sb_gateway_http";
+    if (mbedtls_ctr_drbg_seed(&g_mbedtls_ctr_drbg, mbedtls_entropy_func,
+                              &g_mbedtls_entropy,
+                              (const unsigned char *)pers, strlen(pers)) != 0) {
+        printf("mbedTLS: ctr_drbg 种子初始化失败\n");
+        return false;
+    }
+
+    g_mbedtls_ready = true;
+    printf("mbedTLS 全局上下文初始化成功\n");
+    return true;
+}
+
+void http_client_global_cleanup(void) {
+    if (!g_mbedtls_ready) return;
+    mbedtls_ctr_drbg_free(&g_mbedtls_ctr_drbg);
+    mbedtls_entropy_free(&g_mbedtls_entropy);
+    g_mbedtls_ready = false;
+}
+#else
+bool http_client_global_init(void) {
+    printf("HTTP客户端: 未编译HTTPS支持\n");
+    return true;
+}
+void http_client_global_cleanup(void) {}
+#endif
 
 // 跳过空白字符
 static char *skip_whitespace(char *str) {
@@ -88,14 +137,20 @@ static char *parse_chunked_response(char *response, size_t response_size, size_t
 }
 
 static bool parse_url(const char *url, url_parts_t *parts) {
-  // 格式: http://host:port/path
+  // 格式: http(s)://host:port/path
   const char *p = url;
 
-  // 跳过 http://
-  if (strncmp(p, "http://", 7) == 0) {
+  memset(parts, 0, sizeof(*parts));
+
+  // 检查协议
+  if (strncmp(p, "https://", 8) == 0) {
+    parts->is_https = true;
+    p += 8;
+  } else if (strncmp(p, "http://", 7) == 0) {
+    parts->is_https = false;
     p += 7;
-  } else if (strncmp(p, "https://", 8) == 0) {
-    printf("不支持HTTPS\n");
+  } else {
+    printf("不支持的协议\n");
     return false;
   }
 
@@ -110,7 +165,7 @@ static bool parse_url(const char *url, url_parts_t *parts) {
   if (colon && colon < slash) {
     // 有端口号
     int host_len = colon - p;
-    if (host_len >= sizeof(parts->host)) {
+    if (host_len >= (int)sizeof(parts->host)) {
       printf("主机名太长\n");
       return false;
     }
@@ -120,16 +175,16 @@ static bool parse_url(const char *url, url_parts_t *parts) {
     parts->port = atoi(colon + 1);
     p = slash;
   } else {
-    // 没有端口号，使用默认80
+    // 没有端口号，使用默认端口
     int host_len = slash - p;
-    if (host_len >= sizeof(parts->host)) {
+    if (host_len >= (int)sizeof(parts->host)) {
       printf("主机名太长\n");
       return false;
     }
     strncpy(parts->host, p, host_len);
     parts->host[host_len] = '\0';
 
-    parts->port = 80;
+    parts->port = parts->is_https ? 443 : 80;
     p = slash;
   }
 
@@ -202,6 +257,233 @@ static int connect_to_host(const char *host, int port, int timeout_sec) {
   return sockfd;
 }
 
+#ifdef USE_MBEDTLS
+// HTTPS 请求 — 使用 mbedTLS SSL
+static http_response_t *https_request(http_method_t method, const url_parts_t *parts,
+                                       const char *headers, const char *body, int timeout_sec) {
+    mbedtls_net_context server_fd;
+    mbedtls_ssl_context ssl;
+    mbedtls_ssl_config conf;
+    char request[MAX_HEADER_SIZE];
+    char *response_buffer = NULL;
+    size_t response_size = 0;
+    size_t response_capacity = 8192;
+    http_response_t *response = NULL;
+    bool chunked_encoding = false;
+    int content_length = -1;
+    int ret;
+
+    if (!g_mbedtls_ready) {
+        printf("mbedTLS 未初始化\n");
+        return NULL;
+    }
+
+    mbedtls_net_init(&server_fd);
+    mbedtls_ssl_init(&ssl);
+    mbedtls_ssl_config_init(&conf);
+
+    // 连接服务器
+    char port_str[16];
+    snprintf(port_str, sizeof(port_str), "%d", parts->port);
+    ret = mbedtls_net_connect(&server_fd, parts->host, port_str, MBEDTLS_NET_PROTO_TCP);
+    if (ret != 0) {
+        printf("HTTPS 连接 %s:%s 失败: %d\n", parts->host, port_str, ret);
+        goto cleanup_ssl;
+    }
+
+    // 设置接收超时
+    mbedtls_net_set_block(&server_fd);
+    // 由于 mbedTLS net 层不支持直接设置超时，在 socket fd 上设置
+    {
+        struct timeval tv;
+        tv.tv_sec = timeout_sec;
+        tv.tv_usec = 0;
+        setsockopt(server_fd.fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
+        setsockopt(server_fd.fd, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof(tv));
+    }
+
+    // SSL 配置
+    ret = mbedtls_ssl_config_defaults(&conf,
+                MBEDTLS_SSL_IS_CLIENT,
+                MBEDTLS_SSL_TRANSPORT_STREAM,
+                MBEDTLS_SSL_PRESET_DEFAULT);
+    if (ret != 0) {
+        printf("SSL 配置默认值失败: %d\n", ret);
+        goto cleanup_ssl;
+    }
+
+    // 跳过证书验证（生产环境应启用）
+    mbedtls_ssl_conf_authmode(&conf, MBEDTLS_SSL_VERIFY_NONE);
+    mbedtls_ssl_conf_rng(&conf, mbedtls_ctr_drbg_random, &g_mbedtls_ctr_drbg);
+
+    ret = mbedtls_ssl_setup(&ssl, &conf);
+    if (ret != 0) {
+        printf("SSL setup 失败: %d\n", ret);
+        goto cleanup_ssl;
+    }
+
+    ret = mbedtls_ssl_set_hostname(&ssl, parts->host);
+    if (ret != 0) {
+        printf("SSL set_hostname 失败: %d\n", ret);
+        goto cleanup_ssl;
+    }
+
+    mbedtls_ssl_set_bio(&ssl, &server_fd, mbedtls_net_send, mbedtls_net_recv, NULL);
+
+    // SSL 握手
+    while ((ret = mbedtls_ssl_handshake(&ssl)) != 0) {
+        if (ret != MBEDTLS_ERR_SSL_WANT_READ && ret != MBEDTLS_ERR_SSL_WANT_WRITE) {
+            char err_buf[256];
+            mbedtls_strerror(ret, err_buf, sizeof(err_buf));
+            printf("SSL 握手失败: %s\n", err_buf);
+            goto cleanup_ssl;
+        }
+    }
+
+    // 构建 HTTP 请求
+    const char *method_str = method_to_string(method);
+    int len = snprintf(request, sizeof(request),
+                       "%s %s HTTP/1.1\r\n"
+                       "Host: %s\r\n"
+                       "Connection: close\r\n"
+                       "User-Agent: SBGateway/1.0\r\n",
+                       method_str, parts->path, parts->host);
+
+    if (headers) {
+        len += snprintf(request + len, sizeof(request) - len, "%s", headers);
+        if (headers[strlen(headers) - 1] != '\n') {
+            len += snprintf(request + len, sizeof(request) - len, "\r\n");
+        }
+    }
+
+    if (body && strlen(body) > 0) {
+        len += snprintf(request + len, sizeof(request) - len,
+                        "Content-Length: %zu\r\n", strlen(body));
+    }
+
+    len += snprintf(request + len, sizeof(request) - len, "\r\n");
+
+    if (body && strlen(body) > 0) {
+        len += snprintf(request + len, sizeof(request) - len, "%s", body);
+    }
+
+    // 发送请求
+    while ((ret = mbedtls_ssl_write(&ssl, (unsigned char *)request, len)) <= 0) {
+        if (ret != MBEDTLS_ERR_SSL_WANT_READ && ret != MBEDTLS_ERR_SSL_WANT_WRITE) {
+            printf("SSL 发送失败: %d\n", ret);
+            goto cleanup_ssl;
+        }
+    }
+
+    // 接收响应
+    response_buffer = malloc(response_capacity);
+    if (!response_buffer) goto cleanup_ssl;
+
+    while (1) {
+        if (response_size >= response_capacity - 1) {
+            response_capacity *= 2;
+            if (response_capacity > MAX_RESPONSE_SIZE) break;
+            char *new_buf = realloc(response_buffer, response_capacity);
+            if (!new_buf) break;
+            response_buffer = new_buf;
+        }
+
+        ret = mbedtls_ssl_read(&ssl,
+                               (unsigned char *)(response_buffer + response_size),
+                               response_capacity - response_size - 1);
+        if (ret == MBEDTLS_ERR_SSL_WANT_READ || ret == MBEDTLS_ERR_SSL_WANT_WRITE) {
+            continue;
+        }
+        if (ret == MBEDTLS_ERR_SSL_PEER_CLOSE_NOTIFY || ret <= 0) {
+            break;
+        }
+        response_size += ret;
+    }
+
+    if (response_size == 0) {
+        free(response_buffer);
+        goto cleanup_ssl;
+    }
+
+    response_buffer[response_size] = '\0';
+
+    // 以下解析逻辑与 HTTP 相同 — 提取状态行、头部、响应体
+    char *header_end = strstr(response_buffer, "\r\n\r\n");
+    if (!header_end) {
+        header_end = strstr(response_buffer, "\n\n");
+        if (header_end) { *header_end = '\0'; header_end += 2; }
+    } else {
+        *header_end = '\0'; header_end += 4;
+    }
+
+    if (!header_end) { free(response_buffer); goto cleanup_ssl; }
+
+    // 解析状态行
+    char *first_space = strchr(response_buffer, ' ');
+    if (first_space) {
+        first_space++;
+        char *second_space = strchr(first_space, ' ');
+        if (second_space) {
+            *second_space = '\0';
+            response = calloc(1, sizeof(http_response_t));
+            if (response) response->status_code = atoi(first_space);
+            *second_space = ' ';
+        }
+    }
+
+    if (!response) { free(response_buffer); goto cleanup_ssl; }
+
+    // 检查传输编码
+    char *te = strstr(response_buffer, "Transfer-Encoding:");
+    if (te && strstr(te, "chunked")) chunked_encoding = true;
+
+    char *cl = strstr(response_buffer, "Content-Length:");
+    if (cl) { cl += 15; cl = skip_whitespace(cl); content_length = atoi(cl); }
+
+    // 处理响应体
+    if (chunked_encoding) {
+        size_t body_sz;
+        char *body_data = parse_chunked_response(header_end,
+                           response_size - (header_end - response_buffer), &body_sz);
+        if (body_data) { response->body = body_data; response->body_len = body_sz; }
+    } else if (content_length > 0) {
+        if (content_length <= (int)(response_size - (header_end - response_buffer))) {
+            response->body = malloc(content_length + 1);
+            if (response->body) {
+                memcpy(response->body, header_end, content_length);
+                response->body[content_length] = '\0';
+                response->body_len = content_length;
+            }
+        }
+    } else {
+        size_t body_len = response_size - (header_end - response_buffer);
+        response->body = malloc(body_len + 1);
+        if (response->body) {
+            memcpy(response->body, header_end, body_len);
+            response->body[body_len] = '\0';
+            response->body_len = body_len;
+        }
+    }
+
+    // 保存 headers
+    size_t hdr_len = header_end - response_buffer;
+    response->headers = malloc(hdr_len + 1);
+    if (response->headers) {
+        memcpy(response->headers, response_buffer, hdr_len);
+        response->headers[hdr_len] = '\0';
+    }
+
+    free(response_buffer);
+
+cleanup_ssl:
+    mbedtls_ssl_close_notify(&ssl);
+    mbedtls_ssl_free(&ssl);
+    mbedtls_ssl_config_free(&conf);
+    mbedtls_net_free(&server_fd);
+    return response;
+}
+#endif /* USE_MBEDTLS */
+
 http_response_t *http_request(http_method_t method, const char *url, const char *headers, const char *body, int timeout_sec) {
   url_parts_t parts;
   int sockfd;
@@ -217,6 +499,13 @@ http_response_t *http_request(http_method_t method, const char *url, const char 
   if (!parse_url(url, &parts)) {
     return NULL;
   }
+
+#ifdef USE_MBEDTLS
+  // HTTPS 走 mbedTLS 路径
+  if (parts.is_https) {
+    return https_request(method, &parts, headers, body, timeout_sec);
+  }
+#endif
 
   printf("连接到 %s:%d%s\n", parts.host, parts.port, parts.path);
 

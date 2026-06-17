@@ -12,6 +12,10 @@ extern "C" {
 
 void LoginSwitchBtnClick(lv_event_t * e);
 void LoginConfirmBtnClick(lv_event_t * e);
+void OnAgentCtrlOptBtnClick(lv_event_t * e);
+void OnCameraHistoryBtnClick(lv_event_t * e);
+void OnCameraPowerBtnClick(lv_event_t * e);
+void OnCameraCaptureBtnClick(lv_event_t * e);
 void OnReturnToLoginClick(lv_event_t * e);
 void OnConnectMqttBtnClick(lv_event_t * e);
 void OnSaveMqttConfigBtnClick(lv_event_t * e);

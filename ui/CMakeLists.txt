@@ -1,6 +1,6 @@
-SET(SOURCES components/ui_comp_lineedit.c
+SET(SOURCES components/ui_comp_devicepanelitem.c
+    components/ui_comp_lineedit.c
     components/ui_comp_sensorkv.c
-    components/ui_comp_singledevicepanel.c
     components/ui_comp.c
     screens/ui_LoginPage.c
     screens/ui_MainPage.c
@@ -13,7 +13,8 @@ SET(SOURCES components/ui_comp_lineedit.c
     components/ui_comp_hook.c
     ui_helpers.c
     ui_events.c
-    ui_temporary_image.c
-    fonts/ui_font_Maple.c)
+    images/ui_img_place_holder_png.c
+    fonts/ui_font_Sarasa.c
+    fonts/ui_font_SarasaSmall.c)
 
 add_library(ui ${SOURCES})

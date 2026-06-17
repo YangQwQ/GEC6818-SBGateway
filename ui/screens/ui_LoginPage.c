@@ -70,7 +70,7 @@ void ui_LoginPage_screen_init(void)
     lv_obj_set_style_text_color(ui_LoginSwitchBtnLabel, lv_color_hex(0xF8FFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_LoginSwitchBtnLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_align(ui_LoginSwitchBtnLabel, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_LoginSwitchBtnLabel, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_LoginSwitchBtnLabel, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_LoginArea = lv_obj_create(ui_LoginPage);
     lv_obj_remove_style_all(ui_LoginArea);
@@ -129,7 +129,7 @@ void ui_LoginPage_screen_init(void)
     lv_obj_set_style_text_opa(ui_GatewayTitle, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_letter_space(ui_GatewayTitle, -3, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_line_space(ui_GatewayTitle, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_GatewayTitle, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_GatewayTitle, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_left(ui_GatewayTitle, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_right(ui_GatewayTitle, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_top(ui_GatewayTitle, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -210,7 +210,7 @@ void ui_LoginPage_screen_init(void)
     lv_obj_set_height(ui_LoginConfirmBtnLabel, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_LoginConfirmBtnLabel, LV_ALIGN_CENTER);
     lv_label_set_text(ui_LoginConfirmBtnLabel, "登录");
-    lv_obj_set_style_text_font(ui_LoginConfirmBtnLabel, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_LoginConfirmBtnLabel, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_Keyboard3 = lv_keyboard_create(ui_LoginPage);
     lv_obj_set_width(ui_Keyboard3, lv_pct(100));
@@ -253,8 +253,8 @@ void ui_LoginPage_screen_init(void)
     lv_obj_set_width(ui_ErrorMessageLabel, LV_SIZE_CONTENT);   /// 1
     lv_obj_set_height(ui_ErrorMessageLabel, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_ErrorMessageLabel, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_ErrorMessageLabel, "No Text");
-    lv_obj_set_style_text_font(ui_ErrorMessageLabel, &lv_font_montserrat_8, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_label_set_text(ui_ErrorMessageLabel, "请输入文本");
+    lv_obj_set_style_text_font(ui_ErrorMessageLabel, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_CloseWindowsBtn = lv_button_create(ui_MessageWindows);
     lv_obj_set_width(ui_CloseWindowsBtn, 100);
@@ -268,10 +268,11 @@ void ui_LoginPage_screen_init(void)
     lv_obj_set_height(ui_ErrorConfirmBtn, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_ErrorConfirmBtn, LV_ALIGN_CENTER);
     lv_label_set_text(ui_ErrorConfirmBtn, "确认");
-    lv_obj_set_style_text_font(ui_ErrorConfirmBtn, &lv_font_montserrat_8, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_ErrorConfirmBtn, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     lv_obj_add_event_cb(ui_LoginSwitchBtn, ui_event_LoginSwitchBtn, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_LoginConfirmBtn, ui_event_LoginConfirmBtn, LV_EVENT_ALL, NULL);
+    lv_keyboard_set_textarea(ui_Keyboard3, ui_comp_get_child(ui_Username, UI_COMP_LINEEDIT_TEXTINPUT));
     lv_obj_add_event_cb(ui_CloseWindowsBtn, ui_event_CloseWindowsBtn, LV_EVENT_ALL, NULL);
 
 }

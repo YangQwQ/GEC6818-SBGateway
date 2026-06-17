@@ -53,7 +53,11 @@ lv_obj_t * ui_ContentArea;
 lv_obj_t * ui_LeftArea;
 lv_obj_t * ui_DevicePanel;
 lv_obj_t * ui_DeviceList;
-lv_obj_t * ui_SingleDevicePanel1;
+lv_obj_t * ui_DevicePanelItem;
+lv_obj_t * ui_DeviceNameLabel;
+lv_obj_t * ui_DeviceStatLabel;
+lv_obj_t * ui_BtnGoDevice1;
+lv_obj_t * ui_LabelGoBtn;
 lv_obj_t * ui_LogPanel;
 lv_obj_t * ui_LogDisplayer;
 lv_obj_t * ui_RightArea;
@@ -136,57 +140,37 @@ lv_obj_t * ui_Chart11_Xaxis;
 lv_obj_t * ui_Chart11_Yaxis1;
 lv_obj_t * ui_Chart11_Yaxis2;
 lv_obj_t * ui_Tab3;
+lv_obj_t * ui_AgentChatPanel;
+lv_obj_t * ui_AgentChatContainer;
+lv_obj_t * ui_ChatBubble;
+lv_obj_t * ui_ResponseBubble;
+lv_obj_t * ui_AgentCtrlContainer;
+void ui_event_AgentCtrlOptBtn(lv_event_t * e);
+lv_obj_t * ui_AgentCtrlOptBtn;
+lv_obj_t * ui_BtnLabel6;
+void ui_event_AgentCtrlOptBtn1(lv_event_t * e);
+lv_obj_t * ui_AgentCtrlOptBtn1;
+lv_obj_t * ui_BtnLabel4;
+void ui_event_AgentCtrlOptBtn2(lv_event_t * e);
+lv_obj_t * ui_AgentCtrlOptBtn2;
+lv_obj_t * ui_BtnLabel5;
 lv_obj_t * ui_Tab4;
-lv_obj_t * ui_ControlPanel3;
-lv_obj_t * ui_DeviceViewContainer;
-lv_obj_t * ui_DeviceQuickCtrlContainer;
-lv_obj_t * ui_DeviceImage2;
-lv_obj_t * ui_Tab4Switch1;
-lv_obj_t * ui_DeviceDescriptionContainer;
-lv_obj_t * ui_LabelDeviceName;
-lv_obj_t * ui_LabelInfoPump;
-lv_obj_t * ui_DeviceViewContainer1;
-lv_obj_t * ui_DeviceQuickCtrlContainer1;
-lv_obj_t * ui_DeviceImage1;
-lv_obj_t * ui_Tab4Switch2;
-lv_obj_t * ui_DeviceDescriptionContainer1;
-lv_obj_t * ui_LabelDeviceName2;
-lv_obj_t * ui_LabelInfoFertilizer;
-lv_obj_t * ui_DeviceViewContainer2;
-lv_obj_t * ui_DeviceQuickCtrlContainer2;
-lv_obj_t * ui_DeviceImage3;
-lv_obj_t * ui_Tab4Switch3;
-lv_obj_t * ui_DeviceDescriptionContainer2;
-lv_obj_t * ui_LabelDeviceName3;
-lv_obj_t * ui_LabelInfoPesticide;
-lv_obj_t * ui_DeviceViewContainer3;
-lv_obj_t * ui_DeviceQuickCtrlContainer3;
-lv_obj_t * ui_DeviceImage4;
-lv_obj_t * ui_Tab4Switch4;
-lv_obj_t * ui_DeviceDescriptionContainer3;
-lv_obj_t * ui_LabelDeviceName4;
-lv_obj_t * ui_LabelInfoLight;
-lv_obj_t * ui_DeviceViewContainer4;
-lv_obj_t * ui_DeviceQuickCtrlContainer4;
-lv_obj_t * ui_DeviceImage5;
-lv_obj_t * ui_Tab4Switch5;
-lv_obj_t * ui_DeviceDescriptionContainer4;
-lv_obj_t * ui_LabelDeviceName5;
-lv_obj_t * ui_LabelInfoCurlDoor;
-lv_obj_t * ui_DeviceViewContainer6;
-lv_obj_t * ui_DeviceQuickCtrlContainer6;
-lv_obj_t * ui_DeviceImage7;
-lv_obj_t * ui_Tab4Switch6;
-lv_obj_t * ui_DeviceDescriptionContainer6;
-lv_obj_t * ui_LabelDeviceName7;
-lv_obj_t * ui_LabelInfoDustDown;
-lv_obj_t * ui_DeviceViewContainer5;
-lv_obj_t * ui_DeviceQuickCtrlContainer5;
-lv_obj_t * ui_DeviceImage6;
-lv_obj_t * ui_Tab4Switch7;
-lv_obj_t * ui_DeviceDescriptionContainer5;
-lv_obj_t * ui_LabelDeviceName6;
-lv_obj_t * ui_LabelInfoCO2;
+lv_obj_t * ui_CameraControlPanel;
+lv_obj_t * ui_CameraDeviceTitle;
+lv_obj_t * ui_CaptureTimeLabel;
+lv_obj_t * ui_DeviceNumLabel;
+lv_obj_t * ui_ImageSourcePanel;
+lv_obj_t * ui_ImageSource;
+lv_obj_t * ui_CameraCtrlBtnGroup;
+void ui_event_CameraHistoryBtn(lv_event_t * e);
+lv_obj_t * ui_CameraHistoryBtn;
+lv_obj_t * ui_BtnLabel2;
+void ui_event_CameraPowerBtn(lv_event_t * e);
+lv_obj_t * ui_CameraPowerBtn;
+lv_obj_t * ui_BtnLabel3;
+void ui_event_CameraCaptureBtn(lv_event_t * e);
+lv_obj_t * ui_CameraCaptureBtn;
+lv_obj_t * ui_BtnLabel1;
 lv_obj_t * ui_Keyboard1;
 
 
@@ -516,6 +500,54 @@ void ui_event_TurbidityChart(lv_event_t * e)
     lv_obj_t * target = lv_event_get_target(e);
     if(event_code == LV_EVENT_CLICKED) {
         _ui_screen_change(&ui_DetailPage, LV_SCR_LOAD_ANIM_OVER_LEFT, 250, 0, &ui_DetailPage_screen_init);
+    }
+}
+void ui_event_AgentCtrlOptBtn(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        OnAgentCtrlOptBtnClick(e);
+    }
+}
+void ui_event_AgentCtrlOptBtn1(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        OnAgentCtrlOptBtnClick(e);
+    }
+}
+void ui_event_AgentCtrlOptBtn2(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        OnAgentCtrlOptBtnClick(e);
+    }
+}
+void ui_event_CameraHistoryBtn(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        OnCameraHistoryBtnClick(e);
+    }
+}
+void ui_event_CameraPowerBtn(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        OnCameraPowerBtnClick(e);
+    }
+}
+void ui_event_CameraCaptureBtn(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        OnCameraCaptureBtnClick(e);
     }
 }
 void ui_event_LogoutBtn(lv_event_t * e)

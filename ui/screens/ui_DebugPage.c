@@ -79,7 +79,7 @@ void ui_DebugPage_screen_init(void)
     lv_obj_set_style_text_color(ui_LoginSwitchBtnLabel1, lv_color_hex(0xF8FFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_LoginSwitchBtnLabel1, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_align(ui_LoginSwitchBtnLabel1, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_LoginSwitchBtnLabel1, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_LoginSwitchBtnLabel1, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_DebugPageCenterArea = lv_obj_create(ui_DebugPage);
     lv_obj_remove_style_all(ui_DebugPageCenterArea);
@@ -140,7 +140,7 @@ void ui_DebugPage_screen_init(void)
     lv_label_set_text(ui_DebugTitle1, "设备数据调试");
     lv_obj_set_style_text_color(ui_DebugTitle1, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_DebugTitle1, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_DebugTitle1, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_DebugTitle1, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_left(ui_DebugTitle1, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_right(ui_DebugTitle1, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_top(ui_DebugTitle1, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -163,7 +163,7 @@ void ui_DebugPage_screen_init(void)
 
     lv_obj_set_style_text_font(ui_DropdownSensorType, &lv_font_montserrat_20, LV_PART_INDICATOR | LV_STATE_DEFAULT);
 
-    lv_obj_set_style_text_font(lv_dropdown_get_list(ui_DropdownSensorType), &ui_font_Maple,
+    lv_obj_set_style_text_font(lv_dropdown_get_list(ui_DropdownSensorType), &ui_font_Sarasa,
                                LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_color(lv_dropdown_get_list(ui_DropdownSensorType), lv_color_hex(0xFFFFFF),
                               LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -197,7 +197,7 @@ void ui_DebugPage_screen_init(void)
     lv_obj_set_height(ui_ValueLabel1, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_ValueLabel1, LV_ALIGN_CENTER);
     lv_label_set_text(ui_ValueLabel1, "值1");
-    lv_obj_set_style_text_font(ui_ValueLabel1, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_ValueLabel1, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_TextAreaDebugValue1 = lv_textarea_create(ui_ValuePanel1);
     lv_obj_set_width(ui_TextAreaDebugValue1, lv_pct(70));
@@ -235,7 +235,7 @@ void ui_DebugPage_screen_init(void)
     lv_obj_set_height(ui_ValueLabel2, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_ValueLabel2, LV_ALIGN_CENTER);
     lv_label_set_text(ui_ValueLabel2, "值2");
-    lv_obj_set_style_text_font(ui_ValueLabel2, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_ValueLabel2, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_TextAreaDebugValue2 = lv_textarea_create(ui_ValuePanel2);
     lv_obj_set_width(ui_TextAreaDebugValue2, lv_pct(70));
@@ -273,7 +273,7 @@ void ui_DebugPage_screen_init(void)
     lv_obj_set_height(ui_ValueLabel3, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_ValueLabel3, LV_ALIGN_CENTER);
     lv_label_set_text(ui_ValueLabel3, "值3");
-    lv_obj_set_style_text_font(ui_ValueLabel3, &lv_font_montserrat_8, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_ValueLabel3, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_TextAreaDebugValue3 = lv_textarea_create(ui_ValuePanel3);
     lv_obj_set_width(ui_TextAreaDebugValue3, lv_pct(70));
@@ -322,7 +322,7 @@ void ui_DebugPage_screen_init(void)
     lv_obj_set_height(ui_DebugBtnLabel1, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_DebugBtnLabel1, LV_ALIGN_CENTER);
     lv_label_set_text(ui_DebugBtnLabel1, "更新数据");
-    lv_obj_set_style_text_font(ui_DebugBtnLabel1, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_DebugBtnLabel1, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_BtnDebugUploadValue = lv_button_create(ui_DebugOptionContainer);
     lv_obj_set_width(ui_BtnDebugUploadValue, lv_pct(40));
@@ -346,7 +346,7 @@ void ui_DebugPage_screen_init(void)
     lv_obj_set_height(ui_DebugBtnLabel2, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_DebugBtnLabel2, LV_ALIGN_CENTER);
     lv_label_set_text(ui_DebugBtnLabel2, "上传数据");
-    lv_obj_set_style_text_font(ui_DebugBtnLabel2, &ui_font_Maple, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_DebugBtnLabel2, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_Keyboard4 = lv_keyboard_create(ui_DebugPage);
     lv_obj_set_width(ui_Keyboard4, lv_pct(100));
@@ -361,5 +361,6 @@ void ui_DebugPage_screen_init(void)
     lv_obj_add_event_cb(ui_TextAreaDebugValue3, ui_event_TextAreaDebugValue3, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_BtnDebugUpdateValue, ui_event_BtnDebugUpdateValue, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_BtnDebugUploadValue, ui_event_BtnDebugUploadValue, LV_EVENT_ALL, NULL);
+    lv_keyboard_set_textarea(ui_Keyboard4, ui_comp_get_child(ui_Username, UI_COMP_LINEEDIT_TEXTINPUT));
 
 }

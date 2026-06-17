@@ -6,9 +6,9 @@ LVGL_DIR_NAME   ?= lvgl
 LVGL_DIR        ?= .
 
 # 添加当前目录和设置页面目录到包含路径
-CFLAGS          ?= -O3 -g0 -I$(LVGL_DIR)/ -I./freetype_tmp/include/freetype2 -I. -I./cjson -I./MQTT -I./sqlite3 -DSQLITE_THREADSAFE=0 -DSQLITE_OMIT_LOAD_EXTENSION
+CFLAGS          ?= -O3 -g0 -I$(LVGL_DIR)/ -I./freetype_tmp/include/freetype2 -I. -I./cjson -I./MQTT -I./sqlite3 -I./mbedtls/include -DUSE_MBEDTLS -DSQLITE_THREADSAFE=0 -DSQLITE_OMIT_LOAD_EXTENSION
 
-LDFLAGS         ?= -lm -L./freetype_tmp/lib -lfreetype -lpthread
+LDFLAGS         ?= -lm -L./freetype_tmp/lib -lfreetype -L./mbedtls/lib -Wl,--start-group -lmbedtls -lmbedx509 -lmbedcrypto -Wl,--end-group -lpthread
 
 BIN             = main
 BUILD_DIR       = ./build
@@ -36,6 +36,9 @@ CSRCS += ./sync_time.c
 CSRCS += ./device_manager.c
 CSRCS += ./rpc_queue_manager.c
 CSRCS += ./ui_queue_manager.c
+CSRCS += ./device_registry.c
+CSRCS += ./ai_tools.c
+CSRCS += ./ai_agent.c
 
 # 添加MQTT库源文件
 CSRCS += ./MQTT/MQTTClient.c
@@ -113,7 +116,7 @@ uninstall:
 	$(RM) -r $(addprefix $(DESTDIR)$(bindir)/,$(BIN))
 
 send: default
-	ssh root@192.168.137.2 "killall -q main 2>/dev/null"
+	ssh root@192.168.137.2 "killall -q main 2>/dev/null || true"
 	scp -O ./build/bin/main   root@192.168.137.2:
 cp:
 	rm -f /mnt/e/Download/main

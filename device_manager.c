@@ -2,6 +2,8 @@
 #include "device_manager.h"
 #include "mqtt_manager.h"
 #include "ui_global.h"
+#include "../ui/components/ui_comp_sensorkv.h"
+#include "../ui/components/ui_comp_devicepanelitem.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -68,11 +70,11 @@ void add_device(sensor_type_t deviceType) {
   sprintf(message, "添加设备%d\n", index + 1);
   add_log(message);
 
-  // 创建设备面板
-  lv_obj_t *device_panel = ui_SingleDevicePanel_create(ui_DeviceList);
-  devices[index].name = ui_comp_get_child(device_panel, 1);
-  devices[index].status = ui_comp_get_child(device_panel, 2);
-  devices[index].goBtn = ui_comp_get_child(device_panel, 3);
+  // 创建设备面板（使用新版 DevicePanelItem 组件）
+  lv_obj_t *device_panel = ui_DevicePanelItem_create(ui_DeviceList);
+  devices[index].name = ui_comp_get_child(device_panel, UI_COMP_DEVICEPANELITEM_LABELDEVICENAME1);
+  devices[index].status = ui_comp_get_child(device_panel, UI_COMP_DEVICEPANELITEM_LABELDEVICESTAT1);
+  devices[index].goBtn = ui_comp_get_child(device_panel, UI_COMP_DEVICEPANELITEM_BTNGODEVICE1);
 
   devices[index].type = deviceType;
   devices[index].last_update_time = 0;
@@ -87,10 +89,31 @@ void add_device(sensor_type_t deviceType) {
 }
 
 void device_set_value(sensor_type_t deviceType, int32_t value1, int32_t value2, int32_t value3) {
-  // 更新 SensorKV 组件
+  // 更新 SensorKV 组件 — 手动设置进度条和标签
   lv_obj_t *kv = get_sensor_kv(deviceType);
   if (kv) {
-    ui_SensorKV_set_value(kv, value1);
+    lv_obj_t *bar = ui_comp_get_child(kv, UI_COMP_SENSORKV_VALUEBAR);
+    lv_obj_t *label = ui_comp_get_child(kv, UI_COMP_SENSORKV_VALUELABEL);
+    if (bar) {
+      lv_bar_set_value(bar, value1, LV_ANIM_ON);
+      // 按比例着色（低值绿色 → 高值红色）
+      int32_t min = lv_bar_get_min_value(bar);
+      int32_t max = lv_bar_get_max_value(bar);
+      int32_t range = max - min;
+      if (range > 0) {
+        int32_t percent = (value1 - min) * 100 / range;
+        if (percent < 0) percent = 0;
+        if (percent > 100) percent = 100;
+        uint16_t h = (uint16_t)(120 - (percent * 120 / 100));
+        lv_color_t color = lv_color_hsv_to_rgb(h, 100, 75);
+        lv_obj_set_style_bg_color(bar, color, LV_PART_INDICATOR);
+      }
+    }
+    if (label) {
+      char buf[32];
+      snprintf(buf, sizeof(buf), "%d%s", value1, get_sensor_unit(deviceType));
+      lv_label_set_text(label, buf);
+    }
   }
 
   // 标记该传感器已收到数据，并更新面板可见性

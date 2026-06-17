@@ -26,8 +26,13 @@ typedef enum {
 typedef enum {
     UI_UPDATE_SENSOR_DATA,
     UI_UPDATE_LOG_MESSAGE,
-    UI_UPDATE_CHART_DATA
+    UI_UPDATE_CHART_DATA,
+    UI_UPDATE_AGENT_RESPONSE,
+    UI_UPDATE_CAMERA_STATUS
 } ui_update_type_t;
+
+#define AI_MAX_OPTIONS 10
+#define AI_OPTION_TEXT_LEN 16
 
 // UI更新消息结构
 typedef struct {
@@ -38,6 +43,13 @@ typedef struct {
     int32_t value3;
     char log_message[256];
     char date_str[11];
+    // AI Agent 响应字段
+    char agent_response[2048];
+    char agent_options[AI_MAX_OPTIONS][AI_OPTION_TEXT_LEN];
+    int  agent_option_count;
+    // 摄像头状态字段
+    bool camera_powered_on;
+    char capture_time[32];
 } ui_update_msg_t;
 
 // UI更新队列
@@ -89,8 +101,9 @@ extern volatile bool is_rpc_updating;
 extern lv_obj_t *ui_LogDisplayer;
 extern lv_obj_t *ui_Time;
 extern lv_obj_t *ui_TabView;
-extern lv_obj_t *ui_Tab4Switch1, *ui_Tab4Switch2, *ui_Tab4Switch3;
-extern lv_obj_t *ui_Tab4Switch4, *ui_Tab4Switch5, *ui_Tab4Switch6, *ui_Tab4Switch7;
+// ui_Tab4Switch1-7 已在 UI 重构中移除，保留注释以便后续恢复
+// extern lv_obj_t *ui_Tab4Switch1, *ui_Tab4Switch2, *ui_Tab4Switch3;
+// extern lv_obj_t *ui_Tab4Switch4, *ui_Tab4Switch5, *ui_Tab4Switch6, *ui_Tab4Switch7;
 
 extern bool data_loaded;
 
