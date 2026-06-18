@@ -234,8 +234,13 @@ void ui_event_DebugDeviceDropdown(lv_event_t * e);
 lv_obj_t * ui_DebugDeviceDropdown;
 lv_obj_t * ui_DebugValuePanel;
 lv_obj_t * ui_ValueLabel;
-void ui_event_TextAreaDebugValue1(lv_event_t * e);
-lv_obj_t * ui_TextAreaDebugValue1;
+void ui_event_DebugValueTextArea(lv_event_t * e);
+lv_obj_t * ui_DebugValueTextArea;
+lv_obj_t * ui_DebugTimeContainer;
+lv_obj_t * ui_DebugMonthDropdown;
+lv_obj_t * ui_DebugDayDropdown1;
+void ui_event_DebugTimeTextArea(lv_event_t * e);
+lv_obj_t * ui_DebugTimeTextArea;
 lv_obj_t * ui_DebugOptBtns;
 void ui_event_UpdateDataBtn(lv_event_t * e);
 lv_obj_t * ui_UpdateDataBtn;
@@ -608,13 +613,25 @@ void ui_event_DebugDeviceDropdown(lv_event_t * e)
         DebugChangeSensor(e);
     }
 }
-void ui_event_TextAreaDebugValue1(lv_event_t * e)
+void ui_event_DebugValueTextArea(lv_event_t * e)
 {
     lv_event_code_t event_code = lv_event_get_code(e);
     lv_obj_t * target = lv_event_get_target(e);
     if(event_code == LV_EVENT_FOCUSED) {
         _ui_flag_modify(ui_DebugKeyboard, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
-        _ui_keyboard_set_target(ui_DebugKeyboard,  ui_TextAreaDebugValue1);
+        _ui_keyboard_set_target(ui_DebugKeyboard,  ui_DebugValueTextArea);
+    }
+    if(event_code == LV_EVENT_DEFOCUSED) {
+        _ui_flag_modify(ui_DebugKeyboard, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
+    }
+}
+void ui_event_DebugTimeTextArea(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_FOCUSED) {
+        _ui_flag_modify(ui_DebugKeyboard, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+        _ui_keyboard_set_target(ui_DebugKeyboard,  ui_DebugTimeTextArea);
     }
     if(event_code == LV_EVENT_DEFOCUSED) {
         _ui_flag_modify(ui_DebugKeyboard, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);

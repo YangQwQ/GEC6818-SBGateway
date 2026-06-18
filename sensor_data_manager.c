@@ -243,6 +243,60 @@ void update_sensor_data(sensor_type_t sensor_type, float v1, float v2, float v3)
                           sensors[sensor_index].days[day_idx].v3[hour_slot]);
 }
 
+// 在指定时间更新传感器数据（用于调试页面手动设置历史/未来数据）
+void update_sensor_data_at_time(sensor_type_t sensor_type, float v1, float v2, float v3,
+                                 const char *date_str, int hour)
+{
+    if (sensor_type < SENSOR_TEMPERATURE || sensor_type > SENSOR_TURBIDITY) return;
+    if (!date_str || date_str[0] == '\0') return;
+    if (hour < 0 || hour >= DATA_POINTS_PER_DAY) return;
+
+    int sensor_index = sensor_type - 1;
+
+    // 查找或创建对应日期的数据
+    int day_idx = -1;
+    for (int i = 0; i < sensors[sensor_index].day_count; i++) {
+        if (strcmp(sensors[sensor_index].days[i].date, date_str) == 0) {
+            day_idx = i;
+            break;
+        }
+    }
+
+    if (day_idx == -1) {
+        if (sensors[sensor_index].day_count >= sensors[sensor_index].max_days) {
+            int new_max = sensors[sensor_index].max_days + 10;
+            sensor_day_data_t *new_days = realloc(sensors[sensor_index].days,
+                                                   new_max * sizeof(sensor_day_data_t));
+            if (!new_days) return;
+            sensors[sensor_index].days = new_days;
+            sensors[sensor_index].max_days = new_max;
+        }
+
+        day_idx = sensors[sensor_index].day_count;
+        memset(&sensors[sensor_index].days[day_idx], 0, sizeof(sensor_day_data_t));
+        strncpy(sensors[sensor_index].days[day_idx].date, date_str, 10);
+        sensors[sensor_index].days[day_idx].date[10] = '\0';
+
+        for (int i = 0; i < DATA_POINTS_PER_DAY; i++) {
+            sensors[sensor_index].days[day_idx].v1[i] = INVALID_VALUE;
+            sensors[sensor_index].days[day_idx].v2[i] = INVALID_VALUE;
+            sensors[sensor_index].days[day_idx].v3[i] = INVALID_VALUE;
+        }
+        sensors[sensor_index].day_count++;
+    }
+
+    // 更新内存
+    if (v1 >= 0) sensors[sensor_index].days[day_idx].v1[hour] = v1;
+    if (v2 >= 0) sensors[sensor_index].days[day_idx].v2[hour] = v2;
+    if (v3 >= 0) sensors[sensor_index].days[day_idx].v3[hour] = v3;
+
+    // 写入 SQLite
+    db_upsert_sensor_data(sensor_type, date_str, hour,
+                          sensors[sensor_index].days[day_idx].v1[hour],
+                          sensors[sensor_index].days[day_idx].v2[hour],
+                          sensors[sensor_index].days[day_idx].v3[hour]);
+}
+
 // ===================================== 图表数据查询 =====================================
 int get_data_index_by_hour(int hour)
 {

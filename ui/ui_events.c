@@ -704,18 +704,110 @@ void DebugChangeSensor(lv_event_t *e) {
   // 新UI统一为单一数值输入框，所有传感器类型均无需切换输入面板
 }
 
+// 灵活的时间字符串解析：支持 1200(HHMM), 120(HMM), 12:00, 12;00, 12 00, 12.00, 12-00, 12(仅小时) 等格式
+static void parse_flexible_time(const char *input, int *hour, int *minute) {
+  *hour = 0;
+  *minute = 0;
+
+  if (!input || input[0] == '\0') return;
+
+  // 跳过前导空格
+  while (*input == ' ') input++;
+
+  int len = (int)strlen(input);
+  while (len > 0 && input[len - 1] == ' ') len--;
+
+  // 提取数字并跟踪分隔符
+  char digits[8] = {0};
+  int dcount = 0;
+  int digits_before_sep = 0;
+  bool has_separator = false;
+
+  for (int i = 0; i < len && dcount < 7; i++) {
+    if (input[i] >= '0' && input[i] <= '9') {
+      digits[dcount++] = input[i];
+      if (!has_separator) digits_before_sep++;
+    } else if (input[i] != ' ' && dcount > 0 && !has_separator) {
+      has_separator = true;
+    }
+  }
+  digits[dcount] = '\0';
+
+  if (dcount == 0) return;
+
+  if (has_separator && digits_before_sep > 0 && digits_before_sep < dcount) {
+    // 有分隔符：拆成两个数字
+    char first[4] = {0}, second[4] = {0};
+    strncpy(first, digits, digits_before_sep);
+    strcpy(second, digits + digits_before_sep);
+    *hour = atoi(first);
+    *minute = atoi(second);
+  } else {
+    // 无分隔符：根据位数判断 12→12:00, 120→1:20, 1200→12:00
+    int n = atoi(digits);
+    if (dcount <= 2) { *hour = n; *minute = 0; }
+    else { *hour = n / 100; *minute = n % 100; }
+  }
+
+  if (*hour > 23) *hour = 23;
+  if (*minute > 59) *minute = 59;
+}
+
 void OnDebugUpdateSensorValueBtnClick(lv_event_t *e) {
-  char *value1 = lv_textarea_get_text(ui_TextAreaDebugValue1);
-  int32_t v1 = 0;
-  sscanf(value1, "%d", &v1);
+  // 获取设备类型
   sensor_type_t deviceType = lv_dropdown_get_selected(ui_DebugDeviceDropdown) + 1;
-  device_set_value(deviceType, v1, 0, 0);
+
+  // 读取数值
+  const char *value_str = lv_textarea_get_text(ui_DebugValueTextArea);
+  float v1 = 0;
+  sscanf(value_str, "%f", &v1);
+
+  // 获取当前年份
+  time_t now = time(NULL);
+  struct tm *tm_info = localtime(&now);
+  int year = tm_info->tm_year + 1900;
+
+  // 读取月份（dropdown 选项索引 0-11 对应 1-12 月）
+  int month = lv_dropdown_get_selected(ui_DebugMonthDropdown) + 1;
+
+  // 读取日期（dropdown 选项索引 0-30 对应 1-31 日）
+  int day = lv_dropdown_get_selected(ui_DebugDayDropdown1) + 1;
+
+  // 读取时间（灵活格式：1200, 12:00, 12;00, 12 00, 12 等）
+  const char *time_str = lv_textarea_get_text(ui_DebugTimeTextArea);
+  int hour = 0, minute = 0;
+  parse_flexible_time(time_str, &hour, &minute);
+
+  // 构建日期字符串 YYYY-MM-DD
+  char date_str[11];
+  snprintf(date_str, sizeof(date_str), "%04d-%02d-%02d", year, month, day);
+
+  // 计算小时槽位（0-23 对应 DATA_POINTS_PER_DAY 的索引）
+  int hour_slot = get_data_index_by_hour(hour);
+
+  // 保存到内存和数据库
+  update_sensor_data_at_time(deviceType, v1, 0, 0, date_str, hour_slot);
+
+  // 同时更新 UI 面板显示
+  device_set_value(deviceType, (int32_t)v1, 0, 0);
+
+  // 记录日志
+  static const char *sensor_names[] = {"", "温度", "湿度", "光照", "溶解氧", "PH", "浊度"};
+  const char *name = (deviceType >= 1 && deviceType <= 6) ? sensor_names[deviceType] : "未知";
+  char log_buf[128];
+  snprintf(log_buf, sizeof(log_buf), "调试：设置 %s 在 %s %02d:%02d 的值为 %.1f",
+           name, date_str, hour, minute, v1);
+  add_log(log_buf);
+
+  // 刷新日期下拉框（新日期会出现在选项中），然后刷新图表
+  update_date_dropdowns();
+  update_all_charts();
 }
 
 void OnDebugUploadSensorValueBtnClick(lv_event_t *e) {
   add_log("错误：显示网关无上传数据功能");
   //   sensor_type_t sensor_type = lv_dropdown_get_selected(ui_DebugDeviceDropdown) + 1;
-  //   char *value1 = lv_textarea_get_text(ui_TextAreaDebugValue1);
+  //   char *value1 = lv_textarea_get_text(ui_DebugValueTextArea);
   //   send_sensor_data_to_mqtt(sensor_type, value1, "0", "0");
 }
 
@@ -878,13 +970,21 @@ void update_all_charts() {
   char date_str[11];
   snprintf(date_str, sizeof(date_str), "%s-%s-%s", year_buf, month_buf, day_buf);
 
-  // 更新 MainPage Tab2 的 6 个图表
+  // 更新 MainPage Tab2 的 6 个 TodayChart
   update_chart_data(ui_TempTodayChart,            SENSOR_TEMPERATURE,      date_str);
   update_chart_data(ui_HumiTodayChart,            SENSOR_HUMIDITY,         date_str);
   update_chart_data(ui_LightTodayChart,           SENSOR_LIGHT,            date_str);
   update_chart_data(ui_DissolvedOxygenTodayChart, SENSOR_DISSOLVED_OXYGEN, date_str);
   update_chart_data(ui_PHTodayChart,              SENSOR_PH,               date_str);
   update_chart_data(ui_TurbidityTodayChart,       SENSOR_TURBIDITY,        date_str);
+
+  // 同时更新 DetailPage 的 6 个 DetailChart
+  update_chart_data(ui_TempDetailChart,            SENSOR_TEMPERATURE,      date_str);
+  update_chart_data(ui_HumiDetailChart,            SENSOR_HUMIDITY,         date_str);
+  update_chart_data(ui_LightDetailChart,           SENSOR_LIGHT,            date_str);
+  update_chart_data(ui_DissolvedOxygenDetailChart, SENSOR_DISSOLVED_OXYGEN, date_str);
+  update_chart_data(ui_PHDetailChart,              SENSOR_PH,               date_str);
+  update_chart_data(ui_TurbidityDetailChart,       SENSOR_TURBIDITY,        date_str);
 }
 
 static void remove_all_chart_series(lv_obj_t *chart) {

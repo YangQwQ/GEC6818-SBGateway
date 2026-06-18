@@ -27,6 +27,8 @@ extern sensor_history_t sensors[MAX_SENSORS];
 int  sensor_data_init(const char *db_path);
 void sensor_data_cleanup(void);
 void update_sensor_data(sensor_type_t type, float v1, float v2, float v3);
+void update_sensor_data_at_time(sensor_type_t type, float v1, float v2, float v3,
+                                 const char *date_str, int hour);
 void get_chart_data_for_date(const char *date, sensor_type_t type,
                              float *v1, float *v2, float *v3);
 void fill_invalid_values(float *data, int size);

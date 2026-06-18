@@ -97,8 +97,8 @@ void ui_DebugPage_screen_init(void)
     lv_obj_set_style_pad_bottom(ui_DebugContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_DebugDataPanel = lv_obj_create(ui_DebugContainer);
-    lv_obj_set_height(ui_DebugDataPanel, 190);
     lv_obj_set_width(ui_DebugDataPanel, lv_pct(90));
+    lv_obj_set_height(ui_DebugDataPanel, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_x(ui_DebugDataPanel, 0);
     lv_obj_set_y(ui_DebugDataPanel, -50);
     lv_obj_set_align(ui_DebugDataPanel, LV_ALIGN_CENTER);
@@ -116,7 +116,7 @@ void ui_DebugPage_screen_init(void)
     lv_obj_set_style_pad_left(ui_DebugDataPanel, 15, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_right(ui_DebugDataPanel, 15, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_top(ui_DebugDataPanel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_bottom(ui_DebugDataPanel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_DebugDataPanel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_DebugDeviceLabel = lv_label_create(ui_DebugDataPanel);
     lv_obj_set_height(ui_DebugDeviceLabel, 60);
@@ -134,7 +134,7 @@ void ui_DebugPage_screen_init(void)
     lv_obj_set_style_pad_bottom(ui_DebugDeviceLabel, 15, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_DebugDeviceDropdown = lv_dropdown_create(ui_DebugDeviceLabel);
-    lv_dropdown_set_options(ui_DebugDeviceDropdown, "温湿度\n光照\n溶解氧\nPH\n水体浊度");
+    lv_dropdown_set_options(ui_DebugDeviceDropdown, "温度\n湿度\n光照\n溶解氧\nPH\n水体浊度");
     lv_obj_set_width(ui_DebugDeviceDropdown, 150);
     lv_obj_set_height(ui_DebugDeviceDropdown, 45);
     lv_obj_set_align(ui_DebugDeviceDropdown, LV_ALIGN_CENTER);
@@ -178,27 +178,93 @@ void ui_DebugPage_screen_init(void)
     lv_label_set_text(ui_ValueLabel, "数值");
     lv_obj_set_style_text_font(ui_ValueLabel, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_TextAreaDebugValue1 = lv_textarea_create(ui_DebugValuePanel);
-    lv_obj_set_width(ui_TextAreaDebugValue1, lv_pct(70));
-    lv_obj_set_height(ui_TextAreaDebugValue1, LV_SIZE_CONTENT);    /// 100
-    lv_obj_set_align(ui_TextAreaDebugValue1, LV_ALIGN_CENTER);
-    lv_textarea_set_placeholder_text(ui_TextAreaDebugValue1, "num...");
-    lv_textarea_set_one_line(ui_TextAreaDebugValue1, true);
-    lv_obj_remove_flag(ui_TextAreaDebugValue1, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_scroll_dir(ui_TextAreaDebugValue1, LV_DIR_RIGHT);
-    lv_obj_set_style_text_font(ui_TextAreaDebugValue1, &lv_font_montserrat_12, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_color(ui_TextAreaDebugValue1, lv_color_hex(0xBFBBBB), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_TextAreaDebugValue1, 80, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_DebugValueTextArea = lv_textarea_create(ui_DebugValuePanel);
+    lv_obj_set_width(ui_DebugValueTextArea, lv_pct(70));
+    lv_obj_set_height(ui_DebugValueTextArea, LV_SIZE_CONTENT);    /// 100
+    lv_obj_set_align(ui_DebugValueTextArea, LV_ALIGN_CENTER);
+    lv_textarea_set_placeholder_text(ui_DebugValueTextArea, "num...");
+    lv_textarea_set_one_line(ui_DebugValueTextArea, true);
+    lv_obj_remove_flag(ui_DebugValueTextArea, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_scroll_dir(ui_DebugValueTextArea, LV_DIR_RIGHT);
+    lv_obj_set_style_text_font(ui_DebugValueTextArea, &lv_font_montserrat_12, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_DebugValueTextArea, lv_color_hex(0xBFBBBB), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_DebugValueTextArea, 80, LV_PART_MAIN | LV_STATE_DEFAULT);
 
 
-    lv_obj_set_style_text_color(ui_TextAreaDebugValue1, lv_color_hex(0x808080),
+    lv_obj_set_style_text_color(ui_DebugValueTextArea, lv_color_hex(0x808080),
                                 LV_PART_TEXTAREA_PLACEHOLDER | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_TextAreaDebugValue1, 255, LV_PART_TEXTAREA_PLACEHOLDER | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_DebugValueTextArea, 255, LV_PART_TEXTAREA_PLACEHOLDER | LV_STATE_DEFAULT);
+
+    ui_DebugTimeContainer = lv_obj_create(ui_DebugDataPanel);
+    lv_obj_remove_style_all(ui_DebugTimeContainer);
+    lv_obj_set_height(ui_DebugTimeContainer, 50);
+    lv_obj_set_width(ui_DebugTimeContainer, lv_pct(100));
+    lv_obj_set_align(ui_DebugTimeContainer, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_DebugTimeContainer, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_DebugTimeContainer, LV_FLEX_ALIGN_SPACE_AROUND, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_DebugTimeContainer, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+
+    ui_DebugMonthDropdown = lv_dropdown_create(ui_DebugTimeContainer);
+    lv_dropdown_set_options(ui_DebugMonthDropdown,
+                            "1月\n2月\n3月\n4月\n5月\n6月\n7月\n8月\n9️月\n10月\n11月\n12月");
+    lv_obj_set_width(ui_DebugMonthDropdown, 150);
+    lv_obj_set_height(ui_DebugMonthDropdown, 40);
+    lv_obj_set_align(ui_DebugMonthDropdown, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_DebugMonthDropdown, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
+    lv_obj_set_style_text_font(ui_DebugMonthDropdown, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_left(ui_DebugMonthDropdown, 15, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_DebugMonthDropdown, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_DebugMonthDropdown, 7, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_DebugMonthDropdown, 7, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    lv_obj_set_style_text_font(ui_DebugMonthDropdown, &lv_font_montserrat_20, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+
+    lv_obj_set_style_text_font(lv_dropdown_get_list(ui_DebugMonthDropdown), &ui_font_Sarasa,
+                               LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    lv_obj_set_style_text_font(lv_dropdown_get_list(ui_DebugMonthDropdown), &ui_font_Sarasa,
+                               LV_PART_SELECTED | LV_STATE_DEFAULT);
+
+    ui_DebugDayDropdown1 = lv_dropdown_create(ui_DebugTimeContainer);
+    lv_dropdown_set_options(ui_DebugDayDropdown1,
+                            "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31");
+    lv_obj_set_width(ui_DebugDayDropdown1, 150);
+    lv_obj_set_height(ui_DebugDayDropdown1, 40);
+    lv_obj_set_align(ui_DebugDayDropdown1, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_DebugDayDropdown1, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
+    lv_obj_set_style_text_font(ui_DebugDayDropdown1, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_left(ui_DebugDayDropdown1, 15, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_DebugDayDropdown1, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_DebugDayDropdown1, 7, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_DebugDayDropdown1, 7, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    lv_obj_set_style_text_font(ui_DebugDayDropdown1, &lv_font_montserrat_20, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+
+    lv_obj_set_style_text_font(lv_dropdown_get_list(ui_DebugDayDropdown1), &ui_font_Sarasa,
+                               LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    lv_obj_set_style_text_font(lv_dropdown_get_list(ui_DebugDayDropdown1), &ui_font_Sarasa,
+                               LV_PART_SELECTED | LV_STATE_DEFAULT);
+
+    ui_DebugTimeTextArea = lv_textarea_create(ui_DebugTimeContainer);
+    lv_obj_set_width(ui_DebugTimeTextArea, 150);
+    lv_obj_set_height(ui_DebugTimeTextArea, LV_SIZE_CONTENT);    /// 100
+    lv_obj_set_align(ui_DebugTimeTextArea, LV_ALIGN_CENTER);
+    lv_textarea_set_placeholder_text(ui_DebugTimeTextArea, "HH:MM");
+    lv_textarea_set_one_line(ui_DebugTimeTextArea, true);
+    lv_obj_remove_flag(ui_DebugTimeTextArea, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_scroll_dir(ui_DebugTimeTextArea, LV_DIR_RIGHT);
+    lv_obj_set_style_text_font(ui_DebugTimeTextArea, &lv_font_montserrat_20, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+
+    lv_obj_set_style_text_color(ui_DebugTimeTextArea, lv_color_hex(0x808080),
+                                LV_PART_TEXTAREA_PLACEHOLDER | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_DebugTimeTextArea, 255, LV_PART_TEXTAREA_PLACEHOLDER | LV_STATE_DEFAULT);
 
     ui_DebugOptBtns = lv_obj_create(ui_DebugDataPanel);
     lv_obj_remove_style_all(ui_DebugOptBtns);
+    lv_obj_set_height(ui_DebugOptBtns, 40);
     lv_obj_set_width(ui_DebugOptBtns, lv_pct(100));
-    lv_obj_set_height(ui_DebugOptBtns, lv_pct(20));
     lv_obj_set_align(ui_DebugOptBtns, LV_ALIGN_BOTTOM_MID);
     lv_obj_set_flex_flow(ui_DebugOptBtns, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(ui_DebugOptBtns, LV_FLEX_ALIGN_SPACE_AROUND, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
@@ -260,7 +326,8 @@ void ui_DebugPage_screen_init(void)
 
     lv_obj_add_event_cb(ui_DebugBackBtn, ui_event_DebugBackBtn, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_DebugDeviceDropdown, ui_event_DebugDeviceDropdown, LV_EVENT_ALL, NULL);
-    lv_obj_add_event_cb(ui_TextAreaDebugValue1, ui_event_TextAreaDebugValue1, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_DebugValueTextArea, ui_event_DebugValueTextArea, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_DebugTimeTextArea, ui_event_DebugTimeTextArea, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_UpdateDataBtn, ui_event_UpdateDataBtn, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_UploadDataBtn, ui_event_UploadDataBtn, LV_EVENT_ALL, NULL);
     lv_keyboard_set_textarea(ui_DebugKeyboard, ui_comp_get_child(ui_Username, UI_COMP_LINEEDIT_TEXTINPUT));
