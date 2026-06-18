@@ -4,6 +4,7 @@
 #include "../device_manager.h"
 #include "../mqtt_manager.h"
 #include "../sensor_data_manager.h"
+#include "../tb_rest_api.h"
 #include "../ui_global.h"
 #include "ui.h"
 #include <ctype.h>
@@ -33,6 +34,22 @@ static char g_ping_target[128] = "";
 
 static lv_timer_t *mqtt_status_timer = NULL;
 static lv_timer_t *fade_timer = NULL;
+
+// 调试消息自动清除定时器
+static lv_timer_t *g_debug_msg_timer = NULL;
+static lv_timer_t *g_agent_msg_timer = NULL;
+
+static void clear_debug_msg_cb(lv_timer_t *timer) {
+  lv_label_set_text(ui_DebugMsgLabel, "");
+  g_debug_msg_timer = NULL;
+  lv_timer_del(timer);
+}
+
+static void clear_agent_msg_cb(lv_timer_t *timer) {
+  lv_label_set_text(ui_AgentMsgLabel, "");
+  g_agent_msg_timer = NULL;
+  lv_timer_del(timer);
+}
 
 /*********************************** 静态函数声明 ***********************************/
 // 用户管理
@@ -273,7 +290,7 @@ void OnReturnToLoginClick(lv_event_t *e) {
   lv_obj_set_style_bg_color(ui_MqttConnectBtn, lv_color_hex(0x0000FF), LV_PART_MAIN);
 
   // 清除ping状态
-  lv_label_set_text(ui_PingResultLabel, "");
+  lv_label_set_text(ui_PingMsgLabel, "");
 
   lv_textarea_set_text(ui_LogDisplayer, "");
   add_log("已退出登录\n");
@@ -472,6 +489,18 @@ static void stop_mqtt_status_timer(void) {
 }
 
 /*********************************** MQTT相关事件 ***********************************/
+void OnCfgSwBtnClick(lv_event_t *e) {
+  (void)e;
+  // 面板可见性已由 ui_event_CfgSwBtn 切换，这里只更新标签文字
+  if (!lv_obj_has_flag(ui_RestCfgContainer, LV_OBJ_FLAG_HIDDEN)) {
+    lv_label_set_text(ui_MqttCfgLabel, "REST 配置");
+    lv_label_set_text(ui_MqttConnectBtnLabel, "连接REST");
+  } else {
+    lv_label_set_text(ui_MqttCfgLabel, "MQTT 配置");
+    lv_label_set_text(ui_MqttConnectBtnLabel, "连接MQTT");
+  }
+}
+
 void OnSaveMqttConfigBtnClick(lv_event_t *e) {
   // 根据当前可见的配置面板决定保存哪个
   if (!lv_obj_has_flag(ui_RestCfgContainer, LV_OBJ_FLAG_HIDDEN)) {
@@ -529,6 +558,60 @@ void OnConnectMqttBtnClick(lv_event_t *e) {
 }
 
 /*********************************** Agent配置事件 ***********************************/
+// Agent 连接测试 —— 后台 ping 供应商 API 主机，通过 timer 更新 ui_AgentMsgLabel
+typedef struct {
+  bool success;
+  char message[64];
+} agent_test_result_t;
+
+static void agent_test_update_ui(lv_timer_t *timer)
+{
+  agent_test_result_t *r = (agent_test_result_t *)timer->user_data;
+  if (r) {
+    lv_label_set_text(ui_AgentMsgLabel, r->message);
+    if (font) lv_obj_set_style_text_font(ui_AgentMsgLabel, font, 0);
+    // 3 秒后清除
+    if (g_agent_msg_timer) lv_timer_del(g_agent_msg_timer);
+    g_agent_msg_timer = lv_timer_create(clear_agent_msg_cb, 3000, NULL);
+    lv_timer_set_repeat_count(g_agent_msg_timer, 1);
+    free(r);
+  }
+  lv_timer_del(timer);
+}
+
+static void *agent_test_thread_func(void *arg)
+{
+  char *host = (char *)arg;
+  agent_test_result_t *result = (agent_test_result_t *)malloc(sizeof(agent_test_result_t));
+  if (!result) return NULL;
+
+  char cmd[256];
+  snprintf(cmd, sizeof(cmd), "ping -c 1 -W 2 %s 2>&1", host);
+  FILE *fp = popen(cmd, "r");
+  bool ok = false;
+
+  if (fp) {
+    char buf[512];
+    char output[1024] = {0};
+    while (fgets(buf, sizeof(buf), fp)) {
+      strncat(output, buf, sizeof(output) - strlen(output) - 1);
+    }
+    pclose(fp);
+    if (strstr(output, "bytes from") || strstr(output, "ttl=") || strstr(output, "time="))
+      ok = true;
+  }
+
+  result->success = ok;
+  if (ok)
+    snprintf(result->message, sizeof(result->message), "已连接");
+  else
+    snprintf(result->message, sizeof(result->message), "连接失败");
+
+  lv_timer_create(agent_test_update_ui, 0, result);
+  free(host);
+  return NULL;
+}
+
 void OnAgentCfgSaveBtnClick(lv_event_t *e) {
   (void)e;
   if (!config) {
@@ -555,9 +638,49 @@ void OnAgentCfgSaveBtnClick(lv_event_t *e) {
     ai_agent_load_config(config);
     // 确认 UI 已同步
     load_agent_config_to_ui();
+
+    // 显示测试状态
+    lv_label_set_text(ui_AgentMsgLabel, "测试中...");
+    if (font) lv_obj_set_style_text_font(ui_AgentMsgLabel, font, 0);
+
+    // 后台 ping 供应商主机
+    const ai_supplier_mapping_t *sup = ai_agent_find_supplier(supplier_buf);
+    if (sup && sup->base_url) {
+      // 从 URL 中提取主机名（https://host/path → host）
+      const char *start = strstr(sup->base_url, "://");
+      start = start ? start + 3 : sup->base_url;
+      char host[128] = {0};
+      int i = 0;
+      while (start[i] && start[i] != '/' && start[i] != ':' && i < 127) {
+        host[i] = start[i];
+        i++;
+      }
+      host[i] = '\0';
+
+      char *host_copy = strdup(host);
+      if (host_copy) {
+        pthread_t tid;
+        if (pthread_create(&tid, NULL, agent_test_thread_func, host_copy) == 0)
+          pthread_detach(tid);
+        else
+          free(host_copy);
+      }
+    } else {
+      lv_label_set_text(ui_AgentMsgLabel, "未知供应商");
+      if (font) lv_obj_set_style_text_font(ui_AgentMsgLabel, font, 0);
+      if (g_agent_msg_timer) lv_timer_del(g_agent_msg_timer);
+      g_agent_msg_timer = lv_timer_create(clear_agent_msg_cb, 3000, NULL);
+      lv_timer_set_repeat_count(g_agent_msg_timer, 1);
+    }
+
     // 自动连接 AI 生成初始操作选项
     ai_agent_start_initial();
   } else {
+    lv_label_set_text(ui_AgentMsgLabel, "保存失败");
+    if (font) lv_obj_set_style_text_font(ui_AgentMsgLabel, font, 0);
+    if (g_agent_msg_timer) lv_timer_del(g_agent_msg_timer);
+    g_agent_msg_timer = lv_timer_create(clear_agent_msg_cb, 3000, NULL);
+    lv_timer_set_repeat_count(g_agent_msg_timer, 1);
     safe_add_log("AI配置保存失败\n");
   }
 }
@@ -736,7 +859,7 @@ static void update_ui_after_ping(lv_timer_t *timer) {
     return;
   }
 
-  lv_label_set_text(ui_PingResultLabel, result->message);
+  lv_label_set_text(ui_PingMsgLabel, result->message);
 
   if (result->success) {
     lv_obj_set_style_bg_color(ui_NetTestPingBtn, lv_color_hex(0x00FF00), LV_PART_MAIN);
@@ -761,7 +884,7 @@ void OnPingBtnClick(lv_event_t *e) {
   const char *target = lv_textarea_get_text(ui_NetTestUrlTextArea);
 
   if (target == NULL || strlen(target) == 0) {
-    lv_label_set_text(ui_PingResultLabel, "Enter target first");
+    lv_label_set_text(ui_PingMsgLabel, "Enter target first");
     return;
   }
 
@@ -769,12 +892,12 @@ void OnPingBtnClick(lv_event_t *e) {
   g_ping_target[sizeof(g_ping_target) - 1] = '\0';
 
   lv_obj_set_style_bg_color(ui_NetTestPingBtn, lv_color_hex(0x808080), LV_PART_MAIN);
-  lv_label_set_text(ui_PingResultLabel, "Pinging...");
+  lv_label_set_text(ui_PingMsgLabel, "Pinging...");
 
   int result = pthread_create(&g_ping_thread, NULL, ping_thread_func, NULL);
   if (result != 0) {
     lv_obj_set_style_bg_color(ui_NetTestPingBtn, lv_color_hex(0x0000FF), LV_PART_MAIN);
-    lv_label_set_text(ui_PingResultLabel, "Thread create failed");
+    lv_label_set_text(ui_PingMsgLabel, "Thread create failed");
     return;
   }
 
@@ -835,14 +958,13 @@ static void parse_flexible_time(const char *input, int *hour, int *minute) {
   if (*minute > 59) *minute = 59;
 }
 
-void OnDebugUpdateSensorValueBtnClick(lv_event_t *e) {
+void OnDebugUpdateSensorDataBtnClick(lv_event_t *e) {
   // 获取设备类型
   sensor_type_t deviceType = lv_dropdown_get_selected(ui_DebugDeviceDropdown) + 1;
 
-  // 读取数值
+  // 读取数值（用 atof，ARM 工具链的 strtof 可能不可用）
   const char *value_str = lv_textarea_get_text(ui_DebugValueTextArea);
-  float v1 = 0;
-  sscanf(value_str, "%f", &v1);
+  float v1 = (float)atof(value_str);
 
   // 获取当前年份
   time_t now = time(NULL);
@@ -881,16 +1003,113 @@ void OnDebugUpdateSensorValueBtnClick(lv_event_t *e) {
            name, date_str, hour, minute, v1);
   add_log(log_buf);
 
+  // 更新调试输出标签
+  char msg_buf[64];
+  snprintf(msg_buf, sizeof(msg_buf), "%s %s %02d:%02d ← %.1f",
+           name, date_str, hour, minute, v1);
+  lv_label_set_text(ui_DebugMsgLabel, msg_buf);
+  if (font) lv_obj_set_style_text_font(ui_DebugMsgLabel, font, 0);
+  // 3 秒后自动清除
+  if (g_debug_msg_timer) lv_timer_del(g_debug_msg_timer);
+  g_debug_msg_timer = lv_timer_create(clear_debug_msg_cb, 3000, NULL);
+  lv_timer_set_repeat_count(g_debug_msg_timer, 1);
+
   // 刷新日期下拉框（新日期会出现在选项中），然后刷新图表
   update_date_dropdowns();
   update_all_charts();
 }
 
-void OnDebugUploadSensorValueBtnClick(lv_event_t *e) {
-  add_log("错误：显示网关无上传数据功能");
-  //   sensor_type_t sensor_type = lv_dropdown_get_selected(ui_DebugDeviceDropdown) + 1;
-  //   char *value1 = lv_textarea_get_text(ui_DebugValueTextArea);
-  //   send_sensor_data_to_mqtt(sensor_type, value1, "0", "0");
+// ─── 抓取历史数据后台线程 ───
+typedef struct {
+  sensor_type_t sensor_type;
+  char date_str[11];
+} fetch_hist_task_t;
+
+static void fetch_hist_result_cb(lv_timer_t *timer)
+{
+  const char *msg = (const char *)timer->user_data;
+  lv_label_set_text(ui_DebugMsgLabel, msg);
+  if (font) lv_obj_set_style_text_font(ui_DebugMsgLabel, font, 0);
+  // 3 秒后清除
+  if (g_debug_msg_timer) lv_timer_del(g_debug_msg_timer);
+  g_debug_msg_timer = lv_timer_create(clear_debug_msg_cb, 3000, NULL);
+  lv_timer_set_repeat_count(g_debug_msg_timer, 1);
+  free((void *)msg);
+  lv_timer_del(timer);
+}
+
+static void *fetch_hist_thread(void *arg)
+{
+  fetch_hist_task_t *task = (fetch_hist_task_t *)arg;
+  bool ok = tb_rest_fetch_historical_data(task->sensor_type, task->date_str);
+
+  // 通过 UI 队列通知主线程刷新面板和图表
+  safe_refresh_panels();
+  safe_update_charts();
+
+  // 更新 debug 标签
+  lv_timer_create(fetch_hist_result_cb, 0,
+                  (void *)(ok ? strdup("抓取完成") : strdup("抓取失败")));
+
+  if (ok) {
+    char buf[128];
+    static const char *names[] = {"", "温度", "湿度", "光照", "溶解氧", "PH", "浊度"};
+    const char *name = (task->sensor_type >= 1 && task->sensor_type <= 6)
+                       ? names[task->sensor_type] : "未知";
+    snprintf(buf, sizeof(buf), "已抓取 %s %s 的数据\n", name, task->date_str);
+    safe_add_log(buf);
+  } else {
+    safe_add_log("抓取失败，检查 REST API 连接\n");
+  }
+
+  free(task);
+  return NULL;
+}
+
+void OnFetchSensorDataBtnClick(lv_event_t *e) {
+  (void)e;
+
+  sensor_type_t deviceType = lv_dropdown_get_selected(ui_DebugDeviceDropdown) + 1;
+
+  // 获取日期
+  time_t now = time(NULL);
+  struct tm *tm_info = localtime(&now);
+  int year = tm_info->tm_year + 1900;
+  int month = lv_dropdown_get_selected(ui_DebugMonthDropdown) + 1;
+  int day = lv_dropdown_get_selected(ui_DebugDayDropdown1) + 1;
+
+  char date_str[11];
+  snprintf(date_str, sizeof(date_str), "%04d-%02d-%02d", year, month, day);
+
+  // 显示抓取中
+  lv_label_set_text(ui_DebugMsgLabel, "正在从 TB 抓取...");
+  if (font) lv_obj_set_style_text_font(ui_DebugMsgLabel, font, 0);
+
+  static const char *sensor_names[] = {"", "温度", "湿度", "光照", "溶解氧", "PH", "浊度"};
+  const char *name = (deviceType >= 1 && deviceType <= 6) ? sensor_names[deviceType] : "未知";
+  char log_buf[128];
+  snprintf(log_buf, sizeof(log_buf), "抓取: %s %s 从 ThingsBoard...\n", name, date_str);
+  add_log(log_buf);
+
+  // 后台线程执行 HTTPS 请求
+  fetch_hist_task_t *task = malloc(sizeof(fetch_hist_task_t));
+  if (!task) {
+    lv_label_set_text(ui_DebugMsgLabel, "内存不足");
+    return;
+  }
+  task->sensor_type = deviceType;
+  strncpy(task->date_str, date_str, sizeof(task->date_str) - 1);
+  task->date_str[sizeof(task->date_str) - 1] = '\0';
+
+  pthread_t tid;
+  int ret = pthread_create(&tid, NULL, fetch_hist_thread, task);
+  if (ret != 0) {
+    free(task);
+    lv_label_set_text(ui_DebugMsgLabel, "线程创建失败");
+    if (font) lv_obj_set_style_text_font(ui_DebugMsgLabel, font, 0);
+    return;
+  }
+  pthread_detach(tid);
 }
 
 void PingTargetChange(lv_event_t *e) {}

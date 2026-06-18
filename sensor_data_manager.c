@@ -322,6 +322,13 @@ void get_chart_data_for_date(const char *date, sensor_type_t sensor_type,
             memcpy(v1_data, sensors[sensor_index].days[i].v1, DATA_POINTS_PER_DAY * sizeof(float));
             memcpy(v2_data, sensors[sensor_index].days[i].v2, DATA_POINTS_PER_DAY * sizeof(float));
             memcpy(v3_data, sensors[sensor_index].days[i].v3, DATA_POINTS_PER_DAY * sizeof(float));
+
+            // 把 ≤0 的值也视为无效，防止 ThingsBoard 空数据点干扰图表
+            for (int j = 0; j < DATA_POINTS_PER_DAY; j++) {
+                if (!sensor_value_is_valid(v1_data[j])) v1_data[j] = INVALID_VALUE;
+                if (!sensor_value_is_valid(v2_data[j])) v2_data[j] = INVALID_VALUE;
+                if (!sensor_value_is_valid(v3_data[j])) v3_data[j] = INVALID_VALUE;
+            }
             break;
         }
     }

@@ -62,6 +62,9 @@ bool tb_rest_get_device_telemetry(const char *device_name, sensor_telemetry_t *t
 // 获取所有传感器的最新数据
 bool tb_rest_fetch_all_sensors_data(void);
 
+// 按日期拉取单个传感器的历史遥测数据（从 ThingsBoard 拉取，写入本地 DB）
+bool tb_rest_fetch_historical_data(sensor_type_t sensor_type, const char *date_str);
+
 // 设置数据获取间隔
 void tb_rest_set_fetch_interval(int seconds);
 

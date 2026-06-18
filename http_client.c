@@ -446,7 +446,10 @@ static http_response_t *https_request(http_method_t method, const url_parts_t *p
         }
     }
 
+    // Content-Length 头大小写不敏感
     char *cl = strstr(response_buffer, "Content-Length:");
+    if (!cl) cl = strstr(response_buffer, "content-length:");
+    if (!cl) cl = strstr(response_buffer, "CONTENT-LENGTH:");
     if (cl) { cl += 15; cl = skip_whitespace(cl); content_length = atoi(cl); }
 
     // 处理响应体

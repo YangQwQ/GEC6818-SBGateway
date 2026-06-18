@@ -294,29 +294,44 @@ void ui_DebugPage_screen_init(void)
     lv_label_set_text(ui_UpdateDataBtnLabel, "更新数据");
     lv_obj_set_style_text_font(ui_UpdateDataBtnLabel, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_UploadDataBtn = lv_button_create(ui_DebugOptBtns);
-    lv_obj_set_width(ui_UploadDataBtn, lv_pct(40));
-    lv_obj_set_height(ui_UploadDataBtn, lv_pct(100));
-    lv_obj_set_align(ui_UploadDataBtn, LV_ALIGN_CENTER);
-    lv_obj_add_flag(ui_UploadDataBtn, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
-    lv_obj_remove_flag(ui_UploadDataBtn, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_radius(ui_UploadDataBtn, 15, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_color(ui_UploadDataBtn, lv_color_hex(0x707AF6), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_UploadDataBtn, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_color(ui_UploadDataBtn, lv_color_hex(0x447AF4), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_main_stop(ui_UploadDataBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_stop(ui_UploadDataBtn, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_dir(ui_UploadDataBtn, LV_GRAD_DIR_VER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_border_color(ui_UploadDataBtn, lv_color_hex(0x5131CD), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_border_opa(ui_UploadDataBtn, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_border_width(ui_UploadDataBtn, 2, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_FetchDataBtn = lv_button_create(ui_DebugOptBtns);
+    lv_obj_set_width(ui_FetchDataBtn, lv_pct(40));
+    lv_obj_set_height(ui_FetchDataBtn, lv_pct(100));
+    lv_obj_set_align(ui_FetchDataBtn, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_FetchDataBtn, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
+    lv_obj_remove_flag(ui_FetchDataBtn, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_radius(ui_FetchDataBtn, 15, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_FetchDataBtn, lv_color_hex(0x707AF6), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_FetchDataBtn, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_color(ui_FetchDataBtn, lv_color_hex(0x447AF4), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_main_stop(ui_FetchDataBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_stop(ui_FetchDataBtn, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_dir(ui_FetchDataBtn, LV_GRAD_DIR_VER, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_color(ui_FetchDataBtn, lv_color_hex(0x5131CD), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_opa(ui_FetchDataBtn, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_width(ui_FetchDataBtn, 2, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_UploadDataBtnLabel = lv_label_create(ui_UploadDataBtn);
-    lv_obj_set_width(ui_UploadDataBtnLabel, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_UploadDataBtnLabel, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_UploadDataBtnLabel, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_UploadDataBtnLabel, "上传数据");
-    lv_obj_set_style_text_font(ui_UploadDataBtnLabel, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_FetchDataBtnLabel = lv_label_create(ui_FetchDataBtn);
+    lv_obj_set_width(ui_FetchDataBtnLabel, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_FetchDataBtnLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_FetchDataBtnLabel, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_FetchDataBtnLabel, "抓取数据");
+    lv_obj_set_style_text_font(ui_FetchDataBtnLabel, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_DebugMsgLabel = lv_label_create(ui_DebugContainer);
+    lv_obj_set_width(ui_DebugMsgLabel, lv_pct(100));
+    lv_obj_set_height(ui_DebugMsgLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_x(ui_DebugMsgLabel, 0);
+    lv_obj_set_y(ui_DebugMsgLabel, -5);
+    lv_obj_set_align(ui_DebugMsgLabel, LV_ALIGN_BOTTOM_MID);
+    lv_label_set_text(ui_DebugMsgLabel, "Ciallo");
+    lv_obj_add_flag(ui_DebugMsgLabel, LV_OBJ_FLAG_FLOATING);     /// Flags
+    lv_obj_set_style_text_color(ui_DebugMsgLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_DebugMsgLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_letter_space(ui_DebugMsgLabel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_line_space(ui_DebugMsgLabel, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_align(ui_DebugMsgLabel, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_DebugMsgLabel, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_DebugKeyboard = lv_keyboard_create(ui_DebugPage);
     lv_obj_set_width(ui_DebugKeyboard, lv_pct(100));
@@ -329,7 +344,7 @@ void ui_DebugPage_screen_init(void)
     lv_obj_add_event_cb(ui_DebugValueTextArea, ui_event_DebugValueTextArea, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_DebugTimeTextArea, ui_event_DebugTimeTextArea, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_UpdateDataBtn, ui_event_UpdateDataBtn, LV_EVENT_ALL, NULL);
-    lv_obj_add_event_cb(ui_UploadDataBtn, ui_event_UploadDataBtn, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_FetchDataBtn, ui_event_FetchDataBtn, LV_EVENT_ALL, NULL);
     lv_keyboard_set_textarea(ui_DebugKeyboard, ui_comp_get_child(ui_Username, UI_COMP_LINEEDIT_TEXTINPUT));
 
 }

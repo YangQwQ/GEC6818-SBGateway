@@ -211,6 +211,7 @@ lv_obj_t * ui_SupplierLabel;
 lv_obj_t * ui_SupplierDropdown;
 lv_obj_t * ui_ApiKey;
 lv_obj_t * ui_AgentCfgSaveContainer;
+lv_obj_t * ui_AgentMsgLabel;
 void ui_event_AgentCfgSaveBtn(lv_event_t * e);
 lv_obj_t * ui_AgentCfgSaveBtn;
 lv_obj_t * ui_AgentCfgSaveBtnLabel;
@@ -221,7 +222,7 @@ lv_obj_t * ui_NetTestUrlTextArea;
 void ui_event_NetTestPingBtn(lv_event_t * e);
 lv_obj_t * ui_NetTestPingBtn;
 lv_obj_t * ui_NetTestPingBtnLabel;
-lv_obj_t * ui_PingResultLabel;
+lv_obj_t * ui_PingMsgLabel;
 lv_obj_t * ui_StaffContainer;
 lv_obj_t * ui_StaffLabel;
 lv_obj_t * ui_SettingKeyboard;
@@ -254,9 +255,10 @@ lv_obj_t * ui_DebugOptBtns;
 void ui_event_UpdateDataBtn(lv_event_t * e);
 lv_obj_t * ui_UpdateDataBtn;
 lv_obj_t * ui_UpdateDataBtnLabel;
-void ui_event_UploadDataBtn(lv_event_t * e);
-lv_obj_t * ui_UploadDataBtn;
-lv_obj_t * ui_UploadDataBtnLabel;
+void ui_event_FetchDataBtn(lv_event_t * e);
+lv_obj_t * ui_FetchDataBtn;
+lv_obj_t * ui_FetchDataBtnLabel;
+lv_obj_t * ui_DebugMsgLabel;
 lv_obj_t * ui_DebugKeyboard;
 
 
@@ -568,15 +570,7 @@ void ui_event_CfgSwBtn(lv_event_t * e)
     if(event_code == LV_EVENT_CLICKED) {
         _ui_flag_modify(ui_MqttCfgContainer, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_TOGGLE);
         _ui_flag_modify(ui_RestCfgContainer, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_TOGGLE);
-
-        // 切换标题和按钮文字
-        if (!lv_obj_has_flag(ui_RestCfgContainer, LV_OBJ_FLAG_HIDDEN)) {
-            lv_label_set_text(ui_MqttCfgLabel, "REST 配置");
-            lv_label_set_text(ui_MqttConnectBtnLabel, "连接REST");
-        } else {
-            lv_label_set_text(ui_MqttCfgLabel, "MQTT 配置");
-            lv_label_set_text(ui_MqttConnectBtnLabel, "连接MQTT");
-        }
+        OnCfgSwBtnClick(e);
     }
 }
 void ui_event_MqttConnectBtn(lv_event_t * e)
@@ -669,15 +663,15 @@ void ui_event_UpdateDataBtn(lv_event_t * e)
     lv_event_code_t event_code = lv_event_get_code(e);
     lv_obj_t * target = lv_event_get_target(e);
     if(event_code == LV_EVENT_CLICKED) {
-        OnDebugUpdateSensorValueBtnClick(e);
+        OnDebugUpdateSensorDataBtnClick(e);
     }
 }
-void ui_event_UploadDataBtn(lv_event_t * e)
+void ui_event_FetchDataBtn(lv_event_t * e)
 {
     lv_event_code_t event_code = lv_event_get_code(e);
     lv_obj_t * target = lv_event_get_target(e);
     if(event_code == LV_EVENT_CLICKED) {
-        OnDebugUploadSensorValueBtnClick(e);
+        OnFetchSensorDataBtnClick(e);
     }
 }
 void ui_event_DetailBackBtn(lv_event_t * e)

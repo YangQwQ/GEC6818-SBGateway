@@ -379,8 +379,19 @@ void ui_SettingPage_screen_init(void)
     lv_obj_set_width(ui_AgentCfgSaveContainer, lv_pct(100));
     lv_obj_set_align(ui_AgentCfgSaveContainer, LV_ALIGN_CENTER);
     lv_obj_set_flex_flow(ui_AgentCfgSaveContainer, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_AgentCfgSaveContainer, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
+    lv_obj_set_flex_align(ui_AgentCfgSaveContainer, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
     lv_obj_remove_flag(ui_AgentCfgSaveContainer, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+
+    ui_AgentMsgLabel = lv_label_create(ui_AgentCfgSaveContainer);
+    lv_obj_set_height(ui_AgentMsgLabel, 30);
+    lv_obj_set_width(ui_AgentMsgLabel, lv_pct(60));
+    lv_label_set_text(ui_AgentMsgLabel, "");
+    lv_obj_set_style_text_color(ui_AgentMsgLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_AgentMsgLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_left(ui_AgentMsgLabel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_AgentMsgLabel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_AgentMsgLabel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_AgentMsgLabel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_AgentCfgSaveBtn = lv_button_create(ui_AgentCfgSaveContainer);
     lv_obj_set_height(ui_AgentCfgSaveBtn, 40);
@@ -463,17 +474,17 @@ void ui_SettingPage_screen_init(void)
     lv_obj_set_align(ui_NetTestPingBtnLabel, LV_ALIGN_CENTER);
     lv_label_set_text(ui_NetTestPingBtnLabel, "Ping");
 
-    ui_PingResultLabel = lv_label_create(ui_AgentCfgPanel);
-    lv_obj_set_height(ui_PingResultLabel, 25);
-    lv_obj_set_width(ui_PingResultLabel, lv_pct(100));
-    lv_obj_set_align(ui_PingResultLabel, LV_ALIGN_TOP_MID);
-    lv_label_set_text(ui_PingResultLabel, "");
-    lv_obj_set_style_text_color(ui_PingResultLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_PingResultLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_left(ui_PingResultLabel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_right(ui_PingResultLabel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_top(ui_PingResultLabel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_bottom(ui_PingResultLabel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_PingMsgLabel = lv_label_create(ui_AgentCfgPanel);
+    lv_obj_set_height(ui_PingMsgLabel, 25);
+    lv_obj_set_width(ui_PingMsgLabel, lv_pct(100));
+    lv_obj_set_align(ui_PingMsgLabel, LV_ALIGN_TOP_MID);
+    lv_label_set_text(ui_PingMsgLabel, "");
+    lv_obj_set_style_text_color(ui_PingMsgLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_PingMsgLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_left(ui_PingMsgLabel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_PingMsgLabel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_PingMsgLabel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_PingMsgLabel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_StaffContainer = lv_obj_create(ui_SettingPage);
     lv_obj_remove_style_all(ui_StaffContainer);

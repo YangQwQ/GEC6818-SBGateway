@@ -99,7 +99,12 @@ static bool safe_fetch_device_telemetry(const char *device_name, sensor_telemetr
         printf("参数无效\n");
         return false;
     }
-    
+
+    // 线程正在停止时立即退出，不再发起新的 HTTP 请求
+    if (!g_rest_api_running) {
+        return false;
+    }
+
     // 检查token
     if (!tb_rest_is_token_valid()) {
         printf("令牌无效，需要重新登录\n");
@@ -405,25 +410,27 @@ void tb_rest_stop_thread(void) {
     if (!g_rest_api_running) {
         return;
     }
-    
+
     printf("正在停止REST API线程...\n");
     g_rest_api_running = false;
-    
-    // 等待线程结束（最多5秒）
-    for (int i = 0; i < 50 && g_rest_api_thread != 0; i++) {
+
+    // 等待线程自然退出（最多 15 秒，覆盖 HTTP 10 秒超时）
+    for (int i = 0; i < 150; i++) {
+        if (g_rest_api_thread == 0) break;
         usleep(100000); // 100ms
     }
-    
-    if (g_rest_api_thread != 0) {
-        printf("强制取消REST API线程\n");
-        pthread_cancel(g_rest_api_thread);
-        g_rest_api_thread = 0;
-    }
-    
+
+    // 线程已自然退出（rest_api_worker_thread 不会自行置 0，但这里只做保护）
+    // 不再使用 pthread_cancel，避免 mbedTLS/SSL 状态被破坏
+    g_rest_api_thread = 0;
+    g_rest_api_running = false;
+
     printf("REST API线程已停止\n");
 }
 
 bool tb_rest_login(void) {
+    pthread_mutex_lock(&g_rest_api_mutex);
+
     // 构建登录URL
     char url[512];
     snprintf(url, sizeof(url), "%s/api/auth/login", g_rest_config.server_url);
@@ -441,62 +448,73 @@ bool tb_rest_login(void) {
     
     if (!response) {
         printf("登录请求失败\n");
+        pthread_mutex_unlock(&g_rest_api_mutex);
         return false;
     }
-    
+
     if (response->status_code != 200) {
         printf("登录失败，状态码: %d\n", response->status_code);
         http_response_free(response);
+        pthread_mutex_unlock(&g_rest_api_mutex);
         return false;
     }
-    
+
     // 检查响应体
     if (!response->body || response->body_len == 0) {
         printf("登录响应为空\n");
         http_response_free(response);
+        pthread_mutex_unlock(&g_rest_api_mutex);
         return false;
     }
-    
+
     // 解析响应
     cJSON *root = cJSON_Parse(response->body);
     http_response_free(response);
 
     if (!root) {
         printf("解析登录响应失败\n");
+        pthread_mutex_unlock(&g_rest_api_mutex);
         return false;
     }
-    
+
     cJSON *token_item = cJSON_GetObjectItem(root, "token");
     if (!token_item || !cJSON_IsString(token_item)) {
         printf("未找到token字段\n");
         cJSON_Delete(root);
+        pthread_mutex_unlock(&g_rest_api_mutex);
         return false;
     }
-    
+
     // 保存token
-    strncpy(g_rest_config.jwt_token, token_item->valuestring, 
+    strncpy(g_rest_config.jwt_token, token_item->valuestring,
             sizeof(g_rest_config.jwt_token) - 1);
-    
+
     // 设置过期时间(当前时间 + 2小时)
     g_rest_config.token_expire_time = time(NULL) + 7200;
-    
+
     printf("REST API登录成功，Token: %.20s...\n", g_rest_config.jwt_token);
     cJSON_Delete(root);
+    pthread_mutex_unlock(&g_rest_api_mutex);
     return true;
 }
 
 bool tb_rest_is_token_valid(void) {
+    pthread_mutex_lock(&g_rest_api_mutex);
+
     if (strlen(g_rest_config.jwt_token) == 0) {
+        pthread_mutex_unlock(&g_rest_api_mutex);
         return false;
     }
-    
+
     // 检查是否过期(提前5分钟刷新)
     time_t now = time(NULL);
     if (now >= (g_rest_config.token_expire_time - 300)) {
         printf("令牌即将过期\n");
+        pthread_mutex_unlock(&g_rest_api_mutex);
         return false;
     }
-    
+
+    pthread_mutex_unlock(&g_rest_api_mutex);
     return true;
 }
 
@@ -527,6 +545,184 @@ bool tb_rest_fetch_all_sensors_data(void) {
 
     pthread_mutex_unlock(&g_rest_api_mutex);
     return true;
+}
+
+// ─── 按日期拉取单个传感器的历史遥测数据 ───
+// 缓存 GateWay 设备 ID，避免每次重复查询
+static char g_gateway_device_id[128] = {0};
+
+bool tb_rest_fetch_historical_data(sensor_type_t sensor_type, const char *date_str)
+{
+    if (sensor_type <= None || sensor_type > SENSOR_TURBIDITY)
+        return false;
+    if (!date_str || strlen(date_str) != 10)
+        return false;
+
+    // 确保已登录
+    if (!tb_rest_is_token_valid()) {
+        printf("[历史数据] 令牌无效，重新登录...\n");
+        if (!tb_rest_login()) {
+            printf("[历史数据] 登录失败\n");
+            return false;
+        }
+    }
+
+    // 查找/缓存设备 ID
+    if (strlen(g_gateway_device_id) == 0) {
+        char url[1024];
+        char headers[2048];
+        snprintf(url, sizeof(url),
+                 "%s/api/tenant/devices?pageSize=50&page=0",
+                 g_rest_config.server_url);
+        snprintf(headers, sizeof(headers),
+                 "X-Authorization: Bearer %s\r\n"
+                 "Accept: application/json\r\n",
+                 g_rest_config.jwt_token);
+
+        http_response_t *resp = http_get(url, headers, 10);
+        if (!resp || resp->status_code != 200) {
+            if (resp) http_response_free(resp);
+            printf("[历史数据] 获取设备列表失败\n");
+            return false;
+        }
+
+        cJSON *root = cJSON_Parse(resp->body);
+        http_response_free(resp);
+        if (!root) return false;
+
+        cJSON *data = cJSON_GetObjectItem(root, "data");
+        if (data && cJSON_IsArray(data)) {
+            int count = cJSON_GetArraySize(data);
+            for (int i = 0; i < count; i++) {
+                cJSON *item = cJSON_GetArrayItem(data, i);
+                if (item) {
+                    cJSON *name_obj = cJSON_GetObjectItem(item, "name");
+                    if (name_obj && cJSON_IsString(name_obj)
+                        && strcmp(name_obj->valuestring, "GateWay") == 0) {
+                        cJSON *id_obj = cJSON_GetObjectItem(item, "id");
+                        if (id_obj) {
+                            cJSON *id_str = cJSON_GetObjectItem(id_obj, "id");
+                            if (id_str && cJSON_IsString(id_str))
+                                strncpy(g_gateway_device_id, id_str->valuestring,
+                                        sizeof(g_gateway_device_id) - 1);
+                        }
+                    }
+                }
+            }
+        }
+        cJSON_Delete(root);
+        if (strlen(g_gateway_device_id) == 0) {
+            printf("[历史数据] 未找到 GateWay 设备\n");
+            return false;
+        }
+        printf("[历史数据] 设备 ID: %s\n", g_gateway_device_id);
+    }
+
+    // 映射传感器类型到 ThingsBoard 字段名
+    const char *field = NULL;
+    switch (sensor_type) {
+    case SENSOR_TEMPERATURE:      field = "temperature";      break;
+    case SENSOR_HUMIDITY:         field = "humidity";         break;
+    case SENSOR_LIGHT:            field = "light_intensity";  break;
+    case SENSOR_DISSOLVED_OXYGEN: field = "dissolved_oxygen"; break;
+    case SENSOR_PH:               field = "ph";               break;
+    case SENSOR_TURBIDITY:        field = "turbidity";        break;
+    default: return false;
+    }
+
+    // 将日期字符串转为 epoch 毫秒（当天 00:00:00 到 23:59:59 UTC）
+    struct tm tm_start = {0};
+    sscanf(date_str, "%d-%d-%d", &tm_start.tm_year, &tm_start.tm_mon, &tm_start.tm_mday);
+    tm_start.tm_year -= 1900;
+    tm_start.tm_mon  -= 1;
+    tm_start.tm_hour = 0;
+    tm_start.tm_min  = 0;
+    tm_start.tm_sec  = 0;
+    time_t start_epoch = timegm(&tm_start);
+    long long start_ts = (long long)start_epoch * 1000;
+    long long end_ts   = start_ts + 24LL * 3600 * 1000 - 1;
+
+    // 构建请求 URL
+    char url[1024];
+    char headers[2048];
+    snprintf(url, sizeof(url),
+             "%s/api/plugins/telemetry/DEVICE/%s/values/timeseries"
+             "?keys=%s&startTs=%lld&endTs=%lld&agg=AVG&interval=3600000&limit=24",
+             g_rest_config.server_url, g_gateway_device_id,
+             field, start_ts, end_ts);
+    snprintf(headers, sizeof(headers),
+             "X-Authorization: Bearer %s\r\n"
+             "Accept: application/json\r\n",
+             g_rest_config.jwt_token);
+
+    printf("[历史数据] 请求: %s %s\n", field, date_str);
+
+    http_response_t *resp = http_get(url, headers, 15);
+    if (!resp || resp->status_code != 200) {
+        if (resp) {
+            printf("[历史数据] HTTP %d\n", resp->status_code);
+            http_response_free(resp);
+        } else {
+            printf("[历史数据] 请求失败\n");
+        }
+        return false;
+    }
+
+    if (!resp->body || resp->body_len == 0) {
+        printf("[历史数据] 响应为空\n");
+        http_response_free(resp);
+        return false;
+    }
+
+    cJSON *root = cJSON_Parse(resp->body);
+    http_response_free(resp);
+
+    if (!root) {
+        printf("[历史数据] JSON 解析失败\n");
+        return false;
+    }
+
+    // 解析字段数组，写入本地 DB
+    cJSON *arr = cJSON_GetObjectItem(root, field);
+    int count = 0;
+    if (arr && cJSON_IsArray(arr)) {
+        int n = cJSON_GetArraySize(arr);
+        for (int i = 0; i < n; i++) {
+            cJSON *pt = cJSON_GetArrayItem(arr, i);
+            if (!pt) continue;
+
+            cJSON *ts_item = cJSON_GetObjectItem(pt, "ts");
+            cJSON *val_item = cJSON_GetObjectItem(pt, "value");
+            if (!ts_item || !val_item) continue;
+
+            long long ts_ms = (long long)ts_item->valuedouble;
+            float value;
+            if (cJSON_IsNumber(val_item))
+                value = (float)val_item->valuedouble;
+            else if (cJSON_IsString(val_item))
+                value = (float)atof(val_item->valuestring);
+            else
+                continue;
+
+            // 跳过无效值
+            if (!sensor_value_is_valid(value)) continue;
+
+            // 将时间戳转为 date + hour_slot
+            time_t t = (time_t)(ts_ms / 1000);
+            struct tm *tm_info = gmtime(&t);
+            char pt_date[11];
+            strftime(pt_date, sizeof(pt_date), "%Y-%m-%d", tm_info);
+            int hour_slot = get_data_index_by_hour(tm_info->tm_hour);
+
+            update_sensor_data_at_time(sensor_type, value, -1.0f, -1.0f,
+                                       pt_date, hour_slot);
+            count++;
+        }
+    }
+
+    cJSON_Delete(root);
+    printf("[历史数据] %s 写入 %d 个数据点\n", field, count);
+    return count > 0;
 }
 
 void tb_rest_set_fetch_interval(int seconds) {

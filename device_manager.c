@@ -399,7 +399,7 @@ void device_refresh_panels_from_db(void) {
 
         for (int d = hist->day_count - 1; d >= 0; d--) {
             for (int i = DATA_POINTS_PER_DAY - 1; i >= 0; i--) {
-                if (hist->days[d].v1[i] != INVALID_VALUE) {
+                if (sensor_value_is_valid(hist->days[d].v1[i])) {
                     best_v1 = hist->days[d].v1[i];
                     break;
                 }

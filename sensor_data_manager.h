@@ -8,6 +8,11 @@
 #define DATA_POINTS_PER_DAY 25
 #define INVALID_VALUE -1.0f
 
+// 统一判断传感器值是否有效（>0 才算有效，过滤 ThingsBoard 空数据返回的 0 值）
+static inline bool sensor_value_is_valid(float v) {
+    return v > 0.0f;
+}
+
 typedef struct {
     char date[11];
     float v1[DATA_POINTS_PER_DAY];
