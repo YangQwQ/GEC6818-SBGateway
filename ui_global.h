@@ -28,7 +28,8 @@ typedef enum {
     UI_UPDATE_LOG_MESSAGE,
     UI_UPDATE_CHART_DATA,
     UI_UPDATE_AGENT_RESPONSE,
-    UI_UPDATE_CAMERA_STATUS
+    UI_UPDATE_CAMERA_STATUS,
+    UI_UPDATE_REFRESH_PANELS
 } ui_update_type_t;
 
 #define AI_MAX_OPTIONS 10
@@ -124,6 +125,9 @@ extern void ui_update_queue_process(void);
 
 // 线程安全的UI更新函数
 extern void safe_device_set_value(sensor_type_t deviceType, int32_t value1, int32_t value2, int32_t value3);
+extern void safe_refresh_panels(void);
+extern void safe_update_charts(void);
+extern void device_refresh_panels_from_db(void);
 extern void safe_add_log(const char *format, ...);
 
 void update_chart_from_selected_date();

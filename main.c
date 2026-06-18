@@ -306,12 +306,6 @@ static void delayed_send_initial_states(lv_timer_t *timer) {
     char device_name[32];
     snprintf(device_name, sizeof(device_name), "Switch_%02d", i + 1);
 
-    if (mqtt_publish_switch_attribute(device_name, state)) {
-      printf("发送开关%d状态: %s\n", i + 1, state ? "开" : "关");
-    } else {
-      printf("发送开关%d状态失败\n", i + 1);
-    }
-
     usleep(500000); // 500ms间隔
   }
 
@@ -483,25 +477,28 @@ int main(void) {
     clear_all_charts();
   }
 
+  // 初始化 HTTPS 支持 (mbedTLS) — 必须在 REST API 之前
+  http_client_global_init();
+
   // 初始化REST API（不立即获取数据）
   printf("初始化REST API...\n");
   char server_url[256];
   char username[128];
   char password[128];
 
-  // 从配置读取REST API参数
+  // 从配置读取REST API参数（默认指向 ThingsBoard Cloud）
   if (!config_read_string(config, "rest_server_url", server_url, sizeof(server_url)))
-    strcpy(server_url, "http://localhost:8080");
+    strcpy(server_url, "https://thingsboard.cloud");
   if (!config_read_string(config, "rest_username", username, sizeof(username)))
-    strcpy(username, "tenant@thingsboard.org");
+    strcpy(username, "");
   if (!config_read_string(config, "rest_password", password, sizeof(password)))
-    strcpy(password, "tenant");
-  printf("%s %s %s\n", server_url, username, password);
+    strcpy(password, "");
+  printf("REST: %s %s\n", server_url, username);
   if (tb_rest_init(server_url, username, password)) {
     add_log("REST API初始化成功\n");
 
     // 从配置读取获取间隔
-    int fetch_interval = 10; // 默认10秒
+    int fetch_interval = 300; // 默认 300 秒
     config_read_int(config, "data_fetch_interval", &fetch_interval);
 
     // 启动REST API线程（在后台获取数据）
@@ -545,10 +542,7 @@ int main(void) {
 
   // 添加测试设备
   device_init();
-  update_sensor_visibility(); // 初始化传感器面板可见性
-
-  // 初始化 HTTPS 支持 (mbedTLS)
-  http_client_global_init();
+  device_refresh_panels_from_db(); // 从本地 DB 恢复上次数据到面板
 
   // 初始化设备注册表
   dev_reg_init();

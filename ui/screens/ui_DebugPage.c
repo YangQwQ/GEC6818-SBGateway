@@ -206,7 +206,7 @@ void ui_DebugPage_screen_init(void)
 
     ui_DebugMonthDropdown = lv_dropdown_create(ui_DebugTimeContainer);
     lv_dropdown_set_options(ui_DebugMonthDropdown,
-                            "1月\n2月\n3月\n4月\n5月\n6月\n7月\n8月\n9️月\n10月\n11月\n12月");
+                            "1月\n2月\n3月\n4月\n5月\n6月\n7月\n8月\n9月\n10月\n11月\n12月");
     lv_obj_set_width(ui_DebugMonthDropdown, 150);
     lv_obj_set_height(ui_DebugMonthDropdown, 40);
     lv_obj_set_align(ui_DebugMonthDropdown, LV_ALIGN_CENTER);

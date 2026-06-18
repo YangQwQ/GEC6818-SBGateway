@@ -51,6 +51,8 @@ static void mqtt_status_check_timer_cb(lv_timer_t *timer);
 
 // AI配置
 static void load_agent_config_to_ui(void);
+static void load_rest_config_to_ui(void);
+static void save_rest_config(void);
 
 // Ping功能
 static void wait_for_ping_thread(void);
@@ -209,6 +211,7 @@ void LoginConfirmBtnClick(lv_event_t *e) {
       lv_scr_load_anim(ui_MainPage, LV_SCR_LOAD_ANIM_MOVE_TOP, 300, 0, false);
       load_mqtt_config();
       load_agent_config_to_ui();
+      load_rest_config_to_ui();
     } else {
       if (find_user_index(InputUserName) == -1) {
         setMessage("帐户不存在");
@@ -354,6 +357,37 @@ static void load_agent_config_to_ui(void) {
   }
 }
 
+// 从 config.db 读取 REST API 配置并填回 UI 输入框
+static void load_rest_config_to_ui(void) {
+  if (!config) return;
+
+  char buffer[256];
+
+  if (config_read_string(config, "rest_server_url", buffer, sizeof(buffer)) && strlen(buffer) > 0) {
+    LINEEDIT_SET_TEXT(ui_RestServer, buffer);
+  } else {
+    LINEEDIT_SET_TEXT(ui_RestServer, "https://thingsboard.cloud");
+  }
+
+  if (config_read_string(config, "rest_username", buffer, sizeof(buffer)) && strlen(buffer) > 0) {
+    LINEEDIT_SET_TEXT(ui_RestUsername, buffer);
+  } else {
+    LINEEDIT_SET_TEXT(ui_RestUsername, "");
+  }
+
+  if (config_read_string(config, "rest_password", buffer, sizeof(buffer)) && strlen(buffer) > 0) {
+    LINEEDIT_SET_TEXT(ui_RestPassword, buffer);
+  } else {
+    LINEEDIT_SET_TEXT(ui_RestPassword, "");
+  }
+
+  int interval = 300;
+  config_read_int(config, "data_fetch_interval", &interval);
+  char interval_str[16];
+  snprintf(interval_str, sizeof(interval_str), "%d", interval);
+  LINEEDIT_SET_TEXT(ui_RestFetchInterval, interval_str);
+}
+
 static void save_mqtt_config(void) {
   if (!config) {
     add_log("配置管理器未初始化\n");
@@ -380,6 +414,28 @@ static void save_mqtt_config(void) {
     add_log("MQTT配置保存成功\n");
   } else {
     add_log("MQTT配置保存失败\n");
+  }
+}
+
+static void save_rest_config(void) {
+  if (!config) {
+    add_log("配置管理器未初始化\n");
+    return;
+  }
+
+  config_write_string(config, "rest_server_url", LINEEDIT_TEXT(ui_RestServer));
+  config_write_string(config, "rest_username", LINEEDIT_TEXT(ui_RestUsername));
+  config_write_string(config, "rest_password", LINEEDIT_TEXT(ui_RestPassword));
+
+  const char *interval_str = LINEEDIT_TEXT(ui_RestFetchInterval);
+  int interval = atoi(interval_str);
+  if (interval < 10) interval = 10;
+  config_write_int(config, "data_fetch_interval", interval);
+
+  if (config_save(config)) {
+    add_log("REST API 配置保存成功\n");
+  } else {
+    add_log("REST API 配置保存失败\n");
   }
 }
 
@@ -416,33 +472,59 @@ static void stop_mqtt_status_timer(void) {
 }
 
 /*********************************** MQTT相关事件 ***********************************/
-void OnSaveMqttConfigBtnClick(lv_event_t *e) { save_mqtt_config(); }
+void OnSaveMqttConfigBtnClick(lv_event_t *e) {
+  // 根据当前可见的配置面板决定保存哪个
+  if (!lv_obj_has_flag(ui_RestCfgContainer, LV_OBJ_FLAG_HIDDEN)) {
+    save_rest_config();
+  } else {
+    save_mqtt_config();
+  }
+}
 
 void OnConnectMqttBtnClick(lv_event_t *e) {
+  // === 尝试 MQTT 连接 ===
   mqtt_state_t state = mqtt_get_connection_state();
 
-  // 如果已经连接，显示绿色并返回
   if (state == MQTT_STATE_CONNECTED) {
     lv_obj_set_style_bg_color(ui_MqttConnectBtn, lv_color_hex(0x00FF00), LV_PART_MAIN);
-    return;
+  } else if (state != MQTT_STATE_CONNECTING) {
+    load_mqtt_config();
+
+    if (mqtt_start_connection()) {
+      lv_obj_set_style_bg_color(ui_MqttConnectBtn, lv_color_hex(0x0000FF), LV_PART_MAIN);
+      add_log("正在连接MQTT...\n");
+      start_mqtt_status_timer();
+    } else {
+      lv_obj_set_style_bg_color(ui_MqttConnectBtn, lv_color_hex(0xFF0000), LV_PART_MAIN);
+      add_log("MQTT连接启动失败\n");
+    }
   }
 
-  // 如果正在连接中，不执行任何操作
-  if (state == MQTT_STATE_CONNECTING) {
-    return;
-  }
+  // === 尝试 REST API 连接 ===
+  tb_rest_stop_thread();
 
-  // 重新加载配置
-  load_mqtt_config();
+  const char *url = LINEEDIT_TEXT(ui_RestServer);
+  const char *user = LINEEDIT_TEXT(ui_RestUsername);
+  const char *pass = LINEEDIT_TEXT(ui_RestPassword);
 
-  // 启动连接
-  if (mqtt_start_connection()) {
-    lv_obj_set_style_bg_color(ui_MqttConnectBtn, lv_color_hex(0x0000FF), LV_PART_MAIN);
-    add_log("正在连接MQTT...\n");
-    start_mqtt_status_timer();
+  if (strlen(url) == 0 || strlen(user) == 0 || strlen(pass) == 0) {
+    add_log("REST API: 配置不完整，跳过\n");
+  } else if (tb_rest_init(url, user, pass)) {
+    if (tb_rest_login()) {
+      add_log("REST API 连接成功\n");
+
+      const char *interval_str = LINEEDIT_TEXT(ui_RestFetchInterval);
+      int interval = atoi(interval_str);
+      if (interval < 10) interval = 10;
+
+      if (tb_rest_start_thread(interval)) {
+        add_log("REST API 数据获取已启动\n");
+      }
+    } else {
+      add_log("REST API 登录失败，请检查服务器地址和凭据\n");
+    }
   } else {
-    lv_obj_set_style_bg_color(ui_MqttConnectBtn, lv_color_hex(0xFF0000), LV_PART_MAIN);
-    add_log("MQTT连接启动失败\n");
+    add_log("REST API 初始化失败\n");
   }
 }
 
@@ -788,8 +870,8 @@ void OnDebugUpdateSensorValueBtnClick(lv_event_t *e) {
   // 保存到内存和数据库
   update_sensor_data_at_time(deviceType, v1, 0, 0, date_str, hour_slot);
 
-  // 同时更新 UI 面板显示
-  device_set_value(deviceType, (int32_t)v1, 0, 0);
+  // 从 DB 统一刷新面板显示
+  device_refresh_panels_from_db();
 
   // 记录日志
   static const char *sensor_names[] = {"", "温度", "湿度", "光照", "溶解氧", "PH", "浊度"};

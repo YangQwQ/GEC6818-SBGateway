@@ -25,7 +25,24 @@ typedef struct {
     int reconnect_attempts;
     pthread_t connect_thread;       // 后台连接线程
     volatile bool should_stop;      // 通知连接线程停止
+    // 异步 publish 队列
+    pthread_mutex_t publish_mutex;
+    pthread_cond_t  publish_cond;
+    struct mqtt_publish_task_t *publish_head;
+    struct mqtt_publish_task_t *publish_tail;
+    pthread_t publish_thread;
+    volatile bool publish_running;
 } mqtt_context_t;
+
+// 发布任务链表节点
+typedef struct mqtt_publish_task_t {
+    char *topic;
+    char *payload;
+    int payloadlen;
+    int qos;
+    int retained;
+    struct mqtt_publish_task_t *next;
+} mqtt_publish_task_t;
 
 // 全局MQTT上下文
 static mqtt_context_t g_mqtt_ctx = {0};
@@ -86,6 +103,128 @@ static bool load_mqtt_config_from_manager(config_manager_t *config) {
     return true;
 }
 
+/*********************************** 异步发布队列 ***********************************/
+// 入队一个发布任务（主线程安全调用，不阻塞）
+static bool publish_enqueue(const char *topic, const char *payload,
+                             int payloadlen, int qos, int retained) {
+    if (!topic || !payload) return false;
+
+    mqtt_publish_task_t *task = malloc(sizeof(mqtt_publish_task_t));
+    if (!task) return false;
+
+    task->topic = strdup(topic);
+    task->payload = malloc(payloadlen + 1);
+    if (!task->topic || !task->payload) {
+        free(task->topic);
+        free(task->payload);
+        free(task);
+        return false;
+    }
+    memcpy(task->payload, payload, payloadlen);
+    task->payload[payloadlen] = '\0';
+    task->payloadlen = payloadlen;
+    task->qos = qos;
+    task->retained = retained;
+    task->next = NULL;
+
+    pthread_mutex_lock(&g_mqtt_ctx.publish_mutex);
+
+    if (g_mqtt_ctx.publish_tail) {
+        g_mqtt_ctx.publish_tail->next = task;
+    } else {
+        g_mqtt_ctx.publish_head = task;
+    }
+    g_mqtt_ctx.publish_tail = task;
+
+    pthread_cond_signal(&g_mqtt_ctx.publish_cond);
+    pthread_mutex_unlock(&g_mqtt_ctx.publish_mutex);
+
+    return true;
+}
+
+// 后台发布线程
+static void *publish_worker(void *arg) {
+    (void)arg;
+
+    while (g_mqtt_ctx.publish_running) {
+        pthread_mutex_lock(&g_mqtt_ctx.publish_mutex);
+
+        // 等待队列非空或线程停止
+        while (g_mqtt_ctx.publish_running && g_mqtt_ctx.publish_head == NULL) {
+            pthread_cond_wait(&g_mqtt_ctx.publish_cond, &g_mqtt_ctx.publish_mutex);
+        }
+
+        if (!g_mqtt_ctx.publish_running) {
+            pthread_mutex_unlock(&g_mqtt_ctx.publish_mutex);
+            break;
+        }
+
+        // 取出队头
+        mqtt_publish_task_t *task = g_mqtt_ctx.publish_head;
+        g_mqtt_ctx.publish_head = task->next;
+        if (!g_mqtt_ctx.publish_head) g_mqtt_ctx.publish_tail = NULL;
+        pthread_mutex_unlock(&g_mqtt_ctx.publish_mutex);
+
+        // 获取 client（带锁）
+        pthread_mutex_lock(&g_mqtt_ctx.mutex);
+        MQTTClient client = g_mqtt_ctx.client;
+        pthread_mutex_unlock(&g_mqtt_ctx.mutex);
+
+        if (client) {
+            MQTTClient_deliveryToken token;
+            int rc = MQTTClient_publish(client, task->topic,
+                                        task->payloadlen, task->payload,
+                                        task->qos, task->retained, &token);
+            if (rc != MQTTCLIENT_SUCCESS) {
+                printf("[MQTT发布] 失败: %d, topic=%s\n", rc, task->topic);
+            }
+        }
+
+        free(task->topic);
+        free(task->payload);
+        free(task);
+    }
+
+    return NULL;
+}
+
+// 启动发布线程
+static void publish_worker_start(void) {
+    if (g_mqtt_ctx.publish_running) return;
+
+    g_mqtt_ctx.publish_head = NULL;
+    g_mqtt_ctx.publish_tail = NULL;
+    g_mqtt_ctx.publish_running = true;
+
+    pthread_create(&g_mqtt_ctx.publish_thread, NULL, publish_worker, NULL);
+}
+
+// 停止发布线程（mutex/cond 不销毁，下次可复用）
+static void publish_worker_stop(void) {
+    if (!g_mqtt_ctx.publish_running) return;
+
+    g_mqtt_ctx.publish_running = false;
+
+    pthread_mutex_lock(&g_mqtt_ctx.publish_mutex);
+    pthread_cond_signal(&g_mqtt_ctx.publish_cond);
+    pthread_mutex_unlock(&g_mqtt_ctx.publish_mutex);
+
+    if (g_mqtt_ctx.publish_thread) {
+        pthread_join(g_mqtt_ctx.publish_thread, NULL);
+        g_mqtt_ctx.publish_thread = 0;
+    }
+
+    // 清空剩余任务
+    while (g_mqtt_ctx.publish_head) {
+        mqtt_publish_task_t *task = g_mqtt_ctx.publish_head;
+        g_mqtt_ctx.publish_head = task->next;
+        free(task->topic);
+        free(task->payload);
+        free(task);
+    }
+    g_mqtt_ctx.publish_tail = NULL;
+}
+
 /*********************************** MQTT回调函数 ***********************************/
 static void connection_lost(void *context, char *cause) {
     printf("MQTT连接丢失: %s\n", cause ? cause : "未知原因");
@@ -103,22 +242,17 @@ static void send_rpc_response(int rpc_id, bool success, const char *message) {
     if (!mqtt_is_connected()) {
         return;
     }
-    
+
     char response_topic[128];
     snprintf(response_topic, sizeof(response_topic), "v1/gateway/rpc/%d", rpc_id);
-    
+
     char response_json[256];
-    snprintf(response_json, sizeof(response_json), 
-             "{\"success\": %s, \"message\": \"%s\"}", 
+    snprintf(response_json, sizeof(response_json),
+             "{\"success\": %s, \"message\": \"%s\"}",
              success ? "true" : "false", message);
-    
-    MQTTClient_deliveryToken token;
-    int rc = MQTTClient_publish(g_mqtt_ctx.client, response_topic, 
-                                (int)strlen(response_json), response_json, 1, 0, &token);
-    
-    if (rc == MQTTCLIENT_SUCCESS) {
-        printf("已发送RPC响应: rpc_id=%d, success=%d\n", rpc_id, success);
-    }
+
+    // 使用异步 publish 队列，不阻塞 UI 线程
+    publish_enqueue(response_topic, response_json, (int)strlen(response_json), 1, 0);
 }
 
 static int message_arrived(void *context, char *topicName, int topicLen, MQTTClient_message *message) {
@@ -273,6 +407,9 @@ static void* mqtt_connect_thread_func(void* arg) {
         goto exit_thread;
     }
 
+    // 先启动发布线程（确保 RPC 响应和心跳 publish 可用）
+    publish_worker_start();
+
     // 订阅RPC主题
     rc = MQTTClient_subscribe(g_mqtt_ctx.client, g_mqtt_ctx.config.rpc_topic, 1);
     if (rc != MQTTCLIENT_SUCCESS) {
@@ -302,6 +439,8 @@ bool mqtt_manager_init(void *config_manager) {
         printf("MQTT互斥锁初始化失败\n");
         return false;
     }
+    pthread_mutex_init(&g_mqtt_ctx.publish_mutex, NULL);
+    pthread_cond_init(&g_mqtt_ctx.publish_cond, NULL);
     
     // 加载配置
     if (!load_mqtt_config_from_manager((config_manager_t *)config_manager)) {
@@ -361,39 +500,20 @@ bool mqtt_start_connection(void) {
 }
 
 bool mqtt_publish_switch_attribute(const char *device_name, bool state) {
-    pthread_mutex_lock(&g_mqtt_ctx.mutex);
-    MQTTClient client = g_mqtt_ctx.client;
-    pthread_mutex_unlock(&g_mqtt_ctx.mutex);
-    
-    if (!client) {
+    if (!mqtt_is_connected()) {
         printf("MQTT客户端未连接\n");
         return false;
     }
-    
+
     // 构建属性JSON
     char payload[512];
     snprintf(payload, sizeof(payload),
              "{\"%s\": {\"switch_state\": %s}}",
              device_name, state ? "true" : "false");
-    
-    printf("发布开关属性: %s\n", payload);
-    
-    MQTTClient_message pubmsg = MQTTClient_message_initializer;
-    MQTTClient_deliveryToken token;
-    
-    pubmsg.payload = payload;
-    pubmsg.payloadlen = (int)strlen(payload);
-    pubmsg.qos = 1;
-    pubmsg.retained = 0;
-    
-    int rc = MQTTClient_publishMessage(client, g_mqtt_ctx.config.attributes_topic, 
-                                       &pubmsg, &token);
-    if (rc != MQTTCLIENT_SUCCESS) {
-        printf("发布属性失败: %d\n", rc);
-        return false;
-    }
-    
-    return true;
+
+    // 使用异步 publish 队列，不阻塞 UI 线程
+    return publish_enqueue(g_mqtt_ctx.config.attributes_topic, payload,
+                           (int)strlen(payload), 1, 0);
 }
 
 // 停止MQTT连接
@@ -410,6 +530,9 @@ void mqtt_stop_connection(void) {
     if (ct != 0) {
         pthread_join(ct, NULL);  // 等待连接线程结束（最多 connectTimeout 秒）
     }
+
+    // 先停止发布线程（在 client 销毁之前）
+    publish_worker_stop();
 
     // 连接线程已结束，安全清理
     pthread_mutex_lock(&g_mqtt_ctx.mutex);
@@ -429,6 +552,8 @@ void mqtt_stop_connection(void) {
 
 // 强制终止连接（用于登出）
 void mqtt_abort_connection(void) {
+    // 先停止发布线程
+    publish_worker_stop();
     // 通知连接线程停止
     g_mqtt_ctx.should_stop = true;
 
@@ -503,6 +628,8 @@ const char *mqtt_get_state_string(void) {
 void mqtt_cleanup(void) {
     mqtt_stop_connection();
     pthread_mutex_destroy(&g_mqtt_ctx.mutex);
+    pthread_mutex_destroy(&g_mqtt_ctx.publish_mutex);
+    pthread_cond_destroy(&g_mqtt_ctx.publish_cond);
     printf("MQTT资源已清理\n");
 }
 

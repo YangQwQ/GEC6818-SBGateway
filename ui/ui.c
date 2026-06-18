@@ -183,11 +183,20 @@ lv_obj_t * ui_SettingBackLabel;
 lv_obj_t * ui_SettingContainer;
 lv_obj_t * ui_MqttCfgPanel;
 lv_obj_t * ui_MqttCfgLabel;
+void ui_event_CfgSwBtn(lv_event_t * e);
+lv_obj_t * ui_CfgSwBtn;
+lv_obj_t * ui_CfgSwBtnLabel;
+lv_obj_t * ui_MqttCfgContainer;
 lv_obj_t * ui_MqttServer;
 lv_obj_t * ui_MqttPort;
 lv_obj_t * ui_MqttGatewayID;
 lv_obj_t * ui_MqttGatewayToken;
 lv_obj_t * ui_MqttGatewayTopic;
+lv_obj_t * ui_RestCfgContainer;
+lv_obj_t * ui_RestServer;
+lv_obj_t * ui_RestUsername;
+lv_obj_t * ui_RestPassword;
+lv_obj_t * ui_RestFetchInterval;
 lv_obj_t * ui_MqttCfgBtns;
 void ui_event_MqttConnectBtn(lv_event_t * e);
 lv_obj_t * ui_MqttConnectBtn;
@@ -550,6 +559,24 @@ void ui_event_SettingBackBtn(lv_event_t * e)
     lv_obj_t * target = lv_event_get_target(e);
     if(event_code == LV_EVENT_CLICKED) {
         _ui_screen_change(&ui_MainPage, LV_SCR_LOAD_ANIM_MOVE_RIGHT, 250, 0, &ui_MainPage_screen_init);
+    }
+}
+void ui_event_CfgSwBtn(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        _ui_flag_modify(ui_MqttCfgContainer, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_TOGGLE);
+        _ui_flag_modify(ui_RestCfgContainer, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_TOGGLE);
+
+        // 切换标题和按钮文字
+        if (!lv_obj_has_flag(ui_RestCfgContainer, LV_OBJ_FLAG_HIDDEN)) {
+            lv_label_set_text(ui_MqttCfgLabel, "REST 配置");
+            lv_label_set_text(ui_MqttConnectBtnLabel, "连接REST");
+        } else {
+            lv_label_set_text(ui_MqttCfgLabel, "MQTT 配置");
+            lv_label_set_text(ui_MqttConnectBtnLabel, "连接MQTT");
+        }
     }
 }
 void ui_event_MqttConnectBtn(lv_event_t * e)

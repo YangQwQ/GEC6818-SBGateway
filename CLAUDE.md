@@ -41,9 +41,10 @@ PC 构建使用 SDL2 模拟 framebuffer 和触摸输入，需要 `libsdl2-dev`�
 ```
 lv_init() → lv_io_init() → 加载字体 → ui_init() → ex_custom_style()
 → config_manager_create() → init_time_sync() → sensor_data_init()
-→ tb_rest_init() + tb_rest_start_thread() → mqtt_manager_init()
-→ ui_update_queue_init() → mqtt_start_connection()
-→ device_init() → http_client_global_init() → dev_reg_init() → ai_agent_init()
+→ http_client_global_init() → tb_rest_init() + tb_rest_start_thread()
+→ mqtt_manager_init() → ui_update_queue_init() → mqtt_start_connection()
+→ device_init() → device_refresh_panels_from_db()
+→ dev_reg_init() → ai_agent_init()
 → while(1) { lv_timer_handler(); ui_update_queue_process(); check_system_resources(); }
 ```
 
@@ -52,25 +53,26 @@ lv_init() → lv_io_init() → 加载字体 → ui_init() → ex_custom_style()
 - 字体必须存在 `/root/zhunyuan.ttf`（中文 TrueType 字体），通过 FreeType 渲染
 - 配置和数据文件路径为 `./config.db` 和 `./sensor_data.db`（SQLite 数据库文件，相对于运行目录）
 - MQTT 连接已改为异步后台线程方式，不再阻塞 UI 线程
-- `ex_custom_style()` 中统一设置所有动态创建对象的 zhunyuan 字体
+- `ex_custom_style()` 中统一设置所有动态创建对象的 zhunyuan 字体（新增组件由 SquareLine Studio 生成时自带字体，不需手动添加）
+- `device_refresh_panels_from_db()` 在 `device_init()` 之后调用，从本地 SQLite 中读取每个传感器的最新数据并显示到面板上
 
 ### 核心模块
 
 | 模块 | 文件 | 职责 |
 |------|------|------|
 | **UI** | `ui/` | SquareLine Studio v1.4.2 生成的 LVGL 界面代码 |
-| **MQTT 管理** | `mqtt_manager.c/h` | 封装 Eclipse Paho MQTT 客户端，异步后台连接，发布/订阅 ThingsBoard |
+| **MQTT 管理** | `mqtt_manager.c/h` | 封装 Eclipse Paho MQTT 客户端，异步后台连接，异步发布队列（后台线程 + 链表队列），发布/订阅 ThingsBoard |
 | **RPC 队列** | `rpc_queue_manager.c/h` | 线程安全的 RPC 命令队列，承接 ThingsBoard 下发的开关控制指令。含内部开关状态跟踪 |
-| **设备管理** | `device_manager.c/h` | 传感器设备管理，SensorKV 组件更新（手动进度条+标签+着色），面板可见性控制 |
+| **设备管理** | `device_manager.c/h` | 传感器设备管理，SensorKV 组件更新（手动进度条+标签+着色），面板可见性控制，`device_refresh_panels_from_db()` 统一从本地 DB 刷新面板 |
 | **设备注册表** | `device_registry.c/h` | 统一设备注册表，管理全部 14 个设备（6 传感器 + 7 开关 + 1 摄像头），提供 JSON 查询接口 |
 | **AI Agent** | `ai_agent.c/h` | OpenAI 兼容 API 客户端，对话历史管理，function calling 循环，选项解析 |
 | **AI 工具** | `ai_tools.c/h` | AI function calling 工具定义（传感器查询/历史数据/开关控制/摄像头状态/设备列表） |
-| **REST API** | `tb_rest_api.c/h` | ThingsBoard REST API 客户端，后台拉取传感器遥测数据并存入 SQLite |
+| **REST API** | `tb_rest_api.c/h` | ThingsBoard REST API 客户端，后台拉取传感器遥测数据，保留 ThingsBoard 返回的真实时间戳写入 SQLite |
 | **HTTP 客户端** | `http_client.c/h` | 支持 HTTP 和 HTTPS（mbedTLS），原生 socket 实现的轻量客户端（无 libcurl 依赖） |
-| **配置管理** | `config_manager.c/h` | 基于 SQLite 的配置读写（config 表 key-value 存储） |
-| **传感器数据** | `sensor_data_manager.c/h` | 传感器历史数据 SQLite 存储（25 点/天，每小时一个槽位），线性插值填充缺失数据 |
+| **配置管理** | `config_manager.c/h` | 基于 SQLite 的配置读写（config 表 key-value 存储），支持 MQTT/REST API/Agent 三类配置 |
+| **传感器数据** | `sensor_data_manager.c/h` | 传感器历史数据 SQLite 存储（25 点/天，每小时一个槽位），线性插值填充缺失数据。`update_sensor_data_at_time()` 支持指定日期时间的写入 |
 | **时间同步** | `sync_time.c/h` | SNTP 协议的 NTP 时间同步 |
-| **UI 更新队列** | `ui_queue_manager.c/h` | 线程安全的 UI 更新消息队列（后台线程 → LVGL 主线程），支持传感器数据/日志/AI响应/摄像头状态 |
+| **UI 更新队列** | `ui_queue_manager.c/h` | 线程安全的 UI 更新消息队列（后台线程 → LVGL 主线程），支持传感器数据/日志/AI响应/摄像头状态/刷新面板 |
 | **全局类型/声明** | `ui_global.h` | 跨模块共享的类型定义、全局变量和函数声明 |
 | **SQLite** | `sqlite3/sqlite3.c/h` | SQLite 3 合并源码（嵌入式数据库，ARM 交叉编译） |
 | **mbedTLS** | `mbedtls/` | ARM 交叉编译的 mbedTLS 2.28.8 静态库和头文件（HTTPS 支持） |
@@ -91,9 +93,9 @@ LoginPage → MainPage → SettingPage
   - Tab3 分析：AI 对话界面（聊天气泡 + 动态选项按钮）
   - Tab4 控制：摄像头预览面板 + 控制按钮（History/Power/Capture）
   - 左侧设备列表和日志
-- **SettingPage**: MQTT 配置、Agent 配置（LLM 供应商选择 + API Key）、网络连通性测试（Ping）
-- **DetailPage**: 6 类传感器按年月日选择的历史数据折线图
-- **DebugPage**: 选择传感器类型、输入单一模拟值、本地更新或上传云端（长按 MainPage 顶栏 `ui_TopBar2` 进入）
+- **SettingPage**: 3 个配置面板——MQTT 配置、REST API 配置（通过"换页"按钮 `ui_CfgSwBtn` 切换显示）、Agent 配置（LLM 供应商选择 + API Key + Ping 测试）。面板内 LineEdit 共享"保存配置"和"连接"按钮，点击连接同时尝试 MQTT 和 REST API 连接
+- **DetailPage**: 6 类传感器按年月日选择的历史数据折线图（`update_all_charts()` 同时更新 TodayChart 和 DetailChart）
+- **DebugPage**: 选择传感器类型（6 种独立：温度/湿度/光照/溶解氧/PH/浊度）、输入模拟值、选择月/日/时间（灵活解析：支持 `1200`/`12:00`/`12;00` 等格式）、本地写入指定时间槽位并刷新图表
 
 ### 线程安全模型
 
@@ -114,6 +116,74 @@ RPC 命令同理：MQTT 回调将 RPC 消息推入 `rpc_queue_t`，LVGL 定时�
 - `monitor_mqtt_connection` (1.5s) — MQTT 连接状态变化监控 + 触发 on_mqtt_connected 回调
 - `process_rpc_queue` (100ms) — RPC 命令处理
 - `check_system_resources` (5ms, 每 60s 打印) — 系统资源诊断
+
+### 统一数据流（所有数据源 → 本地 DB → 面板刷新）
+
+传感器面板的数据来源有多个（REST API 远程拉取、DebugPage 模拟设置），采用**统一写入本地 DB，再从 DB 刷新面板**的架构：
+
+1. 任何数据源只调用 `update_sensor_data()` 或 `update_sensor_data_at_time()` 写入 SQLite + 内存
+2. 写入后触发 `device_refresh_panels_from_db()`（主线程直接调用）或 `safe_refresh_panels()`（后台线程通过 UI 队列 `UI_UPDATE_REFRESH_PANELS` 间接调用）
+3. 刷新函数遍历全部传感器，在内存 `sensors[]` 中找每个传感器最新的非 `INVALID_VALUE` 数据点，更新对应 SensorKV 面板的进度条和标签
+4. 这样本地数据和远程数据自然合并——DB 中时间最新的数据显示在面板上
+
+关键函数：
+- `device_refresh_panels_from_db()` — 主线程中从 DB 刷新所有面板（定义于 `device_manager.c`）
+- `safe_refresh_panels()` — 后台线程安全版本，通过 UI 队列 `UI_UPDATE_REFRESH_PANELS` 通知主线程刷新
+- `safe_update_charts()` — 后台线程安全版本，通过 UI 队列 `UI_UPDATE_CHART_DATA` 通知主线程调用 `update_all_charts()` 刷新全部图表
+- `update_sensor_data_at_time(type, v1, v2, v3, date_str, hour)` — 指定日期时间写入（定义于 `sensor_data_manager.c`）
+- REST API worker 线程处理完所有传感器后只调用一次 `safe_refresh_panels()` + `safe_update_charts()`，不在每个传感器单独刷新
+
+### MQTT 异步发布队列
+
+Paho 同步 API 的 `MQTTClient_publish` / `MQTTClient_publishMessage` 是阻塞调用，在 LVGL 定时器回调（主线程）中直接调用会阻塞 UI。解决方案：
+
+- `mqtt_manager.c` 中维护一个 `mqtt_publish_task_t` 链表队列（mutex + cond）
+- 后台线程 `publish_worker()` 阻塞在 `pthread_cond_wait`，有任务时出队并执行实际的 `MQTTClient_publish`
+- 主线程调用 `publish_enqueue(topic, payload, len, qos, retained)` 仅做 malloc + 链表插入 + signal（微秒级）
+- 开关属性上报 (`mqtt_publish_switch_attribute`) 和 RPC 响应 (`send_rpc_response`) 均通过队列异步发送
+- 连接成功后 `publish_worker_start()`，断开前 `publish_worker_stop()` 清空队列
+
+### REST API — ThingsBoard Cloud 遥测数据
+
+**API 端点**（与自部署版完全相同）：
+
+| 用途 | 端点 | 方法 |
+|------|------|------|
+| 登录获取 JWT | `{server_url}/api/auth/login` | POST |
+| 按名称查设备 ID | `{server_url}/api/tenant/devices?deviceName={name}` | GET |
+| 获取最新遥测 | `{server_url}/api/plugins/telemetry/DEVICE/{id}/values/timeseries` | GET |
+
+**遥测字段**（全部存在网关设备 `GateWay` 自身，不建子设备以节省 ThingsBoard 免费额度）：
+
+| ThingsBoard 键 | 传感器类型 |
+|---------------|-----------|
+| `temperature` | SENSOR_TEMPERATURE |
+| `humidity` | SENSOR_HUMIDITY |
+| `light_intensity` | SENSOR_LIGHT |
+| `dissolved_oxygen` | SENSOR_DISSOLVED_OXYGEN |
+| `ph` | SENSOR_PH |
+| `turbidity` | SENSOR_TURBIDITY |
+
+REST API 每次只查询 GateWay 一个设备，一次响应中包含全部 6 个遥测字段。`/api/plugins/telemetry/DEVICE/{id}/values/timeseries` 仅返回每个字段的**最新值**；历史数据随时间自然累积在本地 SQLite 中。
+
+**时间戳保留**：ThingsBoard 返回的每条数据 `[{"ts": <epoch_ms>, "value": <val>}]` 中的 `ts` 字段会被 `extract_value_and_ts()` 提取，通过 `sensor_telemetry_t` 的每字段 `ts_*` 成员传递，最终用 `update_sensor_data_at_time()` 保存到数据真实产生的日期和小时槽位。不再硬编码为"当前时间"。
+
+**jwt_token 缓冲区**：`tb_rest_config_t.jwt_token[2048]`——HS512 JWT 可达 ~900 字符，必须足够大。
+
+**设备查询**：REST API 通过 `GET /api/tenant/devices?pageSize=50&page=0` 列出所有设备，在列表中按名称查找 `GateWay` 获取设备 ID，再查遥测数据。
+
+**chunked 编码**：ThingsBoard Cloud 返回 `transfer-encoding: chunked`（小写），`http_client.c` 中用三种大小写变体搜索该头并解码。
+
+**认证**：用户名/密码登录获取 JWT token（与网页端登录的租户账号相同），后续请求带 `X-Authorization: Bearer <token>`。Token 过期前 5 分钟自动续期。
+
+**REST API 配置**（存储在 config.db）：
+
+| 配置键 | 默认值 | 说明 |
+|--------|--------|------|
+| `rest_server_url` | `https://thingsboard.cloud` | ThingsBoard 服务器地址 |
+| `rest_username` | 空 | 租户登录用户名（邮箱） |
+| `rest_password` | 空 | 租户登录密码 |
+| `data_fetch_interval` | `300` | 数据获取间隔（秒） |
 
 ### UI 代码（SquareLine Studio 生成）
 
@@ -210,7 +280,8 @@ AI 回复末尾必须包含选项 JSON 块：
 - **FreeType**: 交叉编译好的库位于 `freetype_tmp/`，开发板需部署 `libfreetype.so.6` 到 `/lib/`
 - **mbedTLS**: ARM 静态库位于 `mbedtls/lib/`，头文件位于 `mbedtls/include/`。编译参数 `-DUSE_MBEDTLS`。证书验证当前为 `MBEDTLS_SSL_VERIFY_NONE`（生产环境应启用）。
 - **UI 字体**: 中文渲染依赖 FreeType + `/root/zhunyuan.ttf`。所有动态创建的标签（聊天气泡、选项按钮等）需在代码中手动设置字体。
-- **传感器类型** (sensor_type_t): SENSOR_TEMPERATURE(1)/HUMIDITY(2)/LIGHT(3)/DISSOLVED_OXYGEN(4)/PH(5)/TURBIDITY(6)，对应 ThingsBoard 设备 Sensor1-Sensor6
+- **传感器类型** (sensor_type_t): 从 `None=0` 开始，SENSOR_TEMPERATURE(1)/HUMIDITY(2)/LIGHT(3)/DISSOLVED_OXYGEN(4)/PH(5)/TURBIDITY(6)，对应 ThingsBoard 设备 Sensor1-Sensor6。DebugPage 设备下拉框索引+1 直接映射 sensor_type_t
+- **`update_all_charts()`** 同时更新 Tab2 的 6 个 TodayChart 和 DetailPage 的 6 个 DetailChart。DetailPage 日期变更时通过 `OnDetailDayChange` → `update_all_charts()` 联动刷新
 - **传感器面板/图表数值范围**（SensorKV 进度条 = TodayChart = DetailChart Y 轴）:
   - 温度: 0-50 | 湿度: 20-90 | 光照: 0-100 | 溶解氧: 0-50 | PH: 0-14 | 浊度: 0-1000
 - **图表设计**: TodayChart（Tab2）和 DetailChart（DetailPage）统一为 25 个数据点（当日 0 点至次日 0 点，每小时一个槽位）。X 轴刻度范围 0-6，共 25 个 tick（6×4+1），主刻度每 4 个（对应 0h/4h/8h/12h/16h/20h/24h）。图表对象命名: `ui_{Sensor}TodayChart` / `ui_{Sensor}DetailChart`，X/Y 轴对象带 `_Xaxis`/`_Yaxis1`/`_Yaxis2` 后缀
@@ -219,6 +290,9 @@ AI 回复末尾必须包含选项 JSON 块：
 - **ThingsBoard RPC**: 开关控制指令方法名为 `setSwitchState`，参数 `{'id': <1-7>, 'state': <bool>}`
 - **设备命名**: 7 个开关设备名为 `Switch_01` 到 `Switch_07`
 - **Agent 配置**: 供应商选择、API Key 存储在 config.db（键：`agent_api_key`、`agent_supplier`、`agent_model`），由 `ai_agent_load_config()` 读取
+- **REST API 配置**: 服务器地址、用户名、密码、获取间隔存储在 config.db（键：`rest_server_url`、`rest_username`、`rest_password`、`data_fetch_interval`）
+- **MQTT 配置**: 服务器、端口、网关ID、Token、Topic 存储在 config.db（键：`mqtt_server`、`mqtt_port`、`mqtt_gateway_id`、`mqtt_gateway_token`、`mqtt_topic`）
+- **SettingPage 配置面板切换**: `ui_CfgSwBtn` 按钮在 `ui_MqttCfgContainer`（MQTT 配置）和 `ui_RestCfgContainer`（REST API 配置）之间切换显示，同时切换标题文字（"MQTT 配置"/"REST 配置"）和连接按钮文字（"连接MQTT"/"连接REST"）。保存和连接按钮根据当前可见面板分发操作
 - **摄像头功能**: 目前为本地 UI 交互（Power 切换、Capture 时间戳更新、History 占位），不涉及远程画面获取
 - **开关 UI 对象**: `ui_Tab4Switch1-7` 在 UI 重构中已移除。开关状态跟踪通过 `rpc_queue_manager.c` 的内部 `g_switch_states` 数组实现。获取开关状态使用 `rpc_get_switch_state(id)`。
 - 此项目没有自动化测试框架

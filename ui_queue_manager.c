@@ -65,6 +65,26 @@ bool ui_update_queue_pop(ui_update_msg_t *msg) {
 }
 
 // 线程安全的设备数值设置
+// 通知主线程从本地 DB 刷新全部面板（后台线程安全调用）
+// 通知主线程刷新图表（后台线程安全调用）
+void safe_update_charts(void) {
+    ui_update_msg_t msg;
+    memset(&msg, 0, sizeof(ui_update_msg_t));
+    msg.type = UI_UPDATE_CHART_DATA;
+    if (!ui_update_queue_push(&msg)) {
+        printf("无法将更新图表消息加入队列\n");
+    }
+}
+
+void safe_refresh_panels(void) {
+    ui_update_msg_t msg;
+    memset(&msg, 0, sizeof(ui_update_msg_t));
+    msg.type = UI_UPDATE_REFRESH_PANELS;
+    if (!ui_update_queue_push(&msg)) {
+        printf("无法将刷新面板消息加入队列\n");
+    }
+}
+
 void safe_device_set_value(sensor_type_t deviceType, int32_t value1, int32_t value2, int32_t value3) {
     ui_update_msg_t msg;
     memset(&msg, 0, sizeof(ui_update_msg_t));
@@ -138,6 +158,7 @@ void ui_update_queue_process(void) {
                 break;
                 
             case UI_UPDATE_CHART_DATA:
+                update_all_charts();
                 break;
 
             case UI_UPDATE_AGENT_RESPONSE: {
@@ -223,6 +244,11 @@ void ui_update_queue_process(void) {
             }
 
             case UI_UPDATE_CAMERA_STATUS:
+                break;
+
+            case UI_UPDATE_REFRESH_PANELS:
+                // 从本地 DB 读取最新数据统一刷新全部传感器面板
+                device_refresh_panels_from_db();
                 break;
 
             default:

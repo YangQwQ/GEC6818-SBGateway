@@ -433,9 +433,18 @@ static http_response_t *https_request(http_method_t method, const url_parts_t *p
 
     if (!response) { free(response_buffer); goto cleanup_ssl; }
 
-    // 检查传输编码
-    char *te = strstr(response_buffer, "Transfer-Encoding:");
-    if (te && strstr(te, "chunked")) chunked_encoding = true;
+    // 检查传输编码（HTTP 头字段名不区分大小写）
+    {
+        char *te = strstr(response_buffer, "Transfer-Encoding:");
+        if (!te) te = strstr(response_buffer, "transfer-encoding:");
+        if (!te) te = strstr(response_buffer, "TRANSFER-ENCODING:");
+        if (te) {
+            char *ch = strstr(te, "chunked");
+            if (!ch) ch = strstr(te, "Chunked");
+            if (!ch) ch = strstr(te, "CHUNKED");
+            if (ch) chunked_encoding = true;
+        }
+    }
 
     char *cl = strstr(response_buffer, "Content-Length:");
     if (cl) { cl += 15; cl = skip_whitespace(cl); content_length = atoi(cl); }
@@ -546,6 +555,8 @@ http_response_t *http_request(http_method_t method, const char *url, const char 
     len += snprintf(request + len, sizeof(request) - len, "%s", body);
   }
 
+  // 调试：打印原始请求
+  
   // 发送请求
   if (send(sockfd, request, len, 0) < 0) {
     printf("发送请求失败: %s\n", strerror(errno));

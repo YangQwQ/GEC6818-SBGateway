@@ -128,16 +128,41 @@ void ui_SettingPage_screen_init(void)
     lv_obj_set_style_pad_bottom(ui_MqttCfgPanel, 30, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_MqttCfgLabel = lv_label_create(ui_MqttCfgPanel);
-    lv_obj_set_width(ui_MqttCfgLabel, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_MqttCfgLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_height(ui_MqttCfgLabel, 35);
+    lv_obj_set_width(ui_MqttCfgLabel, lv_pct(100));
     lv_obj_set_align(ui_MqttCfgLabel, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_MqttCfgLabel, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_MqttCfgLabel, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
     lv_label_set_long_mode(ui_MqttCfgLabel, LV_LABEL_LONG_CLIP);
     lv_label_set_text(ui_MqttCfgLabel, "MQTT 配置");
     lv_obj_set_style_text_color(ui_MqttCfgLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_MqttCfgLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(ui_MqttCfgLabel, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_MqttServer = ui_LineEdit_create(ui_MqttCfgPanel);
+    ui_CfgSwBtn = lv_button_create(ui_MqttCfgLabel);
+    lv_obj_set_width(ui_CfgSwBtn, lv_pct(20));
+    lv_obj_set_height(ui_CfgSwBtn, lv_pct(100));
+    lv_obj_set_align(ui_CfgSwBtn, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_CfgSwBtn, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
+    lv_obj_remove_flag(ui_CfgSwBtn, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+
+    ui_CfgSwBtnLabel = lv_label_create(ui_CfgSwBtn);
+    lv_obj_set_width(ui_CfgSwBtnLabel, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_CfgSwBtnLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_CfgSwBtnLabel, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_CfgSwBtnLabel, "换页");
+    lv_obj_set_style_text_font(ui_CfgSwBtnLabel, &ui_font_SarasaSmall, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_MqttCfgContainer = lv_obj_create(ui_MqttCfgPanel);
+    lv_obj_remove_style_all(ui_MqttCfgContainer);
+    lv_obj_set_width(ui_MqttCfgContainer, lv_pct(100));
+    lv_obj_set_height(ui_MqttCfgContainer, lv_pct(72));
+    lv_obj_set_align(ui_MqttCfgContainer, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_MqttCfgContainer, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(ui_MqttCfgContainer, LV_FLEX_ALIGN_SPACE_AROUND, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_MqttCfgContainer, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+
+    ui_MqttServer = ui_LineEdit_create(ui_MqttCfgContainer);
     lv_obj_set_x(ui_MqttServer, 0);
     lv_obj_set_y(ui_MqttServer, 0);
 
@@ -148,7 +173,7 @@ void ui_SettingPage_screen_init(void)
 
 
 
-    ui_MqttPort = ui_LineEdit_create(ui_MqttCfgPanel);
+    ui_MqttPort = ui_LineEdit_create(ui_MqttCfgContainer);
     lv_obj_set_x(ui_MqttPort, 0);
     lv_obj_set_y(ui_MqttPort, 0);
 
@@ -159,7 +184,7 @@ void ui_SettingPage_screen_init(void)
 
 
 
-    ui_MqttGatewayID = ui_LineEdit_create(ui_MqttCfgPanel);
+    ui_MqttGatewayID = ui_LineEdit_create(ui_MqttCfgContainer);
     lv_obj_set_x(ui_MqttGatewayID, 0);
     lv_obj_set_y(ui_MqttGatewayID, 0);
 
@@ -169,7 +194,7 @@ void ui_SettingPage_screen_init(void)
 
 
 
-    ui_MqttGatewayToken = ui_LineEdit_create(ui_MqttCfgPanel);
+    ui_MqttGatewayToken = ui_LineEdit_create(ui_MqttCfgContainer);
     lv_obj_set_x(ui_MqttGatewayToken, 0);
     lv_obj_set_y(ui_MqttGatewayToken, 0);
 
@@ -179,7 +204,7 @@ void ui_SettingPage_screen_init(void)
 
 
 
-    ui_MqttGatewayTopic = ui_LineEdit_create(ui_MqttCfgPanel);
+    ui_MqttGatewayTopic = ui_LineEdit_create(ui_MqttCfgContainer);
     lv_obj_set_x(ui_MqttGatewayTopic, 0);
     lv_obj_set_y(ui_MqttGatewayTopic, 0);
 
@@ -187,6 +212,57 @@ void ui_SettingPage_screen_init(void)
 
     lv_textarea_set_text(ui_comp_get_child(ui_MqttGatewayTopic, UI_COMP_LINEEDIT_TEXTINPUT), "vi/gateway/telemetry");
     lv_textarea_set_placeholder_text(ui_comp_get_child(ui_MqttGatewayTopic, UI_COMP_LINEEDIT_TEXTINPUT), "ciallo!");
+
+
+
+    ui_RestCfgContainer = lv_obj_create(ui_MqttCfgPanel);
+    lv_obj_remove_style_all(ui_RestCfgContainer);
+    lv_obj_set_width(ui_RestCfgContainer, lv_pct(100));
+    lv_obj_set_height(ui_RestCfgContainer, lv_pct(72));
+    lv_obj_set_align(ui_RestCfgContainer, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_RestCfgContainer, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(ui_RestCfgContainer, LV_FLEX_ALIGN_SPACE_AROUND, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_add_flag(ui_RestCfgContainer, LV_OBJ_FLAG_HIDDEN);     /// Flags
+    lv_obj_remove_flag(ui_RestCfgContainer, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+
+    ui_RestServer = ui_LineEdit_create(ui_RestCfgContainer);
+    lv_obj_set_x(ui_RestServer, 0);
+    lv_obj_set_y(ui_RestServer, 0);
+
+    lv_label_set_text(ui_comp_get_child(ui_RestServer, UI_COMP_LINEEDIT_DESC), "服务器");
+
+    lv_textarea_set_placeholder_text(ui_comp_get_child(ui_RestServer, UI_COMP_LINEEDIT_TEXTINPUT),
+                                     "mqtt.thingsboard.cloud...");
+
+
+
+    ui_RestUsername = ui_LineEdit_create(ui_RestCfgContainer);
+    lv_obj_set_x(ui_RestUsername, 0);
+    lv_obj_set_y(ui_RestUsername, 0);
+
+    lv_label_set_text(ui_comp_get_child(ui_RestUsername, UI_COMP_LINEEDIT_DESC), "用户名");
+
+    lv_textarea_set_placeholder_text(ui_comp_get_child(ui_RestUsername, UI_COMP_LINEEDIT_TEXTINPUT), "username...");
+
+
+
+    ui_RestPassword = ui_LineEdit_create(ui_RestCfgContainer);
+    lv_obj_set_x(ui_RestPassword, 0);
+    lv_obj_set_y(ui_RestPassword, 0);
+
+    lv_label_set_text(ui_comp_get_child(ui_RestPassword, UI_COMP_LINEEDIT_DESC), "密码");
+
+    lv_textarea_set_placeholder_text(ui_comp_get_child(ui_RestPassword, UI_COMP_LINEEDIT_TEXTINPUT), "password...");
+
+
+
+    ui_RestFetchInterval = ui_LineEdit_create(ui_RestCfgContainer);
+    lv_obj_set_x(ui_RestFetchInterval, 0);
+    lv_obj_set_y(ui_RestFetchInterval, 0);
+
+    lv_label_set_text(ui_comp_get_child(ui_RestFetchInterval, UI_COMP_LINEEDIT_DESC), "抓取间隔");
+
+    lv_textarea_set_placeholder_text(ui_comp_get_child(ui_RestFetchInterval, UI_COMP_LINEEDIT_TEXTINPUT), "300...");
 
 
 
@@ -429,6 +505,7 @@ void ui_SettingPage_screen_init(void)
 
     lv_obj_add_event_cb(ui_LogoutBtn, ui_event_LogoutBtn, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_SettingBackBtn, ui_event_SettingBackBtn, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_CfgSwBtn, ui_event_CfgSwBtn, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_MqttConnectBtn, ui_event_MqttConnectBtn, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_MqttCfgSaveBtn, ui_event_MqttCfgSaveBtn, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_AgentCfgSaveBtn, ui_event_AgentCfgSaveBtn, LV_EVENT_ALL, NULL);

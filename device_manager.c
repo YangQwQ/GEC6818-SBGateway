@@ -1,6 +1,7 @@
 // device_manager.c - 设备管理模块
 #include "device_manager.h"
 #include "mqtt_manager.h"
+#include "sensor_data_manager.h"
 #include "ui_global.h"
 #include "../ui/components/ui_comp_sensorkv.h"
 #include "../ui/components/ui_comp_devicepanelitem.h"
@@ -386,3 +387,42 @@ static void btn_change_tab_cb(lv_event_t *e) {
 //     // 发送数据
 //     send_sensor_data_to_mqtt(sensor_type, str1, str2, str3);
 // }
+
+// 从本地 DB 读取每个传感器的最新数据，统一刷新面板
+void device_refresh_panels_from_db(void) {
+    for (int s = 1; s <= SENSOR_TURBIDITY; s++) {
+        sensor_type_t type = (sensor_type_t)s;
+
+        // 找最新的数据：从后往前遍历日期，从后往前遍历小时槽位
+        sensor_history_t *hist = &sensors[s - 1];
+        float best_v1 = INVALID_VALUE;
+
+        for (int d = hist->day_count - 1; d >= 0; d--) {
+            for (int i = DATA_POINTS_PER_DAY - 1; i >= 0; i--) {
+                if (hist->days[d].v1[i] != INVALID_VALUE) {
+                    best_v1 = hist->days[d].v1[i];
+                    break;
+                }
+            }
+            if (best_v1 != INVALID_VALUE) break;
+        }
+
+        if (best_v1 != INVALID_VALUE) {
+            // 更新面板为最新本地值
+            int32_t val = (int32_t)best_v1;
+            lv_obj_t *kv = get_sensor_kv(type);
+            if (kv) {
+                lv_obj_t *bar = ui_comp_get_child(kv, UI_COMP_SENSORKV_VALUEBAR);
+                lv_obj_t *label = ui_comp_get_child(kv, UI_COMP_SENSORKV_VALUELABEL);
+                if (bar) lv_bar_set_value(bar, val, LV_ANIM_OFF);
+                if (label) {
+                    char buf[32];
+                    snprintf(buf, sizeof(buf), "%d%s", val, get_sensor_unit(type));
+                    lv_label_set_text(label, buf);
+                }
+            }
+            sensor_has_data[s] = true;
+        }
+    }
+    update_sensor_visibility();
+}

@@ -34,38 +34,46 @@ typedef struct {
 
 // 传感器字段映射表
 static const sensor_field_mapping_t sensor_mappings[] = {
-    {SENSOR_TEMPERATURE,      "Sensor1", "temperature",      NULL,       NULL},
-    {SENSOR_HUMIDITY,         "Sensor2", "humidity",         NULL,       NULL},
-    {SENSOR_LIGHT,            "Sensor3", "light_intensity",  NULL,       NULL},
-    {SENSOR_DISSOLVED_OXYGEN, "Sensor4", "dissolved_oxygen", NULL,       NULL},
-    {SENSOR_PH,               "Sensor5", "ph",               NULL,       NULL},
-    {SENSOR_TURBIDITY,        "Sensor6", "turbidity",        NULL,       NULL},
+    {SENSOR_TEMPERATURE,      "GateWay", "temperature",      NULL,       NULL},
+    {SENSOR_HUMIDITY,         "GateWay", "humidity",         NULL,       NULL},
+    {SENSOR_LIGHT,            "GateWay", "light_intensity",  NULL,       NULL},
+    {SENSOR_DISSOLVED_OXYGEN, "GateWay", "dissolved_oxygen", NULL,       NULL},
+    {SENSOR_PH,               "GateWay", "ph",               NULL,       NULL},
+    {SENSOR_TURBIDITY,        "GateWay", "turbidity",        NULL,       NULL},
     {None, NULL, NULL, NULL, NULL} // 结束标记
 };
 
 // 从JSON数组中的第一个对象提取数值
-static float extract_value_from_array(cJSON* array_item) {
+// 从 ThingsBoard timeseries JSON 数组中提取最新值和对应的时间戳
+// 响应格式: [{"ts": 1680000000000, "value": "25.5"}, ...]
+static float extract_value_and_ts(cJSON *array_item, long long *ts_out) {
+    *ts_out = 0;
     if (!array_item || !cJSON_IsArray(array_item)) {
         return -1.0f;
     }
-    
-    cJSON* first_item = cJSON_GetArrayItem(array_item, 0);
+
+    cJSON *first_item = cJSON_GetArrayItem(array_item, 0);
     if (!first_item) {
         return -1.0f;
     }
-    
-    cJSON* value_item = cJSON_GetObjectItem(first_item, "value");
+
+    // 提取时间戳（毫秒）
+    cJSON *ts_item = cJSON_GetObjectItem(first_item, "ts");
+    if (ts_item && cJSON_IsNumber(ts_item)) {
+        *ts_out = (long long)ts_item->valuedouble;
+    }
+
+    cJSON *value_item = cJSON_GetObjectItem(first_item, "value");
     if (!value_item) {
         return -1.0f;
     }
-    
+
     if (cJSON_IsNumber(value_item)) {
         return (float)value_item->valuedouble;
     } else if (cJSON_IsString(value_item)) {
-        // 处理字符串形式的数值
         return (float)atof(value_item->valuestring);
     }
-    
+
     return -1.0f;
 }
 
@@ -98,19 +106,21 @@ static bool safe_fetch_device_telemetry(const char *device_name, sensor_telemetr
         return false;
     }
     
-    // 构建URL - 获取设备ID
+    // 构建URL - 列出所有租户设备
     char url[1024];
-    snprintf(url, sizeof(url), 
-             "%s/api/tenant/devices?deviceName=%s", 
-             g_rest_config.server_url, device_name);
-    
-    // 设置请求头
+    snprintf(url, sizeof(url),
+             "%s/api/tenant/devices?pageSize=50&page=0",
+             g_rest_config.server_url);
+
+    // 设置请求头（模仿 Python requests 库）
     char headers[2048];
-    snprintf(headers, sizeof(headers), 
+    snprintf(headers, sizeof(headers),
              "X-Authorization: Bearer %s\r\n"
-             "Accept: application/json\r\n",
+             "Accept: application/json\r\n"
+             "Accept-Encoding: identity\r\n",
              g_rest_config.jwt_token);
-    
+
+
     // 发送GET请求
     http_response_t *response = http_get(url, headers, 10);
     
@@ -121,38 +131,51 @@ static bool safe_fetch_device_telemetry(const char *device_name, sensor_telemetr
     
     if (response->status_code != 200) {
         printf("获取设备信息失败，状态码: %d\n", response->status_code);
+        if (response->body) printf("[REST] 响应内容: %s\n", response->body);
         http_response_free(response);
         return false;
     }
     
-    // 解析设备ID
+    // 解析设备列表，找到目标设备 ID
     cJSON *root = cJSON_Parse(response->body);
     http_response_free(response);
-    
+
     if (!root) {
-        printf("解析设备信息失败\n");
+        printf("解析设备列表失败\n");
         return false;
     }
-    
+
     char device_id[128] = {0};
-    
-    // 从响应中提取设备ID
-    // ThingsBoard返回的是一个对象，不是数组
-    cJSON *id_obj = cJSON_GetObjectItem(root, "id");
-    if (id_obj) {
-        cJSON *id_str = cJSON_GetObjectItem(id_obj, "id");
-        if (id_str && cJSON_IsString(id_str)) {
-            strncpy(device_id, id_str->valuestring, sizeof(device_id) - 1);
+
+    cJSON *data = cJSON_GetObjectItem(root, "data");
+    if (data && cJSON_IsArray(data)) {
+        int count = cJSON_GetArraySize(data);
+        for (int i = 0; i < count; i++) {
+            cJSON *item = cJSON_GetArrayItem(data, i);
+            if (item) {
+                cJSON *name_obj = cJSON_GetObjectItem(item, "name");
+                if (name_obj && cJSON_IsString(name_obj)) {
+                    if (strcmp(name_obj->valuestring, device_name) == 0) {
+                        cJSON *id_obj = cJSON_GetObjectItem(item, "id");
+                        if (id_obj) {
+                            cJSON *id_str = cJSON_GetObjectItem(id_obj, "id");
+                            if (id_str && cJSON_IsString(id_str)) {
+                                strncpy(device_id, id_str->valuestring, sizeof(device_id) - 1);
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
-    
+
     cJSON_Delete(root);
-    
+
     if (strlen(device_id) == 0) {
-        printf("未找到设备: %s\n", device_name);
+        printf("未找到设备: %s（请在 ThingsBoard Cloud 中创建该设备）\n", device_name);
         return false;
     }
-    
+
     printf("找到设备: %s, ID: %s\n", device_name, device_id);
     
     // 获取设备最新遥测数据
@@ -180,8 +203,6 @@ static bool safe_fetch_device_telemetry(const char *device_name, sensor_telemetr
         return false;
     }
     
-    printf("遥测数据原始JSON: %s\n", response->body);
-    
     // 解析遥测数据
     cJSON *data_root = cJSON_Parse(response->body);
     http_response_free(response);
@@ -194,23 +215,14 @@ static bool safe_fetch_device_telemetry(const char *device_name, sensor_telemetr
     // 初始化telemetry结构
     memset(telemetry, 0, sizeof(sensor_telemetry_t));
     strncpy(telemetry->device_name, device_name, sizeof(telemetry->device_name) - 1);
-    telemetry->timestamp = time(NULL) * 1000; // 毫秒时间戳
-    
-    // 调试：打印所有可用字段
-    printf("可用遥测字段:\n");
-    cJSON *item = data_root->child;
-    while (item) {
-        printf("  %s\n", item->string);
-        item = item->next;
-    }
-    
-    // 检查各个传感器字段
-    telemetry->temperature = extract_value_from_array(cJSON_GetObjectItem(data_root, "temperature"));
-    telemetry->humidity = extract_value_from_array(cJSON_GetObjectItem(data_root, "humidity"));
-    telemetry->ph = extract_value_from_array(cJSON_GetObjectItem(data_root, "ph"));
-    telemetry->dissolved_oxygen = extract_value_from_array(cJSON_GetObjectItem(data_root, "dissolved_oxygen"));
-    telemetry->light = extract_value_from_array(cJSON_GetObjectItem(data_root, "light_intensity"));
-    telemetry->turbidity = extract_value_from_array(cJSON_GetObjectItem(data_root, "turbidity"));
+
+    // 提取各字段的值和真实时间戳
+    telemetry->temperature       = extract_value_and_ts(cJSON_GetObjectItem(data_root, "temperature"),       &telemetry->ts_temperature);
+    telemetry->humidity          = extract_value_and_ts(cJSON_GetObjectItem(data_root, "humidity"),          &telemetry->ts_humidity);
+    telemetry->ph                = extract_value_and_ts(cJSON_GetObjectItem(data_root, "ph"),                &telemetry->ts_ph);
+    telemetry->dissolved_oxygen  = extract_value_and_ts(cJSON_GetObjectItem(data_root, "dissolved_oxygen"), &telemetry->ts_dissolved_oxygen);
+    telemetry->light             = extract_value_and_ts(cJSON_GetObjectItem(data_root, "light_intensity"),  &telemetry->ts_light);
+    telemetry->turbidity         = extract_value_and_ts(cJSON_GetObjectItem(data_root, "turbidity"),        &telemetry->ts_turbidity);
 
     // 设置标志
     telemetry->has_temperature = (telemetry->temperature >= 0);
@@ -220,80 +232,57 @@ static bool safe_fetch_device_telemetry(const char *device_name, sensor_telemetr
     telemetry->has_light = (telemetry->light >= 0);
     telemetry->has_turbidity = (telemetry->turbidity >= 0);
 
-    printf("解析结果:\n");
-    printf("  temperature: %.2f, humidity: %.2f\n", telemetry->temperature, telemetry->humidity);
-    printf("  ph: %.2f, dissolved_oxygen: %.2f\n", telemetry->ph, telemetry->dissolved_oxygen);
-    printf("  light: %.2f, turbidity: %.2f\n", telemetry->light, telemetry->turbidity);
-    
     cJSON_Delete(data_root);
     return true;
 }
 
-// 根据传感器类型处理数据并更新UI
+// 根据传感器类型处理数据：保留 ThingsBoard 返回的真实时间戳写入本地 DB
 static void process_and_update_sensor_data(sensor_type_t sensor_type, sensor_telemetry_t *telemetry) {
     if (!telemetry) return;
-    
-    float v1 = -1.0f, v2 = -1.0f, v3 = -1.0f;
-    int32_t ui_v1 = 0, ui_v2 = 0, ui_v3 = 0;
-    
+
+    float v1 = -1.0f;
+    long long ts_ms = 0;
+    bool has_data = false;
+
     switch (sensor_type) {
         case SENSOR_TEMPERATURE:
-            if (telemetry->has_temperature) {
-                v1 = telemetry->temperature;
-                ui_v1 = (int32_t)telemetry->temperature;
-            }
+            if (telemetry->has_temperature) { v1 = telemetry->temperature; ts_ms = telemetry->ts_temperature; has_data = true; }
             break;
-
         case SENSOR_HUMIDITY:
-            if (telemetry->has_humidity) {
-                v1 = telemetry->humidity;
-                ui_v1 = (int32_t)telemetry->humidity;
-            }
+            if (telemetry->has_humidity) { v1 = telemetry->humidity; ts_ms = telemetry->ts_humidity; has_data = true; }
             break;
-
         case SENSOR_PH:
-            if (telemetry->has_ph) {
-                v1 = telemetry->ph;
-                ui_v1 = (int32_t)(telemetry->ph);
-            }
+            if (telemetry->has_ph) { v1 = telemetry->ph; ts_ms = telemetry->ts_ph; has_data = true; }
             break;
-
         case SENSOR_DISSOLVED_OXYGEN:
-            if (telemetry->has_dissolved_oxygen) {
-                v1 = telemetry->dissolved_oxygen;
-                ui_v1 = (int32_t)telemetry->dissolved_oxygen;
-            }
+            if (telemetry->has_dissolved_oxygen) { v1 = telemetry->dissolved_oxygen; ts_ms = telemetry->ts_dissolved_oxygen; has_data = true; }
             break;
-
         case SENSOR_LIGHT:
-            if (telemetry->has_light) {
-                v1 = telemetry->light;
-                ui_v1 = (int32_t)telemetry->light;
-            }
+            if (telemetry->has_light) { v1 = telemetry->light; ts_ms = telemetry->ts_light; has_data = true; }
             break;
-
         case SENSOR_TURBIDITY:
-            if (telemetry->has_turbidity) {
-                v1 = telemetry->turbidity;
-                ui_v1 = (int32_t)telemetry->turbidity;
-            }
+            if (telemetry->has_turbidity) { v1 = telemetry->turbidity; ts_ms = telemetry->ts_turbidity; has_data = true; }
             break;
-
         default:
             break;
     }
-    
-    // 更新传感器数据管理器
-    if (v1 >= 0 || v2 >= 0 || v3 >= 0) {
-        update_sensor_data(sensor_type, v1, v2, v3);
+
+    if (!has_data) return;
+
+    // 用 ThingsBoard 返回的真实时间戳写入本地数据库
+    if (ts_ms > 0) {
+        time_t real_time = (time_t)(ts_ms / 1000);
+        struct tm *tm_info = localtime(&real_time);
+        char date_str[11];
+        strftime(date_str, sizeof(date_str), "%Y-%m-%d", tm_info);
+        int hour_slot = get_data_index_by_hour(tm_info->tm_hour);
+        update_sensor_data_at_time(sensor_type, v1, -1.0f, -1.0f, date_str, hour_slot);
+    } else {
+        // 无时间戳时回退到当前时间
+        update_sensor_data(sensor_type, v1, -1.0f, -1.0f);
     }
-    
-    // 使用线程安全的方式更新UI
-    if (ui_v1 > 0 || ui_v2 > 0 || ui_v3 > 0) {
-        safe_device_set_value(sensor_type, ui_v1, ui_v2, ui_v3);
-        // printf("UI更新已排队: type=%d, v1=%d, v2=%d, v3=%d\n", 
-        //        sensor_type, ui_v1, ui_v2, ui_v3);
-    }
+
+    // 面板刷新由 worker 线程批量处理完所有传感器后统一调用
 }
 
 // REST API工作线程函数
@@ -318,7 +307,7 @@ static void* rest_api_worker_thread(void* arg) {
     pthread_mutex_unlock(&g_rest_api_mutex);
     
     int fetch_counter = 0;
-    
+
     while (g_rest_api_running) {
         // 检查是否需要重新登录
         if (!tb_rest_is_token_valid()) {
@@ -337,33 +326,19 @@ static void* rest_api_worker_thread(void* arg) {
         fetch_counter++;
         printf("REST API线程第%d次获取传感器数据...\n", fetch_counter);
         
-        // 遍历所有传感器
-        const sensor_field_mapping_t *mapping = sensor_mappings;
-        bool any_success = false;
-        
-        while (mapping->sensor_type != None) {
-            if (!g_rest_api_running) break;
-            
-            printf("获取设备数据: %s (类型: %d)\n", 
-                   mapping->device_name, mapping->sensor_type);
-            
-            sensor_telemetry_t telemetry;
-            memset(&telemetry, 0, sizeof(sensor_telemetry_t));
-            
-            if (safe_fetch_device_telemetry(mapping->device_name, &telemetry)) {
+        // 从网关设备一次性获取全部传感器数据（所有传感器存在同一个设备上）
+        sensor_telemetry_t telemetry;
+        memset(&telemetry, 0, sizeof(sensor_telemetry_t));
+
+        if (safe_fetch_device_telemetry("GateWay", &telemetry)) {
+            // 一个响应中包含所有 6 种传感器字段，分别处理
+            const sensor_field_mapping_t *mapping = sensor_mappings;
+            while (mapping->sensor_type != None) {
                 process_and_update_sensor_data(mapping->sensor_type, &telemetry);
-                any_success = true;
+                mapping++;
             }
-            
-            // 避免请求过快
-            if (g_rest_api_running) {
-                usleep(500000); // 500ms
-            }
-            
-            mapping++;
-        }
-        
-        if (any_success) {
+            safe_refresh_panels();
+            safe_update_charts();
             printf("REST API线程: 传感器数据获取并处理成功\n");
         } else {
             printf("REST API线程: 传感器数据获取失败或无数据\n");
@@ -485,7 +460,7 @@ bool tb_rest_login(void) {
     // 解析响应
     cJSON *root = cJSON_Parse(response->body);
     http_response_free(response);
-    
+
     if (!root) {
         printf("解析登录响应失败\n");
         return false;
@@ -535,21 +510,23 @@ bool tb_rest_get_device_telemetry(const char *device_name, sensor_telemetry_t *t
 
 bool tb_rest_fetch_all_sensors_data(void) {
     pthread_mutex_lock(&g_rest_api_mutex);
-    
+
+    sensor_telemetry_t telemetry;
+    memset(&telemetry, 0, sizeof(sensor_telemetry_t));
+
+    if (!safe_fetch_device_telemetry("GateWay", &telemetry)) {
+        pthread_mutex_unlock(&g_rest_api_mutex);
+        return false;
+    }
+
     const sensor_field_mapping_t *mapping = sensor_mappings;
-    bool any_success = false;
-    
     while (mapping->sensor_type != None) {
-        sensor_telemetry_t telemetry;
-        if (safe_fetch_device_telemetry(mapping->device_name, &telemetry)) {
-            process_and_update_sensor_data(mapping->sensor_type, &telemetry);
-            any_success = true;
-        }
+        process_and_update_sensor_data(mapping->sensor_type, &telemetry);
         mapping++;
     }
-    
+
     pthread_mutex_unlock(&g_rest_api_mutex);
-    return any_success;
+    return true;
 }
 
 void tb_rest_set_fetch_interval(int seconds) {

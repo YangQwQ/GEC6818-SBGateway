@@ -11,20 +11,25 @@ typedef struct {
   char server_url[256];   // ThingsBoard服务器地址
   char username[128];     // 登录用户名
   char password[128];     // 登录密码
-  char jwt_token[512];    // JWT令牌
+  char jwt_token[2048];   // JWT令牌 (HS512 签名可达 ~900 字符)
   long token_expire_time; // 令牌过期时间
 } tb_rest_config_t;
 
 // 传感器遥测数据结构
 typedef struct {
   char device_name[64];
-  long long timestamp;
   float temperature;
+  long long ts_temperature;
   float humidity;
+  long long ts_humidity;
   float ph;
+  long long ts_ph;
   float dissolved_oxygen;
+  long long ts_dissolved_oxygen;
   float light;
+  long long ts_light;
   float turbidity;
+  long long ts_turbidity;
   bool has_temperature;
   bool has_humidity;
   bool has_ph;

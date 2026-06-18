@@ -91,8 +91,54 @@ make clean    # 删除编译产物
   - Moonshot / Zhipu (GLM) / Qwen (通义千问)
 - **调试**：主界面长按顶栏进入调试页面，可模拟传感器数据
 
-### ThingsBoard
+### ThingsBoard Cloud 配置
 
-- 除网关外，其它设备会在程序启动后自动生成，仅需配置一个仪表盘并关联设备及其属性
-- 七个开关设备在 ThingsBoard 上表现为 Switch_01 ~ Switch_07，由 `switch_state` 属性控制
-- 开关 RPC 调用指令为 `setSwitchState`，参数 `{'id': <1-7>, 'state': <bool>}`
+SBGateway 通过两个独立 MQTT 连接与 ThingsBoard 通信：
+
+| 连接 | 用途 | token |
+|------|------|-------|
+| MQTT (网关设备) | Python 模拟器上传传感器遥测 | 网关 token |
+| MQTT (控制器设备) | C 程序上报开关状态 / 接收 RPC | 控制器设备 token |
+| REST API | C 程序拉取传感器数据 | 租户账号密码 |
+
+> 传感器数据全部存在网关设备自身（不建子设备，节省免费额度）。控制器设备用独立 token，避免和模拟器互相踢线。
+
+#### 步骤 1：创建网关设备
+
+在 ThingsBoard Cloud 中创建 **网关** 类型设备 `GateWay`，拿到访问令牌。
+
+> 不需要创建 Sensor1~Sensor6 子设备。遥测数据直接发到 GateWay 设备上，字段动态创建。
+
+#### 步骤 2：创建开关控制设备
+
+另外创建一个设备 `SBController`，拿到访问令牌。开关 RPC 指令：方法名 `setSwitchState`，参数 `{"id": <1-7>, "state": <bool>}`。
+
+#### 步骤 3：配置 C 程序
+
+**MQTT 配置面板**：
+
+| 字段 | 值 |
+|------|-----|
+| 服务器 | `mqtt.thingsboard.cloud` |
+| 端口 | `1883` |
+| Token | `SBController` 的访问令牌 |
+
+**REST API 配置面板**（点"换页"切换）：
+
+| 字段 | 值 |
+|------|-----|
+| 服务器 | `https://thingsboard.cloud` |
+| 用户名 | TB Cloud 登录邮箱 |
+| 密码 | 对应密码 |
+| 获取间隔 | `300` |
+
+保存后点"连接"。
+
+#### 步骤 4：启动传感器模拟器
+
+```bash
+uv add paho-mqtt
+uv run python tools/simulate_sensors.py
+```
+
+每 10 秒通过 `v1/devices/me/telemetry` 推送一批带真实时间戳的传感器数据到 GateWay 设备。C 程序的 REST API 定期拉取并写入本地数据库。按 `Ctrl+C` 停止。
