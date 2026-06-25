@@ -30,6 +30,12 @@ void OnFetchSensorDataBtnClick(lv_event_t * e);
 void OnDetailYearChange(lv_event_t * e);
 void OnDetailMonthChange(lv_event_t * e);
 void OnDetailDayChange(lv_event_t * e);
+void OnVideoProgressChange(lv_event_t * e);
+void OnVideoFileChange(lv_event_t * e);
+void OnAlbumBackwardBtnClick(lv_event_t * e);
+void OnAlbumPlayBtnClick(lv_event_t * e);
+void OnAlbumForwardBtnClick(lv_event_t * e);
+void OnVideoVolumnChange(lv_event_t * e);
 
 #ifdef __cplusplus
 } /*extern "C"*/

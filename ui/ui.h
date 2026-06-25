@@ -161,7 +161,8 @@ extern lv_obj_t * ui_CamCtrlPanel;
 extern lv_obj_t * ui_CamDeviceTitle;
 extern lv_obj_t * ui_CaptureTimeLabel;
 extern lv_obj_t * ui_DeviceNumLabel;
-extern lv_obj_t * ui_CamImgSource;
+void ui_event_CamVideoSourceImg(lv_event_t * e);
+extern lv_obj_t * ui_CamVideoSourceImg;
 extern lv_obj_t * ui_CamCtrlBtns;
 void ui_event_CamHistoryBtn(lv_event_t * e);
 extern lv_obj_t * ui_CamHistoryBtn;
@@ -316,9 +317,40 @@ extern lv_obj_t * ui_DetailDayLabel;
 void ui_event_DetailDayDropdown(lv_event_t * e);
 extern lv_obj_t * ui_DetailDayDropdown;
 extern lv_obj_t * ui_DetailChartTitleLabel;
+// SCREEN: ui_AlbumPage
+void ui_AlbumPage_screen_init(void);
+extern lv_obj_t * ui_AlbumPage;
+extern lv_obj_t * ui_AlbumBackGround;
+extern lv_obj_t * ui_AlbumTopBar;
+extern lv_obj_t * ui_AlbumTitleLabel;
+void ui_event_DebugBackBtn1(lv_event_t * e);
+extern lv_obj_t * ui_DebugBackBtn1;
+extern lv_obj_t * ui_DebugBackBtnLabel1;
+extern lv_obj_t * ui_AlbumContainer;
+extern lv_obj_t * ui_AlbumDataPanel;
+extern lv_obj_t * ui_AlbumVideoSourceImg;
+extern lv_obj_t * ui_AlbumPlaybackRateLabel;
+void ui_event_AlbumProgressSlider(lv_event_t * e);
+extern lv_obj_t * ui_AlbumProgressSlider;
+extern lv_obj_t * ui_AlbumOptBtns;
+void ui_event_AlbumVideoFilesDropdown(lv_event_t * e);
+extern lv_obj_t * ui_AlbumVideoFilesDropdown;
+extern lv_obj_t * ui_AlbumOptCenterBtns;
+void ui_event_AlbumOptBackwardBtn(lv_event_t * e);
+extern lv_obj_t * ui_AlbumOptBackwardBtn;
+extern lv_obj_t * ui_BackwardBtnLabel;
+void ui_event_AlbumOptPlayBtn(lv_event_t * e);
+extern lv_obj_t * ui_AlbumOptPlayBtn;
+extern lv_obj_t * ui_PlayBtnLabel;
+void ui_event_AlbumOptForwardBtn(lv_event_t * e);
+extern lv_obj_t * ui_AlbumOptForwardBtn;
+extern lv_obj_t * ui_ForwardBtnLabel;
+void ui_event_AlbumVolumnSlider(lv_event_t * e);
+extern lv_obj_t * ui_AlbumVolumnSlider;
 extern lv_obj_t * ui____initial_actions0;
 
 
+LV_IMG_DECLARE(ui__temporary_image);
 LV_IMG_DECLARE(ui_img_place_holder_png);    // assets/place_holder.png
 
 

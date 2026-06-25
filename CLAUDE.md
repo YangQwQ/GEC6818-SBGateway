@@ -23,6 +23,10 @@ make run          # 编译、发送、杀掉旧进程并在开发板上启动程
 
 **mbedTLS 库**: `mbedtls/` 目录下是交叉编译好的 ARM 静态库（libmbedtls.a, libmbedcrypto.a, libmbedx509.a）和头文件，用于 HTTPS 支持。重新编译需下载 mbedtls-2.28.8 源码，用 cmake 交叉编译安装到 `./mbedtls/`。
 
+**FFmpeg 库**: `ffmpeg/` 目录下是交叉编译好的 ARM 静态库（libavcodec.a, libavformat.a, libavutil.a, libswscale.a, libswresample.a），用于视频解码。版本 5.1.5，精简编译（仅 H.264/H.265/MPEG4/AAC/MP3）。重新编译参考 `tools/video_deploy_note.md`。
+
+**ALSA 库**: `alsa/` 目录下是交叉编译好的 ARM 静态库（libasound.a），用于音频输出。版本 1.2.12。链接时需额外加 `-ldl`。
+
 ### PC 桌面构建（CMake + SDL2，用于开发调试）
 
 ```bash
@@ -44,7 +48,7 @@ lv_init() → lv_io_init() → 加载字体 → ui_init() → ex_custom_style()
 → http_client_global_init() → tb_rest_init() + tb_rest_start_thread()
 → mqtt_manager_init() → ui_update_queue_init() → mqtt_start_connection()
 → device_init() → device_refresh_panels_from_db()
-→ dev_reg_init() → ai_agent_init()
+→ dev_reg_init() → ai_agent_init() → video_player_init()
 → while(1) { lv_timer_handler(); ui_update_queue_process(); check_system_resources(); }
 ```
 
@@ -75,7 +79,10 @@ lv_init() → lv_io_init() → 加载字体 → ui_init() → ex_custom_style()
 | **UI 更新队列** | `ui_queue_manager.c/h` | 线程安全的 UI 更新消息队列（后台线程 → LVGL 主线程），支持传感器数据/日志/AI响应/摄像头状态/刷新面板 |
 | **全局类型/声明** | `ui_global.h` | 跨模块共享的类型定义、全局变量和函数声明 |
 | **SQLite** | `sqlite3/sqlite3.c/h` | SQLite 3 合并源码（嵌入式数据库，ARM 交叉编译） |
+| **视频播放器** | `video_player.c/h` | FFmpeg 解码 + ALSA 音频输出，后台解码线程，支持播放/暂停/变速/倒放/音量/帧获取 |
 | **mbedTLS** | `mbedtls/` | ARM 交叉编译的 mbedTLS 2.28.8 静态库和头文件（HTTPS 支持） |
+| **FFmpeg** | `ffmpeg/` | ARM 交叉编译的 FFmpeg 5.1.5 静态库和头文件（视频解码） |
+| **ALSA** | `alsa/` | ARM 交叉编译的 ALSA 1.2.12 静态库和头文件（音频输出） |
 
 ### 页面导航
 
@@ -84,6 +91,7 @@ LoginPage → MainPage → SettingPage
                 ↓           ↑
             DetailPage ─────┘
             DebugPage (长按顶栏进入)
+            AlbumPage (点击 Tab4 视频预览区进入)
 ```
 
 - **LoginPage**: 用户名/密码登录和注册（使用 LineEdit 组件）
@@ -91,8 +99,9 @@ LoginPage → MainPage → SettingPage
   - Tab1 监测：5 组传感器面板（温度+湿度共享面板）
   - Tab2 数据：6 张历史图表
   - Tab3 分析：AI 对话界面（聊天气泡 + 动态选项按钮）
-  - Tab4 控制：摄像头预览面板 + 控制按钮（History/Power/Capture）
+  - Tab4 控制：摄像头预览面板 + 控制按钮（History/Power/Capture）。点击视频预览区 `ui_CamVideoSourceImg` 跳转到 AlbumPage
   - 左侧设备列表和日志
+- **AlbumPage**: 视频播放页面——文件下拉选择（自动扫描 `./video/` 目录）、534x300 视频显示区 `ui_AlbumVideoSourceImg`、播放进度条、速度控制按钮（Forward 升速/Backward 降速）、播放/暂停按钮（"▶"/"||"）、音量滑块
 - **SettingPage**: 3 个配置面板——MQTT 配置、REST API 配置（通过"换页"按钮 `ui_CfgSwBtn` 切换显示）、Agent 配置（LLM 供应商选择 + API Key + Ping 测试）。面板内 LineEdit 共享"保存配置"和"连接"按钮，点击连接同时尝试 MQTT 和 REST API 连接
 - **DetailPage**: 6 类传感器按年月日选择的历史数据折线图（`update_all_charts()` 同时更新 TodayChart 和 DetailChart）
 - **DebugPage**: 选择传感器类型（6 种独立：温度/湿度/光照/溶解氧/PH/浊度）、输入模拟值、选择月/日/时间（灵活解析：支持 `1200`/`12:00`/`12;00` 等格式）、本地写入指定时间槽位并刷新图表
@@ -278,6 +287,8 @@ AI 回复末尾必须包含选项 JSON 块：
 - **MQTT 认证**: 使用网关 Token 认证（Token 作为 MQTT username，密码留空），配置键为 `mqtt_gateway_token`
 - **MQTT 连接**: 异步后台线程连接，连接回调由主线程 `monitor_mqtt_connection` 定时器安全触发
 - **FreeType**: 交叉编译好的库位于 `freetype_tmp/`，开发板需部署 `libfreetype.so.6` 到 `/lib/`
+- **FFmpeg**: ARM 静态库位于 `ffmpeg/lib/`，头文件位于 `ffmpeg/include/`。编译标志 `-I./ffmpeg/include -D__STDC_CONSTANT_MACROS`，链接标志 `-lavcodec -lavformat -lavutil -lswscale -lswresample`（`--start-group` 包裹）。启用解码器：h264/hevc/mpeg4/mpeg2video/mpeg1video/mjpeg/aac/mp3/ac3/flac/pcm_s16le
+- **ALSA**: ARM 静态库位于 `alsa/lib/`，头文件位于 `alsa/include/`。链接标志 `-lasound -ldl`。开发板内核需有 ALSA 驱动（`/dev/snd/` 设备节点）
 - **mbedTLS**: ARM 静态库位于 `mbedtls/lib/`，头文件位于 `mbedtls/include/`。编译参数 `-DUSE_MBEDTLS`。证书验证当前为 `MBEDTLS_SSL_VERIFY_NONE`（生产环境应启用）。
 - **UI 字体**: 中文渲染依赖 FreeType + `/root/zhunyuan.ttf`。所有动态创建的标签（聊天气泡、选项按钮等）需在代码中手动设置字体。
 - **传感器类型** (sensor_type_t): 从 `None=0` 开始，SENSOR_TEMPERATURE(1)/HUMIDITY(2)/LIGHT(3)/DISSOLVED_OXYGEN(4)/PH(5)/TURBIDITY(6)，对应 ThingsBoard 设备 Sensor1-Sensor6。DebugPage 设备下拉框索引+1 直接映射 sensor_type_t
@@ -294,5 +305,8 @@ AI 回复末尾必须包含选项 JSON 块：
 - **MQTT 配置**: 服务器、端口、网关ID、Token、Topic 存储在 config.db（键：`mqtt_server`、`mqtt_port`、`mqtt_gateway_id`、`mqtt_gateway_token`、`mqtt_topic`）
 - **SettingPage 配置面板切换**: `ui_CfgSwBtn` 按钮在 `ui_MqttCfgContainer`（MQTT 配置）和 `ui_RestCfgContainer`（REST API 配置）之间切换显示，同时切换标题文字（"MQTT 配置"/"REST 配置"）和连接按钮文字（"连接MQTT"/"连接REST"）。保存和连接按钮根据当前可见面板分发操作
 - **摄像头功能**: 目前为本地 UI 交互（Power 切换、Capture 时间戳更新、History 占位），不涉及远程画面获取
+- **视频播放功能**: 通过 `video_player.c/h` 模块实现。FFmpeg 软解 + ALSA 音频。支持播放/暂停、速度控制（0.5x/1x/2x/4x 正向，-1x 正常速度倒放）、拖动 seek、音量调节。输出格式 BGR24 → LVGL `LV_COLOR_FORMAT_RGB888`（ARM 上避免使用 `AV_PIX_FMT_BGRA`，其 C 回退路径有对齐 bug）。两个 LVGL 定时器：帧刷新（30ms）和进度条更新（200ms）。速度 ≠ 1x 时自动静音。ALSA 使用 `plughw:0,0` 直接指定 I2S 声卡。倒放使用 seek-back + 重解码方式，有 300 包搜索上限 + fallback 防止死循环。`av_read_frame` 阻塞通过 `interrupt_callback` 中断。
 - **开关 UI 对象**: `ui_Tab4Switch1-7` 在 UI 重构中已移除。开关状态跟踪通过 `rpc_queue_manager.c` 的内部 `g_switch_states` 数组实现。获取开关状态使用 `rpc_get_switch_state(id)`。
+- **视频播放 UI 对象**: `ui_CamVideoSourceImg`（Tab4 视频预览区，点击进入 AlbumPage）、`ui_AlbumVideoSourceImg`（播放画面，534x300）、`ui_AlbumProgressSlider`（进度条）、`ui_AlbumVolumnSlider`（音量条）、`ui_AlbumVideoFilesDropdown`（文件选择下拉框）、`ui_AlbumOptPlayBtn`（播放/暂停，"▶"/"||"）、`ui_AlbumOptBackwardBtn`（降速）、`ui_AlbumOptForwardBtn`（升速）。视频事件处理在 `ui_events.c` 末尾 `视频播放事件` 区域。
+- **FFmpeg/ALSA 交叉编译**: 详见 `tools/video_deploy_note.md`
 - 此项目没有自动化测试框架

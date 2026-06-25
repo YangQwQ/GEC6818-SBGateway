@@ -7,6 +7,7 @@ SET(SOURCES components/ui_comp_devicepanelitem.c
     screens/ui_SettingPage.c
     screens/ui_DebugPage.c
     screens/ui_DetailPage.c
+    screens/ui_AlbumPage.c
     ui_theme_manager.c
     ui_themes.c
     ui.c
@@ -14,6 +15,7 @@ SET(SOURCES components/ui_comp_devicepanelitem.c
     ui_helpers.c
     ui_events.c
     images/ui_img_place_holder_png.c
+    ui_temporary_image.c
     fonts/ui_font_Sarasa.c
     fonts/ui_font_SarasaSmall.c)
 

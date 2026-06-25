@@ -1575,6 +1575,334 @@ void OnCameraCaptureBtnClick(lv_event_t *e) {
   char time_str[32];
   strftime(time_str, sizeof(time_str), "%m-%d %H:%M", tm_info);
   lv_label_set_text(ui_CaptureTimeLabel, time_str);
-  lv_image_set_src(ui_CamImgSource, &ui_img_place_holder_png);
+  lv_image_set_src(ui_CamVideoSourceImg, &ui_img_place_holder_png);
   safe_add_log("摄像头捕获: %s\n", time_str);
+}
+
+/*********************************** 视频播放事件 ***********************************/
+#include "../video_player.h"
+
+// 视频显示缓冲
+static uint8_t *g_video_disp_buf = NULL;
+static int      g_video_disp_buf_size = 0;
+static lv_image_dsc_t g_video_img_dsc;
+
+// 视频更新定时器
+static lv_timer_t *g_video_update_timer = NULL;
+static lv_timer_t *g_video_progress_timer = NULL;
+
+// 是否正在拖动进度条（拖动中不更新进度条位置）
+static bool g_video_slider_dragging = false;
+
+// 播放按钮状态：true=播放中, false=暂停/停止
+static bool g_video_is_playing = false;
+
+// 上一次选择的文件路径
+static char g_video_current_file[512] = "";
+
+// 速度档位（仅 -1x 倒放）
+static const float SPEED_STEPS[] = { -1.0f, 0.5f, 1.0f, 2.0f, 4.0f };
+static const int   SPEED_STEP_COUNT = sizeof(SPEED_STEPS) / sizeof(SPEED_STEPS[0]);
+
+// 根据当前速度找到步进索引
+static int speed_to_index(float speed) {
+  int best = 2;  // 默认 1x
+  float best_diff = 999;
+  for (int i = 0; i < SPEED_STEP_COUNT; i++) {
+    float diff = speed - SPEED_STEPS[i];
+    if (diff < 0) diff = -diff;
+    if (diff < best_diff) { best_diff = diff; best = i; }
+  }
+  return best;
+}
+
+// 更新速度标签到 AlbumPlaybackRateLabel
+static void video_update_speed_label(void) {
+  float speed = video_get_speed();
+  char buf[16];
+  if (speed < 0)
+    snprintf(buf, sizeof(buf), "%.0fx", speed);
+  else if (speed == 1.0f)
+    strcpy(buf, "1x");
+  else if (speed < 1.0f)
+    snprintf(buf, sizeof(buf), "%.1fx", speed);
+  else
+    snprintf(buf, sizeof(buf), "%.0fx", speed);
+  lv_label_set_text(ui_AlbumPlaybackRateLabel, buf);
+}
+
+// 视频帧刷新定时器回调 (~30fps)
+static void video_frame_update_cb(lv_timer_t *timer) {
+  (void)timer;
+  if (lv_disp_get_scr_act(NULL) != ui_AlbumPage) return;
+  if (!g_video_is_playing) return;
+
+  video_frame_t *frame = video_get_current_frame();
+  if (!frame || !frame->data) return;
+
+  // 如果需要，重新分配显示缓冲区（RGB24，stride 对齐 4 字节）
+  int stride = ((frame->width * 3) + 3) & ~3;
+  int needed = stride * frame->height;
+  if (needed > g_video_disp_buf_size) {
+    free(g_video_disp_buf);
+    g_video_disp_buf = (uint8_t *)malloc(needed + 64);
+    if (!g_video_disp_buf) {
+      g_video_disp_buf_size = 0;
+      return;
+    }
+    g_video_disp_buf_size = needed;
+  }
+
+  // 拷贝帧数据（避免解码线程覆盖）
+  memcpy(g_video_disp_buf, frame->data, frame->data_size);
+
+  // 构造 LVGL 图像描述符
+  g_video_img_dsc.header.magic = LV_IMAGE_HEADER_MAGIC;
+  g_video_img_dsc.header.cf    = LV_COLOR_FORMAT_RGB888;
+  g_video_img_dsc.header.w     = (uint16_t)frame->width;
+  g_video_img_dsc.header.h     = (uint16_t)frame->height;
+  g_video_img_dsc.header.stride = stride;
+  g_video_img_dsc.data_size    = frame->data_size;
+  g_video_img_dsc.data         = g_video_disp_buf;
+
+  lv_image_set_src(ui_AlbumVideoSourceImg, &g_video_img_dsc);
+
+  video_release_frame();
+}
+
+// 进度条更新定时器 (~200ms)
+static void video_progress_update_cb(lv_timer_t *timer) {
+  (void)timer;
+  if (lv_disp_get_scr_act(NULL) != ui_AlbumPage) return;
+  if (g_video_slider_dragging) return;  // 拖动中，跳过更新
+
+  float dur = video_get_duration();
+  if (dur <= 0) {
+    lv_slider_set_value(ui_AlbumProgressSlider, 0, LV_ANIM_OFF);
+    return;
+  }
+
+  float pos = video_get_position();
+  int percent = (int)(pos / dur * 100.0f);
+  if (percent < 0) percent = 0;
+  if (percent > 100) percent = 100;
+
+  lv_slider_set_value(ui_AlbumProgressSlider, percent, LV_ANIM_OFF);
+
+  // 播放完毕时重置按钮
+  video_playback_state_t state = video_get_state();
+  if (state == VIDEO_STATE_STOPPED && g_video_is_playing) {
+    g_video_is_playing = false;
+    lv_label_set_text(ui_PlayBtnLabel, "▶");
+  }
+}
+
+// 启动视频定时器
+static void video_timers_start(void) {
+  if (!g_video_update_timer) {
+    g_video_update_timer = lv_timer_create(video_frame_update_cb, 30, NULL);
+  }
+  if (!g_video_progress_timer) {
+    g_video_progress_timer = lv_timer_create(video_progress_update_cb, 200, NULL);
+  }
+}
+
+// 停止视频定时器
+static void video_timers_stop(void) {
+  if (g_video_update_timer) {
+    lv_timer_del(g_video_update_timer);
+    g_video_update_timer = NULL;
+  }
+  if (g_video_progress_timer) {
+    lv_timer_del(g_video_progress_timer);
+    g_video_progress_timer = NULL;
+  }
+}
+
+// 设置播放按钮图标（▶️ 或 ||）
+static void video_update_play_btn_label(void) {
+  lv_label_set_text(ui_PlayBtnLabel, g_video_is_playing ? "||" : "▶");
+}
+
+// 浏览视频文件并填充下拉框
+static void video_populate_file_list(void) {
+  video_file_entry_t files[100];
+  int count = video_list_files("./video", files, 100);
+
+  if (count <= 0) {
+    lv_dropdown_clear_options(ui_AlbumVideoFilesDropdown);
+    lv_dropdown_set_options(ui_AlbumVideoFilesDropdown, "无视频文件");
+    return;
+  }
+
+  // 构建下拉框选项字符串（LVGL 用 \n 分隔）
+  char options[4096] = "";
+  for (int i = 0; i < count; i++) {
+    if (i > 0) strcat(options, "\n");
+    strcat(options, files[i].filename);
+  }
+  lv_dropdown_set_options(ui_AlbumVideoFilesDropdown, options);
+
+  // 存储文件路径（用于打开文件）
+  // 保存文件名到路径的映射 — 简化处理：在选中时拼接路径
+}
+
+// 进度条被用户拖动时触发
+static void video_slider_pressing_cb(lv_event_t *e) {
+  (void)e;
+  g_video_slider_dragging = true;
+}
+
+void OnVideoProgressChange(lv_event_t *e) {
+  (void)e;
+  g_video_slider_dragging = false;
+
+  float dur = video_get_duration();
+  if (dur <= 0) return;
+
+  int percent = (int)lv_slider_get_value(ui_AlbumProgressSlider);
+  float target = dur * percent / 100.0f;
+
+  video_seek(target);
+  safe_add_log("视频跳转: %.1fs\n", target);
+}
+
+void OnVideoFileChange(lv_event_t *e) {
+  (void)e;
+
+  // 获取选中的文件名
+  char buf[256];
+  lv_dropdown_get_selected_str(ui_AlbumVideoFilesDropdown, buf, sizeof(buf));
+  if (strlen(buf) == 0 || strcmp(buf, "无视频文件") == 0) return;
+
+  // 拼接完整路径
+  char filepath[512];
+  snprintf(filepath, sizeof(filepath), "./video/%s", buf);
+
+  // 如果相同文件重新选择，不做任何事
+  if (strcmp(filepath, g_video_current_file) == 0) return;
+  strncpy(g_video_current_file, filepath, sizeof(g_video_current_file) - 1);
+
+  // 关闭之前的视频
+  if (g_video_is_playing) {
+    video_stop();
+    g_video_is_playing = false;
+    video_update_play_btn_label();
+  }
+
+  // 尝试打开新视频
+  if (video_open(filepath)) {
+    video_info_t info;
+    if (video_get_info(&info)) {
+      safe_add_log("加载: %s (%.1fs, %dx%d)\n",
+                   buf, info.duration_sec, info.video_width, info.video_height);
+    }
+    // 更新进度条范围
+    lv_slider_set_range(ui_AlbumProgressSlider, 0, 100);
+    lv_slider_set_value(ui_AlbumProgressSlider, 0, LV_ANIM_OFF);
+
+    // 启动定时器
+    video_timers_start();
+  } else {
+    safe_add_log("无法打开: %s\n", buf);
+    g_video_current_file[0] = '\0';
+  }
+}
+
+void OnAlbumPlayBtnClick(lv_event_t *e) {
+  (void)e;
+
+  if (!g_video_is_playing) {
+    // 当前暂停/停止 → 播放
+    if (video_get_state() == VIDEO_STATE_STOPPED) {
+      if (g_video_current_file[0] != '\0') {
+        video_open(g_video_current_file);
+      } else {
+        safe_add_log("请先选择视频文件\n");
+        return;
+      }
+    }
+    // 恢复播放时重置为正常速度
+    video_set_speed(1.0f);
+    video_update_speed_label();
+
+    if (video_play()) {
+      g_video_is_playing = true;
+      video_update_play_btn_label();
+      video_timers_start();
+      safe_add_log("视频播放\n");
+    }
+  } else {
+    // 当前播放中 → 暂停
+    if (video_pause()) {
+      g_video_is_playing = false;
+      video_update_play_btn_label();
+      safe_add_log("视频暂停\n");
+    }
+  }
+}
+
+void OnAlbumBackwardBtnClick(lv_event_t *e) {
+  (void)e;
+
+  // 降低播放速度一档
+  float cur = video_get_speed();
+  int idx = speed_to_index(cur);
+
+  // 降速：移到更慢的档位（数组索引减小）
+  int new_idx = idx - 1;
+  if (new_idx < 0) new_idx = 0;  // 最慢 -4x
+
+  float new_speed = SPEED_STEPS[new_idx];
+  video_set_speed(new_speed);
+  video_update_speed_label();
+
+  // 如果暂停中且选了非零速度，自动开始播放
+  if (!g_video_is_playing && new_speed != 0) {
+    if (video_get_state() == VIDEO_STATE_STOPPED && g_video_current_file[0] != '\0') {
+      video_open(g_video_current_file);
+    }
+    video_play();
+    g_video_is_playing = true;
+    video_update_play_btn_label();
+    video_timers_start();
+  }
+
+  safe_add_log("速度: %.1fx\n", new_speed);
+}
+
+void OnAlbumForwardBtnClick(lv_event_t *e) {
+  (void)e;
+
+  // 提高播放速度一档
+  float cur = video_get_speed();
+  int idx = speed_to_index(cur);
+
+  // 加速：移到更快的档位（数组索引增大）
+  int new_idx = idx + 1;
+  if (new_idx >= SPEED_STEP_COUNT) new_idx = SPEED_STEP_COUNT - 1;  // 最快 4x
+
+  float new_speed = SPEED_STEPS[new_idx];
+  video_set_speed(new_speed);
+  video_update_speed_label();
+
+  // 如果暂停中且选了非零速度，自动开始播放
+  if (!g_video_is_playing && new_speed != 0) {
+    if (video_get_state() == VIDEO_STATE_STOPPED && g_video_current_file[0] != '\0') {
+      video_open(g_video_current_file);
+    }
+    video_play();
+    g_video_is_playing = true;
+    video_update_play_btn_label();
+    video_timers_start();
+  }
+
+  safe_add_log("速度: %.1fx\n", new_speed);
+}
+
+void OnVideoVolumnChange(lv_event_t *e) {
+  (void)e;
+  int vol = (int)lv_slider_get_value(ui_AlbumVolumnSlider);
+  video_set_volume(vol);
+  safe_add_log("音量: %d\n", vol);
 }

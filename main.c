@@ -19,6 +19,7 @@
 #include "sensor_data_manager.h"
 #include "sync_time.h"
 #include "tb_rest_api.h"
+#include "video_player.h"
 
 /*********************************** 宏定义 ***********************************/
 #define RPC_QUEUE_SIZE 10
@@ -165,6 +166,34 @@ static void image_source_resize_cb(lv_event_t *e)
     lv_image_set_inner_align(img, LV_IMAGE_ALIGN_STRETCH);
 }
 
+// AlbumPage 加载时填充视频文件列表并自动选中第一个
+static void on_album_page_load(lv_event_t *e) {
+  (void)e;
+  video_file_entry_t files[100];
+  int count = video_list_files("./video", files, 100);
+
+  if (count <= 0) {
+    lv_dropdown_clear_options(ui_AlbumVideoFilesDropdown);
+    lv_dropdown_set_options(ui_AlbumVideoFilesDropdown, "无视频文件");
+    return;
+  }
+
+  // 构建选项字符串（LVGL 用 \n 分隔）
+  char options[4096] = "";
+  for (int i = 0; i < count; i++) {
+    if (i > 0) strcat(options, "\n");
+    strcat(options, files[i].filename);
+  }
+  lv_dropdown_set_options(ui_AlbumVideoFilesDropdown, options);
+  lv_dropdown_set_selected(ui_AlbumVideoFilesDropdown, 0);
+
+  // 自动打开第一个文件
+  char filepath[512];
+  snprintf(filepath, sizeof(filepath), "./video/%s", files[0].filename);
+  video_open(filepath);
+  printf("[VideoPlayer] Auto-loaded: %s\n", filepath);
+}
+
 static void ex_custom_style() {
   if (ui_LogDisplayer) {
     lv_obj_set_style_text_font(ui_LogDisplayer, font, 0);
@@ -246,10 +275,25 @@ static void ex_custom_style() {
   }
 
   // ImageSource 宽度变化时自动计算 16:9 高度
-  if (ui_CamImgSource) {
-    lv_obj_add_event_cb(ui_CamImgSource, image_source_resize_cb, LV_EVENT_SIZE_CHANGED, NULL);
+  if (ui_CamVideoSourceImg) {
+    lv_obj_add_event_cb(ui_CamVideoSourceImg, image_source_resize_cb, LV_EVENT_SIZE_CHANGED, NULL);
     // 初始化时触发一次
-    lv_obj_send_event(ui_CamImgSource, LV_EVENT_SIZE_CHANGED, NULL);
+    lv_obj_send_event(ui_CamVideoSourceImg, LV_EVENT_SIZE_CHANGED, NULL);
+  }
+
+  // 视频播放器 AlbumPage 初始化
+  if (ui_AlbumVolumnSlider) {
+    lv_slider_set_range(ui_AlbumVolumnSlider, 0, 100);
+    lv_slider_set_value(ui_AlbumVolumnSlider, 80, LV_ANIM_OFF);  // 默认音量 80%
+  }
+  if (ui_AlbumProgressSlider) {
+    lv_slider_set_range(ui_AlbumProgressSlider, 0, 100);
+    lv_slider_set_value(ui_AlbumProgressSlider, 0, LV_ANIM_OFF);
+  }
+
+  // AlbumPage 加载时自动填充视频文件列表
+  if (ui_AlbumPage) {
+    lv_obj_add_event_cb(ui_AlbumPage, on_album_page_load, LV_EVENT_SCREEN_LOADED, NULL);
   }
 }
 
@@ -549,6 +593,13 @@ int main(void) {
 
   // 初始化 AI Agent
   ai_agent_init(config);
+
+  // 初始化视频播放器
+  if (video_player_init()) {
+    add_log("视频播放器初始化成功\n");
+  } else {
+    add_log("视频播放器初始化失败\n");
+  }
 
   printf("进入主循环...\n");
   add_log("系统启动完成，进入主循环\n");

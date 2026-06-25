@@ -1189,6 +1189,8 @@ void ui_MainPage_screen_init(void)
     ui_CamCtrlPanel = lv_obj_create(ui_CtrlTab);
     lv_obj_set_width(ui_CamCtrlPanel, lv_pct(100));
     lv_obj_set_height(ui_CamCtrlPanel, LV_SIZE_CONTENT);    /// 120
+    lv_obj_set_x(ui_CamCtrlPanel, 0);
+    lv_obj_set_y(ui_CamCtrlPanel, -4);
     lv_obj_set_align(ui_CamCtrlPanel, LV_ALIGN_CENTER);
     lv_obj_set_flex_flow(ui_CamCtrlPanel, LV_FLEX_FLOW_ROW_WRAP);
     lv_obj_set_flex_align(ui_CamCtrlPanel, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
@@ -1223,15 +1225,17 @@ void ui_MainPage_screen_init(void)
     lv_obj_set_style_text_color(ui_DeviceNumLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_DeviceNumLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_CamImgSource = lv_image_create(ui_CamCtrlPanel);
-    lv_image_set_src(ui_CamImgSource, &ui_img_place_holder_png);
-    lv_obj_set_height(ui_CamImgSource, 192);
-    lv_obj_set_width(ui_CamImgSource, lv_pct(100));
-    lv_obj_set_align(ui_CamImgSource, LV_ALIGN_CENTER);
-    lv_obj_add_flag(ui_CamImgSource, LV_OBJ_FLAG_CLICKABLE);     /// Flags
-    lv_obj_remove_flag(ui_CamImgSource, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_image_set_scale(ui_CamImgSource, 130);
-    lv_image_set_inner_align(ui_CamImgSource, LV_IMAGE_ALIGN_STRETCH);
+    ui_CamVideoSourceImg = lv_image_create(ui_CamCtrlPanel);
+    lv_image_set_src(ui_CamVideoSourceImg, &ui_img_place_holder_png);
+    lv_obj_set_height(ui_CamVideoSourceImg, 192);
+    lv_obj_set_width(ui_CamVideoSourceImg, lv_pct(100));
+    lv_obj_set_align(ui_CamVideoSourceImg, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_CamVideoSourceImg, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_CamVideoSourceImg, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+    lv_obj_add_flag(ui_CamVideoSourceImg, LV_OBJ_FLAG_CLICKABLE);     /// Flags
+    lv_obj_remove_flag(ui_CamVideoSourceImg, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_image_set_scale(ui_CamVideoSourceImg, 130);
+    lv_image_set_inner_align(ui_CamVideoSourceImg, LV_IMAGE_ALIGN_STRETCH);
 
     ui_CamCtrlBtns = lv_obj_create(ui_CamCtrlPanel);
     lv_obj_remove_style_all(ui_CamCtrlBtns);
@@ -1339,6 +1343,7 @@ void ui_MainPage_screen_init(void)
     lv_obj_add_event_cb(ui_AgentCtrlOptBtn, ui_event_AgentCtrlOptBtn, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_AgentCtrlOptBtn1, ui_event_AgentCtrlOptBtn1, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_AgentCtrlOptBtn2, ui_event_AgentCtrlOptBtn2, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_CamVideoSourceImg, ui_event_CamVideoSourceImg, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_CamHistoryBtn, ui_event_CamHistoryBtn, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_CamPowerBtn, ui_event_CamPowerBtn, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_CamCaptureBtn, ui_event_CamCaptureBtn, LV_EVENT_ALL, NULL);

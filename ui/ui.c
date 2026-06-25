@@ -153,7 +153,8 @@ lv_obj_t * ui_CamCtrlPanel;
 lv_obj_t * ui_CamDeviceTitle;
 lv_obj_t * ui_CaptureTimeLabel;
 lv_obj_t * ui_DeviceNumLabel;
-lv_obj_t * ui_CamImgSource;
+void ui_event_CamVideoSourceImg(lv_event_t * e);
+lv_obj_t * ui_CamVideoSourceImg;
 lv_obj_t * ui_CamCtrlBtns;
 void ui_event_CamHistoryBtn(lv_event_t * e);
 lv_obj_t * ui_CamHistoryBtn;
@@ -314,6 +315,38 @@ lv_obj_t * ui_DetailDayLabel;
 void ui_event_DetailDayDropdown(lv_event_t * e);
 lv_obj_t * ui_DetailDayDropdown;
 lv_obj_t * ui_DetailChartTitleLabel;
+
+
+// SCREEN: ui_AlbumPage
+void ui_AlbumPage_screen_init(void);
+lv_obj_t * ui_AlbumPage;
+lv_obj_t * ui_AlbumBackGround;
+lv_obj_t * ui_AlbumTopBar;
+lv_obj_t * ui_AlbumTitleLabel;
+void ui_event_DebugBackBtn1(lv_event_t * e);
+lv_obj_t * ui_DebugBackBtn1;
+lv_obj_t * ui_DebugBackBtnLabel1;
+lv_obj_t * ui_AlbumContainer;
+lv_obj_t * ui_AlbumDataPanel;
+lv_obj_t * ui_AlbumVideoSourceImg;
+lv_obj_t * ui_AlbumPlaybackRateLabel;
+void ui_event_AlbumProgressSlider(lv_event_t * e);
+lv_obj_t * ui_AlbumProgressSlider;
+lv_obj_t * ui_AlbumOptBtns;
+void ui_event_AlbumVideoFilesDropdown(lv_event_t * e);
+lv_obj_t * ui_AlbumVideoFilesDropdown;
+lv_obj_t * ui_AlbumOptCenterBtns;
+void ui_event_AlbumOptBackwardBtn(lv_event_t * e);
+lv_obj_t * ui_AlbumOptBackwardBtn;
+lv_obj_t * ui_BackwardBtnLabel;
+void ui_event_AlbumOptPlayBtn(lv_event_t * e);
+lv_obj_t * ui_AlbumOptPlayBtn;
+lv_obj_t * ui_PlayBtnLabel;
+void ui_event_AlbumOptForwardBtn(lv_event_t * e);
+lv_obj_t * ui_AlbumOptForwardBtn;
+lv_obj_t * ui_ForwardBtnLabel;
+void ui_event_AlbumVolumnSlider(lv_event_t * e);
+lv_obj_t * ui_AlbumVolumnSlider;
 lv_obj_t * ui____initial_actions0;
 
 ///////////////////// TEST LVGL SETTINGS ////////////////////
@@ -514,6 +547,14 @@ void ui_event_AgentCtrlOptBtn2(lv_event_t * e)
         OnAgentCtrlOptBtnClick(e);
     }
 }
+void ui_event_CamVideoSourceImg(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        _ui_screen_change(&ui_AlbumPage, LV_SCR_LOAD_ANIM_FADE_ON, 500, 0, &ui_AlbumPage_screen_init);
+    }
+}
 void ui_event_CamHistoryBtn(lv_event_t * e)
 {
     lv_event_code_t event_code = lv_event_get_code(e);
@@ -706,6 +747,62 @@ void ui_event_DetailDayDropdown(lv_event_t * e)
         OnDetailDayChange(e);
     }
 }
+void ui_event_DebugBackBtn1(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        _ui_screen_change(&ui_MainPage, LV_SCR_LOAD_ANIM_MOVE_TOP, 512, 0, &ui_MainPage_screen_init);
+    }
+}
+void ui_event_AlbumProgressSlider(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_RELEASED) {
+        OnVideoProgressChange(e);
+    }
+}
+void ui_event_AlbumVideoFilesDropdown(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_VALUE_CHANGED) {
+        OnVideoFileChange(e);
+    }
+}
+void ui_event_AlbumOptBackwardBtn(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        OnAlbumBackwardBtnClick(e);
+    }
+}
+void ui_event_AlbumOptPlayBtn(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        OnAlbumPlayBtnClick(e);
+    }
+}
+void ui_event_AlbumOptForwardBtn(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        OnAlbumForwardBtnClick(e);
+    }
+}
+void ui_event_AlbumVolumnSlider(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_RELEASED) {
+        OnVideoVolumnChange(e);
+    }
+}
 
 ///////////////////// SCREENS ////////////////////
 
@@ -722,6 +819,7 @@ void ui_init(void)
     ui_SettingPage_screen_init();
     ui_DebugPage_screen_init();
     ui_DetailPage_screen_init();
+    ui_AlbumPage_screen_init();
     ui____initial_actions0 = lv_obj_create(NULL);
     lv_disp_load_scr(ui_LoginPage);
 }

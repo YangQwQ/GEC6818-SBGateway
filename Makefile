@@ -6,9 +6,9 @@ LVGL_DIR_NAME   ?= lvgl
 LVGL_DIR        ?= .
 
 # 添加当前目录和设置页面目录到包含路径
-CFLAGS          ?= -O3 -g0 -I$(LVGL_DIR)/ -I./freetype_tmp/include/freetype2 -I. -I./cjson -I./MQTT -I./sqlite3 -I./mbedtls/include -DUSE_MBEDTLS -DSQLITE_THREADSAFE=0 -DSQLITE_OMIT_LOAD_EXTENSION
+CFLAGS          ?= -O3 -g0 -I$(LVGL_DIR)/ -I./freetype_tmp/include/freetype2 -I. -I./cjson -I./MQTT -I./sqlite3 -I./mbedtls/include -I./ffmpeg/include -I./alsa/include -DUSE_MBEDTLS -DSQLITE_THREADSAFE=0 -DSQLITE_OMIT_LOAD_EXTENSION -D__STDC_CONSTANT_MACROS
 
-LDFLAGS         ?= -lm -L./freetype_tmp/lib -lfreetype -L./mbedtls/lib -Wl,--start-group -lmbedtls -lmbedx509 -lmbedcrypto -Wl,--end-group -lpthread
+LDFLAGS         ?= -lm -L./freetype_tmp/lib -lfreetype -L./mbedtls/lib -Wl,--start-group -lmbedtls -lmbedx509 -lmbedcrypto -Wl,--end-group -lpthread -L./ffmpeg/lib -Wl,--start-group -lavcodec -lavformat -lavutil -lswscale -lswresample -Wl,--end-group -L./alsa/lib -lasound -ldl
 
 BIN             = main
 BUILD_DIR       = ./build
@@ -39,6 +39,7 @@ CSRCS += ./ui_queue_manager.c
 CSRCS += ./device_registry.c
 CSRCS += ./ai_tools.c
 CSRCS += ./ai_agent.c
+CSRCS += ./video_player.c
 
 # 添加MQTT库源文件
 CSRCS += ./MQTT/MQTTClient.c

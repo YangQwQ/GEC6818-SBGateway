@@ -1,6 +1,107 @@
 # 水产环境感知管理系统 (SBGateway)
 
-运行在 GEC6818 ARM Linux 开发板上的嵌入式 C 程序，集成 MQTT 物联网通信、LVGL 触屏界面和 AI 智能分析对话功能。
+运行在 GEC6818 ARM Linux 开发板上的嵌入式 C 程序，集成 MQTT 物联网通信、REST API 数据同步、AI 智能对话、视频播放和 LVGL 触屏图形界面。
+
+## 项目架构
+
+```
+SBGateway/
+├── main.c                    # 程序入口，初始化流程，主循环
+├── Makefile                  # ARM 交叉编译（主力构建）
+├── CMakeLists.txt            # PC 桌面构建（SDL2 模拟，仅开发调试用）
+│
+├── video_player.c/h          # 视频播放器：FFmpeg 解码 + ALSA 音频
+├── ai_agent.c/h              # AI 对话：OpenAI 兼容 API + function calling
+├── ai_tools.c/h              # AI 工具定义：传感器查询/开关控制/历史数据
+├── http_client.c/h           # HTTP/HTTPS 客户端（mbedTLS，无 libcurl 依赖）
+├── mqtt_manager.c/h          # MQTT 管理：Paho 封装 + 异步发布队列
+├── rpc_queue_manager.c/h     # RPC 命令队列：ThingsBoard 开关控制
+├── tb_rest_api.c/h           # REST API：ThingsBoard 遥测数据拉取
+├── device_manager.c/h        # 设备管理：传感器面板刷新/可见性
+├── device_registry.c/h       # 设备注册表：统一查询接口（14 个设备）
+├── config_manager.c/h        # 配置管理：SQLite key-value 存储
+├── sensor_data_manager.c/h   # 传感器数据：SQLite 历史存储 + 插值
+├── sync_time.c/h             # NTP 时间同步（SNTP 协议）
+├── ui_queue_manager.c/h      # UI 更新队列：后台线程 → LVGL 主线程
+├── ui_global.h               # 全局类型定义与跨模块声明
+│
+├── ui/                       # SquareLine Studio v1.4.2 生成的 LVGL 界面
+│   ├── ui.h / ui.c           # UI 对象声明 + 事件分派器
+│   ├── ui_events.c/h         # 业务事件回调实现
+│   ├── screens/              # 6 个页面初始化
+│   │   ├── ui_LoginPage.c
+│   │   ├── ui_MainPage.c     # 主界面（4 个 Tab）
+│   │   ├── ui_SettingPage.c  # 配置面板（MQTT/REST/Agent）
+│   │   ├── ui_DetailPage.c   # 历史图表
+│   │   ├── ui_DebugPage.c    # 调试面板
+│   │   └── ui_AlbumPage.c    # 视频播放页
+│   ├── components/           # 自定义复合组件（LineEdit/SensorKV/DevicePanelItem）
+│   ├── images/               # 图片资源
+│   └── fonts/                # 字体资源
+│
+├── lvgl/                     # LVGL v9.0.1 图形库（284 个源文件）
+├── lv_conf.h                 # LVGL 配置（32bpp, 1024x600, FreeType）
+│
+├── MQTT/                     # Eclipse Paho MQTT C 客户端（源码直编）
+├── sqlite3/                  # SQLite 3 合并源码
+├── cjson/                    # cJSON 轻量 JSON 解析器
+│
+├── mbedtls/                  # ARM 交叉编译的 mbedTLS 2.28.8（HTTPS）
+├── ffmpeg/                   # ARM 交叉编译的 FFmpeg 5.1.5（视频解码）
+├── alsa/                     # ARM 交叉编译的 ALSA 1.2.12（音频输出）
+├── freetype_tmp/             # ARM 交叉编译的 FreeType（字体渲染）
+│
+└── tools/
+    ├── video_deploy_note.md  # FFmpeg/ALSA 交叉编译与部署说明
+    ├── simulate_sensors.py   # ThingsBoard 传感器数据模拟器
+    └── setup_arm_ssh.sh      # SSH 免密连接一键配置
+```
+
+### 页面导航
+
+```
+LoginPage → MainPage ─┬→ SettingPage
+                  ↓    ↑
+              DetailPage
+              DebugPage (长按顶栏)
+              AlbumPage (点击 Tab4 视频预览区)
+```
+
+| 页面 | 说明 |
+|------|------|
+| **LoginPage** | 用户名/密码登录和注册 |
+| **MainPage** | 4 Tab：监测（传感器面板）/ 数据（6 图表）/ 分析（AI 对话）/ 控制（摄像头+视频入口） |
+| **SettingPage** | MQTT / REST API / Agent 三组配置面板 |
+| **DetailPage** | 6 类传感器按年月日选择的历史折线图 |
+| **DebugPage** | 模拟传感器数据写入，灵活的时间格式解析 |
+| **AlbumPage** | 视频文件选择、播放/暂停、速度控制、进度/音量调节 |
+
+### 线程安全模型
+
+```
+后台线程                      UI 更新队列               LVGL 主线程
+─────────                    ────────────              ───────────
+MQTT 回调 ──→ RPC 队列 ──→  process_rpc_queue() ──→  开关状态更新
+REST API  ──→ safe_add_log() ──→ UI_UPDATE_LOG ──→   日志显示
+AI Agent  ──→ UI_UPDATE_AGENT ──→ 消息队列 ──────→   聊天气泡创建
+视频解码  ──→ 帧缓冲 (mutex) ←── video_frame_update_cb ←  lv_image 刷新
+```
+
+- 后台线程**不能直接操作 LVGL 对象**
+- 跨线程通信：传感器/日志/AI 响应走 `ui_update_queue`，视频帧走直接 mutex 保护的帧缓冲
+- 30ms 定时器轮询视频帧，200ms 定时器更新进度条
+
+### 核心模块
+
+| 模块 | 职责 |
+|------|------|
+| **video_player** | FFmpeg 软解 + ALSA 音频，后台解码线程。播放/暂停、变速（0.5x/1x/2x/4x）、-1x 倒放、seek、音量 |
+| **ai_agent** | OpenAI 兼容 API，6 供应商，对话历史，function calling 循环（最多 5 轮） |
+| **mqtt_manager** | Paho 封装，异步后台连接，发布队列（mutex+cond 链表），ThingsBoard 遥测上报 |
+| **tb_rest_api** | ThingsBoard REST 客户端，JWT 认证，后台定时拉取传感器遥测数据 |
+| **sensor_data_manager** | SQLite 历史存储，25 点/天（每小时槽位），线性插值填充 |
+| **config_manager** | SQLite key-value 配置（MQTT/REST/Agent 三类） |
+| **http_client** | 原生 socket + mbedTLS，HTTP/HTTPS 轻量客户端 |
 
 ## 开发环境配置
 
@@ -17,58 +118,49 @@ export LD_LIBRARY_PATH=/usr/local/arm/5.4.0/usr/lib:$LD_LIBRARY_PATH
 
 ### SSH 免密连接（一键配置）
 
-首次克隆项目后，运行一键配置脚本：
-
 ```bash
 ./tools/setup_arm_ssh.sh
 ```
 
-### mbedTLS 编译（HTTPS 支持）
-
-AI 功能需要 HTTPS，首次克隆后需交叉编译 mbedTLS：
+### 编译与部署
 
 ```bash
-# 下载 mbedTLS 2.28.8 源码
-wget https://github.com/Mbed-TLS/mbedtls/archive/refs/tags/v2.28.8.tar.gz
-tar xzf v2.28.8.tar.gz
-
-# 交叉编译
-cmake -S mbedtls-2.28.8 -B mbedtls-2.28.8/build \
-  -DCMAKE_C_COMPILER=/usr/local/arm/5.4.0/usr/bin/arm-linux-gcc \
-  -DCMAKE_INSTALL_PREFIX=$(pwd)/mbedtls \
-  -DCMAKE_C_FLAGS="-O2" \
-  -DENABLE_TESTING=OFF -DENABLE_PROGRAMS=OFF
-cmake --build mbedtls-2.28.8/build -j4
-cmake --install mbedtls-2.28.8/build
-
-# 清理
-rm -rf mbedtls-2.28.8 mbedtls-2.28.8.tar.gz
+make              # 编译到 ./build/bin/main
+make send         # 编译并 scp 到 root@192.168.137.2（自动 kill 旧进程）
+make run          # 编译、发送、启动
+make clean        # 删除 ./build/
 ```
-
-`mbedtls/` 目录已加入 `.gitignore`，不需要提交。
 
 ### 开发板依赖
 
-首次部署时需要将以下文件拷贝到开发板：
+首次部署时需拷贝以下文件：
 
 ```bash
-# Freetype 动态库
+# FreeType 动态库
 scp -O freetype_tmp/lib/libfreetype.so.6 freetype_tmp/lib/libfreetype.so.6.18.3 root@192.168.137.2:/lib/
 
 # 字体文件
 scp -O zhunyuan.ttf root@192.168.137.2:/root/
+
+# 视频测试文件
+ssh root@192.168.137.2 "mkdir -p /root/video"
+scp -O your_video.mp4 root@192.168.137.2:/root/video/
 ```
+
+### 预编译库
+
+以下库已交叉编译为 ARM 静态库，不需要重新编译（除非修改了编译选项）：
+
+| 库 | 版本 | 路径 | 用途 |
+|----|------|------|------|
+| mbedTLS | 2.28.8 | `mbedtls/` | HTTPS/TLS |
+| FFmpeg | 5.1.5 | `ffmpeg/` | 视频解码 (H.264/H.265/MPEG4/AAC/MP3) |
+| ALSA | 1.2.12 | `alsa/` | 音频输出 |
+| FreeType | — | `freetype_tmp/` | 字体渲染 |
+
+> 这些目录已加入 `.gitignore`。重新编译方法见各库目录下的说明和 `tools/video_deploy_note.md`。
 
 ## 使用说明
-
-### 程序编译
-
-```bash
-make          # 编译程序
-make send     # 编译并发送至开发板 root@192.168.137.2
-make run      # 编译、发送、杀掉旧进程并在开发板上启动程序
-make clean    # 删除编译产物
-```
 
 ### 界面概览
 
@@ -79,29 +171,38 @@ make clean    # 删除编译产物
 | 监测 | 温度/湿度/光照/溶解氧/PH/浊度 传感器面板 |
 | 数据 | 6 类传感器历史数据折线图 |
 | 分析 | AI 智能对话（聊天气泡 + 动态选项按钮） |
-| 控制 | 摄像头预览 + History/Power/Capture 按钮 |
+| 控制 | 摄像头预览 + History/Power/Capture 按钮。点击视频预览区进入视频播放页 |
+
+### 视频播放
+
+1. 进入控制标签页，点击视频预览区域进入 AlbumPage
+2. 下拉框自动显示 `/root/video/` 目录下的视频文件，默认选中第一个
+3. 按钮功能：
+   - **▶ / ||** — 播放/暂停
+   - **<<-** — 降速一档（4x → 2x → 1x → 0.5x → -1x）
+   - **->>** — 升速一档（-1x → 0.5x → 1x → 2x → 4x）
+4. 进度条拖动 seek，音量条调节音量
+5. 倍速标签 `AlbumPlaybackRateLabel` 显示当前速度
+
+**推荐视频格式**：H.264 + AAC, MP4 容器, ≤720p, ≤30fps
+
+```bash
+# 转换命令（板子性能最优）
+ffmpeg -i input.mp4 \
+  -vf "scale=534:300:force_original_aspect_ratio=decrease,pad=534:300:(ow-iw)/2:(oh-ih)/2" \
+  -c:v libx264 -profile:v baseline -level 3.0 -preset fast -crf 26 -r 20 -pix_fmt yuv420p \
+  -c:a aac -b:a 64k -ar 22050 -ac 1 -movflags +faststart \
+  output.mp4
+```
 
 ### 配置说明
 
-- **MQTT**：服务器端需部署 ThingsBoard，创建网关设备，认证方式为 **MQTT Basic + 访问令牌（Token）**
-- **AI**：设置页面中配置 Agent 供应商和 API Key，保存后自动连接生成操作选项。支持供应商：
-  - DeepSeek (deepseek-chat)
-  - DouBao (DouBao-lite)
-  - ChatGPT (gpt-3.5-turbo)
-  - Moonshot / Zhipu (GLM) / Qwen (通义千问)
+- **MQTT**：服务器端需部署 ThingsBoard，创建网关设备，认证方式为 MQTT Basic + 访问令牌（Token）
+- **AI**：设置页面中配置 Agent 供应商和 API Key，保存后自动连接生成操作选项
+  - DeepSeek / DouBao / ChatGPT / Moonshot / Zhipu (GLM) / Qwen (通义千问)
 - **调试**：主界面长按顶栏进入调试页面，可模拟传感器数据
 
 ### ThingsBoard Cloud 配置
-
-SBGateway 通过两个独立 MQTT 连接与 ThingsBoard 通信：
-
-| 连接 | 用途 | token |
-|------|------|-------|
-| MQTT (网关设备) | Python 模拟器上传传感器遥测 | 网关 token |
-| MQTT (控制器设备) | C 程序上报开关状态 / 接收 RPC | 控制器设备 token |
-| REST API | C 程序拉取传感器数据 | 租户账号密码 |
-
-> 传感器数据全部存在网关设备自身（不建子设备，节省免费额度）。控制器设备用独立 token，避免和模拟器互相踢线。
 
 #### 步骤 1：创建网关设备
 
@@ -111,7 +212,7 @@ SBGateway 通过两个独立 MQTT 连接与 ThingsBoard 通信：
 
 #### 步骤 2：创建开关控制设备
 
-另外创建一个设备 `SBController`，拿到访问令牌。开关 RPC 指令：方法名 `setSwitchState`，参数 `{"id": <1-7>, "state": <bool>}`。
+创建设备 `SBController`，拿到访问令牌。开关 RPC 指令：方法名 `setSwitchState`，参数 `{"id": <1-7>, "state": <bool>}`。
 
 #### 步骤 3：配置 C 程序
 
@@ -132,6 +233,13 @@ SBGateway 通过两个独立 MQTT 连接与 ThingsBoard 通信：
 | 密码 | 对应密码 |
 | 获取间隔 | `300` |
 
+**Agent 配置面板**：
+
+| 字段 | 值 |
+|------|-----|
+| 供应商 | DeepSeek / DouBao / ChatGPT / Moonshot / Zhipu / Qwen |
+| API Key | 对应供应商的 API Key |
+
 保存后点"连接"。
 
 #### 步骤 4：启动传感器模拟器
@@ -142,3 +250,14 @@ uv run python tools/simulate_sensors.py
 ```
 
 每 10 秒通过 `v1/devices/me/telemetry` 推送一批带真实时间戳的传感器数据到 GateWay 设备。C 程序的 REST API 定期拉取并写入本地数据库。按 `Ctrl+C` 停止。
+
+## PC 桌面构建（开发调试用）
+
+```bash
+mkdir build && cd build
+cmake ..
+make
+./bin/main
+```
+
+PC 构建使用 SDL2 模拟 framebuffer 和触摸输入。需要 `libsdl2-dev`、`libsdl2-image-dev`、`libdrm-dev`。部分 ARM 特有功能（MQTT、AI HTTPS、视频播放、ALSA 音频）在 PC 构建中不可用或行为不同。
