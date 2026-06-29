@@ -20,6 +20,7 @@
 #include "sync_time.h"
 #include "tb_rest_api.h"
 #include "video_player.h"
+#include "ble_controller.h"
 
 /*********************************** 宏定义 ***********************************/
 #define RPC_QUEUE_SIZE 10
@@ -40,6 +41,9 @@ bool data_loaded = false;
 
 /*********************************** 函数声明 ***********************************/
 void add_log(const char *format, ...);
+extern void ui_video_set_current_file(const char *path);  // 来自 ui_events.c
+extern void ui_video_set_playing(bool playing);           // 来自 ui_events.c
+extern void ui_video_timers_start(void);                  // 来自 ui_events.c
 // static void update_mqtt_status_display(void);
 static void update_sync_status_display(void);
 static void update_time_display(void);
@@ -187,11 +191,24 @@ static void on_album_page_load(lv_event_t *e) {
   lv_dropdown_set_options(ui_AlbumVideoFilesDropdown, options);
   lv_dropdown_set_selected(ui_AlbumVideoFilesDropdown, 0);
 
-  // 自动打开第一个文件
+  // 打开第一个文件并直接播放
   char filepath[512];
   snprintf(filepath, sizeof(filepath), "./video/%s", files[0].filename);
-  video_open(filepath);
-  printf("[VideoPlayer] Auto-loaded: %s\n", filepath);
+  if (video_open(filepath)) {
+    ui_video_set_current_file(filepath);
+    ui_video_timers_start();
+    video_play();
+    ui_video_set_playing(true);
+    printf("[VideoPlayer] Auto-play: %s\n", filepath);
+  }
+}
+
+// AlbumPage 离开时暂停视频
+static void on_album_page_unload(lv_event_t *e) {
+  (void)e;
+  video_pause();
+  ui_video_set_playing(false);
+  printf("[VideoPlayer] AlbumPage left, paused\n");
 }
 
 static void ex_custom_style() {
@@ -291,9 +308,10 @@ static void ex_custom_style() {
     lv_slider_set_value(ui_AlbumProgressSlider, 0, LV_ANIM_OFF);
   }
 
-  // AlbumPage 加载时自动填充视频文件列表
+  // AlbumPage 加载时自动填充视频文件列表，离开时暂停
   if (ui_AlbumPage) {
     lv_obj_add_event_cb(ui_AlbumPage, on_album_page_load, LV_EVENT_SCREEN_LOADED, NULL);
+    lv_obj_add_event_cb(ui_AlbumPage, on_album_page_unload, LV_EVENT_SCREEN_UNLOADED, NULL);
   }
 }
 
@@ -599,6 +617,13 @@ int main(void) {
     add_log("视频播放器初始化成功\n");
   } else {
     add_log("视频播放器初始化失败\n");
+  }
+
+  // 初始化蓝牙遥控器（在视频播放器之后，因为需要调用视频 API）
+  if (ble_controller_init()) {
+    add_log("蓝牙遥控器初始化成功\n");
+  } else {
+    add_log("蓝牙遥控器初始化失败（蓝牙模块可能未连接）\n");
   }
 
   printf("进入主循环...\n");

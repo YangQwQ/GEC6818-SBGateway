@@ -1582,6 +1582,9 @@ void OnCameraCaptureBtnClick(lv_event_t *e) {
 /*********************************** 视频播放事件 ***********************************/
 #include "../video_player.h"
 
+// 最大视频文件数
+#define MAX_VIDEO_FILES 100
+
 // 视频显示缓冲
 static uint8_t *g_video_disp_buf = NULL;
 static int      g_video_disp_buf_size = 0;
@@ -1790,7 +1793,7 @@ void OnVideoFileChange(lv_event_t *e) {
     video_update_play_btn_label();
   }
 
-  // 尝试打开新视频
+  // 打开新视频并直接播放
   if (video_open(filepath)) {
     video_info_t info;
     if (video_get_info(&info)) {
@@ -1801,8 +1804,10 @@ void OnVideoFileChange(lv_event_t *e) {
     lv_slider_set_range(ui_AlbumProgressSlider, 0, 100);
     lv_slider_set_value(ui_AlbumProgressSlider, 0, LV_ANIM_OFF);
 
-    // 启动定时器
     video_timers_start();
+    video_play();
+    g_video_is_playing = true;
+    video_update_play_btn_label();
   } else {
     safe_add_log("无法打开: %s\n", buf);
     g_video_current_file[0] = '\0';
@@ -1905,4 +1910,106 @@ void OnVideoVolumnChange(lv_event_t *e) {
   int vol = (int)lv_slider_get_value(ui_AlbumVolumnSlider);
   video_set_volume(vol);
   safe_add_log("音量: %d\n", vol);
+}
+
+/*********************************** 视频 UI 状态访问（供 ble_controller 调用） ***********************************/
+
+// 获取当前是否正在播放
+bool ui_video_is_playing(void) {
+  return g_video_is_playing;
+}
+
+// 设置当前视频文件路径
+void ui_video_set_current_file(const char *path) {
+  if (path) {
+    strncpy(g_video_current_file, path, sizeof(g_video_current_file) - 1);
+    g_video_current_file[sizeof(g_video_current_file) - 1] = '\0';
+  } else {
+    g_video_current_file[0] = '\0';
+  }
+}
+
+// 设置播放状态并更新按钮标签
+void ui_video_set_playing(bool playing) {
+  g_video_is_playing = playing;
+  video_update_play_btn_label();
+}
+
+// 更新速度标签 UI
+void ui_video_update_speed_label_ui(void) {
+  video_update_speed_label();
+}
+
+// 启动视频帧刷新和进度条定时器
+void ui_video_timers_start(void) {
+  video_timers_start();
+}
+
+// 切换到下一个(1)或上一个(-1)视频文件
+// 返回 true 表示成功
+bool ui_video_navigate(int direction) {
+  video_file_entry_t files[MAX_VIDEO_FILES];
+  int count = video_list_files("./video", files, MAX_VIDEO_FILES);
+  if (count <= 0) {
+    safe_add_log("BLE: 无可用视频文件\n");
+    return false;
+  }
+
+  // 找到当前文件在列表中的索引
+  int current_idx = -1;
+  for (int i = 0; i < count; i++) {
+    if (strcmp(files[i].filepath, g_video_current_file) == 0) {
+      current_idx = i;
+      break;
+    }
+  }
+
+  // 计算新索引（循环切换）
+  int new_idx;
+  if (current_idx < 0) {
+    // 当前没有选中文件，选第一个
+    new_idx = (direction > 0) ? 0 : count - 1;
+  } else {
+    new_idx = current_idx + direction;
+    if (new_idx < 0) new_idx = count - 1;
+    if (new_idx >= count) new_idx = 0;
+  }
+
+  // 停止当前播放
+  if (g_video_is_playing) {
+    video_stop();
+    g_video_is_playing = false;
+    video_update_play_btn_label();
+  }
+
+  // 打开新文件并自动播放
+  if (video_open(files[new_idx].filepath)) {
+    strncpy(g_video_current_file, files[new_idx].filepath,
+            sizeof(g_video_current_file) - 1);
+
+    // 同步更新下拉框选中项
+    lv_dropdown_set_selected(ui_AlbumVideoFilesDropdown, new_idx);
+
+    // 重置进度条
+    lv_slider_set_value(ui_AlbumProgressSlider, 0, LV_ANIM_OFF);
+
+    // 自动开始播放
+    video_set_speed(1.0f);
+    video_update_speed_label();
+    if (video_play()) {
+      g_video_is_playing = true;
+      video_update_play_btn_label();
+      video_timers_start();
+    }
+
+    video_info_t info;
+    if (video_get_info(&info)) {
+      safe_add_log("BLE: 切换至 %s (%.1fs)\n", files[new_idx].filename,
+                   info.duration_sec);
+    }
+    return true;
+  }
+
+  safe_add_log("BLE: 无法打开 %s\n", files[new_idx].filename);
+  return false;
 }

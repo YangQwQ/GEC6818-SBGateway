@@ -40,6 +40,7 @@ CSRCS += ./device_registry.c
 CSRCS += ./ai_tools.c
 CSRCS += ./ai_agent.c
 CSRCS += ./video_player.c
+CSRCS += ./ble_controller.c
 
 # 添加MQTT库源文件
 CSRCS += ./MQTT/MQTTClient.c

@@ -524,7 +524,7 @@ static void do_seek(float target_sec) {
     avcodec_flush_buffers(g_video.video_ctx);
     if (ai >= 0 && g_video.audio_ctx) {
         avcodec_flush_buffers(g_video.audio_ctx);
-        if (g_video.pcm_handle) snd_pcm_drop(g_video.pcm_handle);
+        if (g_video.pcm_handle) { snd_pcm_drop(g_video.pcm_handle); snd_pcm_prepare(g_video.pcm_handle); }
         if (g_video.swr_ctx) swr_convert(g_video.swr_ctx, NULL, 0, NULL, 0);
     }
 
@@ -837,6 +837,8 @@ bool video_open(const char *filepath) {
     g_video.state = VIDEO_STATE_PAUSED;  // 打开后暂停，等待 play 命令
     g_video.current_pos_sec = 0;
     g_video.last_frame_pts = -1;
+    g_video.speed = 1.0f;               // 重置为正常速度（切换视频时清理旧速度）
+    g_video.seeking = false;            // 清理残留的 seek 请求
 
     // 启动解码线程
     g_video.quit = false;
