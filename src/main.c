@@ -521,7 +521,7 @@ int main(void) {
 
   // 初始化传感器数据管理器
   printf("初始化传感器数据管理器...\n");
-  if (sensor_data_init("./sensor_data.db") == 0) {
+  if (sensor_data_init("./sensor_data.db", config) == 0) {
     data_loaded = true;
     add_log("传感器数据加载成功\n");
     clear_all_charts();

@@ -15,4 +15,7 @@ void cs_show_save_msg(const char *msg);
 // 标记当前消息区域为"保存日志模式"，5s 后 scheduler 恢复连接状态显示
 void cs_mark_expiry(void);
 
+// 触发 MQTT 立即重连（重置倒计时，下一个 tick 执行）
+void scheduler_trigger_mqtt_reconnect(void);
+
 #endif

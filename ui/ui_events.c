@@ -682,6 +682,13 @@ static void save_feature_toggles(void) {
     tb_rest_stop_thread();
     cfg_msg_append("  → REST API 数据获取已停止\n");
   }
+
+  // MQTT 相关功能开关（RPC/上传）变更且新状态为开 → 立即触发重连
+  if (((new_rpc && !old_rpc) || (new_upload && !old_upload))
+      && !mqtt_is_connected()) {
+    cfg_msg_append("  → MQTT 功能已开启，触发重连...\n");
+    scheduler_trigger_mqtt_reconnect();
+  }
 }
 
 // 根据功能开关控制页面标签可见性
@@ -1195,7 +1202,7 @@ void OnDebugUpdateSensorDataBtnClick(lv_event_t *e) {
   int hour_slot = get_data_index_by_hour(hour);
 
   // 保存到内存和数据库
-  update_sensor_data_at_time(deviceType, v1, 0, 0, date_str, hour_slot);
+  update_sensor_data_at_time(deviceType, v1, 0, 0, date_str, hour_slot, false);
 
   // 从 DB 统一刷新面板显示
   device_refresh_panels_from_db();

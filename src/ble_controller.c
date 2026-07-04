@@ -663,7 +663,7 @@ static void ble_handle_json_sensor_data(const char *json_str) {
         // 写入各传感器数据
         for (int i = 0; i < data.value_count; i++) {
             update_sensor_data(data.values[i].type,
-                               data.values[i].value, 0, 0);
+                               data.values[i].value, 0, 0, false);
         }
 
         // 刷新面板和图表

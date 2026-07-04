@@ -1,5 +1,7 @@
 // sensor_data_manager.c - 传感器数据管理器 (SQLite 版)
 #include "sensor_data_manager.h"
+#include "config_manager.h"
+#include "mqtt_manager.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -8,6 +10,7 @@
 #include "./ui/ui.h"
 
 static sqlite3 *g_db = NULL;
+static config_manager_t *g_config = NULL;
 static char g_db_path[256] = "./sensor_data.db";
 
 sensor_history_t sensors[MAX_SENSORS];
@@ -144,8 +147,10 @@ static int db_upsert_sensor_data(sensor_type_t sensor_type, const char *date,
 }
 
 // ===================================== 公共 API =====================================
-int sensor_data_init(const char *filename)
+int sensor_data_init(const char *filename, config_manager_t *cfg)
 {
+    g_config = cfg;
+
     if (filename && filename[0] != '\0') {
         strncpy(g_db_path, filename, sizeof(g_db_path) - 1);
         g_db_path[sizeof(g_db_path) - 1] = '\0';
@@ -185,7 +190,8 @@ void sensor_data_cleanup()
 
 
 // 更新传感器数据（同时更新内存和数据库）
-void update_sensor_data(sensor_type_t sensor_type, float v1, float v2, float v3)
+// from_rest: true 表示来自 REST API 拉取，不触发 MQTT 上传
+void update_sensor_data(sensor_type_t sensor_type, float v1, float v2, float v3, bool from_rest)
 {
     if (sensor_type < SENSOR_TEMPERATURE || sensor_type > SENSOR_TURBIDITY) return;
 
@@ -241,11 +247,22 @@ void update_sensor_data(sensor_type_t sensor_type, float v1, float v2, float v3)
                           sensors[sensor_index].days[day_idx].v1[hour_slot],
                           sensors[sensor_index].days[day_idx].v2[hour_slot],
                           sensors[sensor_index].days[day_idx].v3[hour_slot]);
+
+    // 非 REST 来源的数据更新，若开启上传开关则通过 MQTT 上传
+    if (!from_rest && g_config) {
+        bool upload_enabled = false;
+        if (config_read_bool(g_config, "feat_upload", &upload_enabled) && upload_enabled) {
+            if (sensor_value_is_valid(v1)) {
+                mqtt_publish_sensor_telemetry(sensor_type, v1);
+            }
+        }
+    }
 }
 
 // 在指定时间更新传感器数据（用于调试页面手动设置历史/未来数据）
+// from_rest: true 表示来自 REST API 拉取，不触发 MQTT 上传
 void update_sensor_data_at_time(sensor_type_t sensor_type, float v1, float v2, float v3,
-                                 const char *date_str, int hour)
+                                 const char *date_str, int hour, bool from_rest)
 {
     if (sensor_type < SENSOR_TEMPERATURE || sensor_type > SENSOR_TURBIDITY) return;
     if (!date_str || date_str[0] == '\0') return;
@@ -295,6 +312,16 @@ void update_sensor_data_at_time(sensor_type_t sensor_type, float v1, float v2, f
                           sensors[sensor_index].days[day_idx].v1[hour],
                           sensors[sensor_index].days[day_idx].v2[hour],
                           sensors[sensor_index].days[day_idx].v3[hour]);
+
+    // 非 REST 来源的数据更新，若开启上传开关则通过 MQTT 上传
+    if (!from_rest && g_config) {
+        bool upload_enabled = false;
+        if (config_read_bool(g_config, "feat_upload", &upload_enabled) && upload_enabled) {
+            if (sensor_value_is_valid(v1)) {
+                mqtt_publish_sensor_telemetry(sensor_type, v1);
+            }
+        }
+    }
 }
 
 // ===================================== 图表数据查询 =====================================

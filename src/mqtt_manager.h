@@ -4,6 +4,7 @@
 
 #include <stdbool.h>
 #include <pthread.h>
+#include "ui_global.h"
 
 // MQTT连接状态
 typedef enum {
@@ -80,5 +81,8 @@ void mqtt_reconnect_now(void);
 
 // RPC消息处理函数
 void mqtt_handle_rpc_message(const char *topic, const char *payload);
+
+// 发布单个传感器遥测数据到 v1/devices/me/telemetry
+bool mqtt_publish_sensor_telemetry(sensor_type_t type, float value);
 
 #endif // MQTT_MANAGER_H

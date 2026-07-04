@@ -25,6 +25,8 @@ typedef struct {
     int reconnect_attempts;
     pthread_t connect_thread;       // 后台连接线程
     volatile bool should_stop;      // 通知连接线程停止
+    volatile bool conn_lost;        // Paho 内部已判定断线，跳过 disconnect
+    volatile bool stopping;         // 用户主动停止中，避免 connection_lost 重复处理
     // 异步 publish 队列
     pthread_mutex_t publish_mutex;
     pthread_cond_t  publish_cond;
@@ -70,11 +72,13 @@ static bool load_mqtt_config_from_manager(config_manager_t *config) {
         g_mqtt_ctx.config.port = port;
     }
 
-    // 客户端ID — ThingsBoard Cloud 要求不与设备名冲突，默认用数字
+    // 客户端ID — 附加 PID 确保唯一性（避免与 Python 模拟器等程序冲突）
     if (!config_read_string(config, "mqtt_client_id", buffer, sizeof(buffer)) || buffer[0] == '\0') {
-        strcpy(g_mqtt_ctx.config.client_id, "1001");
+        snprintf(g_mqtt_ctx.config.client_id, sizeof(g_mqtt_ctx.config.client_id),
+                 "GW_%d", (int)getpid());
     } else {
-        strncpy(g_mqtt_ctx.config.client_id, buffer, sizeof(g_mqtt_ctx.config.client_id) - 1);
+        snprintf(g_mqtt_ctx.config.client_id, sizeof(g_mqtt_ctx.config.client_id),
+                 "%s_%d", buffer, (int)getpid());
     }
 
     // Token认证: 使用网关令牌作为MQTT用户名，密码留空
@@ -226,8 +230,15 @@ static void connection_lost(void *context, char *cause) {
     printf("MQTT连接丢失: %s\n", cause ? cause : "未知原因");
 
     pthread_mutex_lock(&g_mqtt_ctx.mutex);
+    // 主动停止时不标记 conn_lost（避免重复清理逻辑）
+    if (!g_mqtt_ctx.stopping) {
+        g_mqtt_ctx.conn_lost = true;
+    }
     g_mqtt_ctx.state = MQTT_STATE_DISCONNECTED;
+    g_mqtt_ctx.running = false;               // 连接已死，标记停止
     g_mqtt_ctx.reconnect_attempts = 0;
+    // 注意：不在这里销毁 client，Paho 内部线程可能还在引用它
+    // 由主线程的 mqtt_start_connection / mqtt_reconnect_now 负责销毁
     pthread_mutex_unlock(&g_mqtt_ctx.mutex);
 
     // 不再从 Paho 内部线程直接调用 connection_callback，
@@ -415,6 +426,8 @@ static void* mqtt_connect_thread_func(void* arg) {
     pthread_mutex_lock(&g_mqtt_ctx.mutex);
     g_mqtt_ctx.state = MQTT_STATE_CONNECTED;
     g_mqtt_ctx.running = true;
+    g_mqtt_ctx.conn_lost = false;
+    g_mqtt_ctx.stopping = false;
     pthread_mutex_unlock(&g_mqtt_ctx.mutex);
 
     printf("[MQTT线程] 连接成功\n");
@@ -472,8 +485,22 @@ bool mqtt_start_connection(void) {
         pthread_mutex_lock(&g_mqtt_ctx.mutex);
     }
 
+    // 清理残留的旧 client 对象（连接丢失后 Paho 内部线程可能还在引用，
+    // 但 client 句柄本身已无效，必须销毁后再建新的，否则会泄漏/冲突）
+    if (g_mqtt_ctx.client != NULL) {
+        MQTTClient old = g_mqtt_ctx.client;
+        g_mqtt_ctx.client = NULL;
+        pthread_mutex_unlock(&g_mqtt_ctx.mutex);
+        // 不调 disconnect（已经断了），直接销毁
+        MQTTClient_destroy(&old);
+        printf("[MQTT] 已清理旧客户端\n");
+        pthread_mutex_lock(&g_mqtt_ctx.mutex);
+    }
+
     g_mqtt_ctx.state = MQTT_STATE_CONNECTING;
     g_mqtt_ctx.should_stop = false;
+    g_mqtt_ctx.conn_lost = false;
+    g_mqtt_ctx.stopping = false;
     pthread_mutex_unlock(&g_mqtt_ctx.mutex);
 
     // 在后台线程中执行阻塞的网络连接，避免卡死 UI
@@ -520,6 +547,9 @@ bool mqtt_publish_all_switches(void) {
 
 // 停止MQTT连接
 void mqtt_stop_connection(void) {
+    // 标记为主动停止（防止 connection_lost 设置 conn_lost）
+    g_mqtt_ctx.stopping = true;
+
     // 通知连接线程停止
     g_mqtt_ctx.should_stop = true;
 
@@ -547,6 +577,8 @@ void mqtt_stop_connection(void) {
 
     g_mqtt_ctx.state = MQTT_STATE_DISCONNECTED;
     g_mqtt_ctx.running = false;
+    g_mqtt_ctx.conn_lost = false;
+    g_mqtt_ctx.stopping = false;
 
     pthread_mutex_unlock(&g_mqtt_ctx.mutex);
     printf("MQTT连接已停止\n");
@@ -554,6 +586,9 @@ void mqtt_stop_connection(void) {
 
 // 强制终止连接（用于登出）
 void mqtt_abort_connection(void) {
+    // 标记为主动停止（防止 connection_lost 设置 conn_lost）
+    g_mqtt_ctx.stopping = true;
+
     // 先停止发布线程
     publish_worker_stop();
     // 通知连接线程停止
@@ -580,6 +615,8 @@ void mqtt_abort_connection(void) {
     g_mqtt_ctx.state = MQTT_STATE_DISCONNECTED;
     g_mqtt_ctx.running = false;
     g_mqtt_ctx.reconnect_attempts = 0;
+    g_mqtt_ctx.conn_lost = false;
+    g_mqtt_ctx.stopping = false;
 
     pthread_mutex_unlock(&g_mqtt_ctx.mutex);
     printf("MQTT连接已强制终止\n");
@@ -626,6 +663,28 @@ const char *mqtt_get_state_string(void) {
     }
 }
 
+// 发布单个传感器遥测数据（传感器类型 → ThingsBoard key → JSON → 异步入队）
+bool mqtt_publish_sensor_telemetry(sensor_type_t type, float value) {
+    if (!mqtt_is_connected()) return false;
+
+    const char *key = NULL;
+    switch (type) {
+        case SENSOR_TEMPERATURE:      key = "temperature"; break;
+        case SENSOR_HUMIDITY:         key = "humidity"; break;
+        case SENSOR_LIGHT:            key = "light_intensity"; break;
+        case SENSOR_DISSOLVED_OXYGEN: key = "dissolved_oxygen"; break;
+        case SENSOR_PH:               key = "ph"; break;
+        case SENSOR_TURBIDITY:        key = "turbidity"; break;
+        default: return false;
+    }
+
+    char json[128];
+    snprintf(json, sizeof(json), "{\"%s\":%.1f}", key, (double)value);
+
+    return publish_enqueue(g_mqtt_ctx.config.telemetry_topic,
+                           json, (int)strlen(json), 1, 0);
+}
+
 // 清理MQTT资源
 void mqtt_cleanup(void) {
     mqtt_stop_connection();
@@ -642,10 +701,39 @@ bool mqtt_load_config_from_file(void) {
     return true;
 }
 
-// 强制重连
+// 强制重连（处理 Paho 内部断线后的快速清理路径）
 void mqtt_reconnect_now(void) {
-    printf("强制MQTT重连\n");
-    mqtt_stop_connection();
-    // mqtt_stop_connection 已等待连接线程结束，无需额外 sleep
+    printf("强制MQTT重连 (conn_lost=%d)\n", g_mqtt_ctx.conn_lost);
+
+    if (g_mqtt_ctx.conn_lost) {
+        // Paho 内部已判定断线 → 跳过 MQTTClient_disconnect，只清理和重建
+        g_mqtt_ctx.conn_lost = false;
+
+        // 停止发布线程
+        publish_worker_stop();
+
+        // 等待旧连接线程结束（如果有的话）
+        pthread_mutex_lock(&g_mqtt_ctx.mutex);
+        pthread_t ct = g_mqtt_ctx.connect_thread;
+        g_mqtt_ctx.connect_thread = 0;
+        pthread_mutex_unlock(&g_mqtt_ctx.mutex);
+        if (ct != 0) {
+            pthread_join(ct, NULL);
+        }
+
+        // 直接销毁旧 client（不调 disconnect，因为已经断了）
+        pthread_mutex_lock(&g_mqtt_ctx.mutex);
+        if (g_mqtt_ctx.client) {
+            MQTTClient_destroy(&g_mqtt_ctx.client);
+            g_mqtt_ctx.client = NULL;
+        }
+        g_mqtt_ctx.state = MQTT_STATE_DISCONNECTED;
+        g_mqtt_ctx.running = false;
+        pthread_mutex_unlock(&g_mqtt_ctx.mutex);
+    } else {
+        // 正常路径：完整停止再重连
+        mqtt_stop_connection();
+    }
+
     mqtt_start_connection();
 }

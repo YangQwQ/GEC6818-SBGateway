@@ -97,18 +97,6 @@ void device_set_value(sensor_type_t deviceType, int32_t value1, int32_t value2, 
     lv_obj_t *label = ui_comp_get_child(kv, UI_COMP_SENSORKV_VALUELABEL);
     if (bar) {
       lv_bar_set_value(bar, value1, LV_ANIM_ON);
-      // 按比例着色（低值绿色 → 高值红色）
-      int32_t min = lv_bar_get_min_value(bar);
-      int32_t max = lv_bar_get_max_value(bar);
-      int32_t range = max - min;
-      if (range > 0) {
-        int32_t percent = (value1 - min) * 100 / range;
-        if (percent < 0) percent = 0;
-        if (percent > 100) percent = 100;
-        uint16_t h = (uint16_t)(120 - (percent * 120 / 100));
-        lv_color_t color = lv_color_hsv_to_rgb(h, 100, 75);
-        lv_obj_set_style_bg_color(bar, color, LV_PART_INDICATOR);
-      }
     }
     if (label) {
       char buf[32];
@@ -281,20 +269,6 @@ static void bar_value_observer_cb(lv_observer_t *observer, lv_subject_t *subject
   lv_obj_t *bar = lv_observer_get_target(observer);
   int32_t new_value = lv_subject_get_int(subject);
   lv_bar_set_value(bar, new_value, LV_ANIM_ON);
-
-  int32_t min = lv_bar_get_min_value(bar);
-  int32_t max = lv_bar_get_max_value(bar);
-  int32_t range = max - min;
-
-  if (range > 0) {
-    int32_t percent = (new_value - min) * 100 / range;
-    if (percent < 0) percent = 0;
-    if (percent > 100) percent = 100;
-    // 绿色(120°) → 红色(0°)，低值绿色，高值红色
-    uint16_t h = (uint16_t)(120 - (percent * 120 / 100));
-    lv_color_t color = lv_color_hsv_to_rgb(h, 100, 75);
-    lv_obj_set_style_bg_color(bar, color, LV_PART_INDICATOR);
-  }
 }
 
 lv_observer_t *lv_bar_bind_value(lv_obj_t *bar, lv_subject_t *subject) {

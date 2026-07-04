@@ -3,6 +3,7 @@
 #define SENSOR_DATA_MANAGER_H
 #include "ui_global.h"
 #include "sqlite3/sqlite3.h"
+#include "config_manager.h"
 
 #define MAX_SENSORS 6
 #define DATA_POINTS_PER_DAY 25
@@ -29,11 +30,11 @@ typedef struct {
 extern sensor_history_t sensors[MAX_SENSORS];
 
 // 核心 API
-int  sensor_data_init(const char *db_path);
+int  sensor_data_init(const char *db_path, config_manager_t *cfg);
 void sensor_data_cleanup(void);
-void update_sensor_data(sensor_type_t type, float v1, float v2, float v3);
+void update_sensor_data(sensor_type_t type, float v1, float v2, float v3, bool from_rest);
 void update_sensor_data_at_time(sensor_type_t type, float v1, float v2, float v3,
-                                 const char *date_str, int hour);
+                                 const char *date_str, int hour, bool from_rest);
 void get_chart_data_for_date(const char *date, sensor_type_t type,
                              float *v1, float *v2, float *v3);
 void fill_invalid_values(float *data, int size);

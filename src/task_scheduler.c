@@ -25,9 +25,18 @@ static cs_msg_t g_cs_msgs[MSG_QUEUE_MAX];
 static lv_timer_t *g_sched_timer = NULL;
 static int g_sched_tick = 0;
 
-// MQTT 重试
-#define MQTT_RETRY_SEC 30
+// MQTT 重试（起始 5s，逐步递增到最多 60s）
+#define MQTT_RETRY_MIN  5
+#define MQTT_RETRY_MAX 60
 static int g_mqtt_retry_countdown = 0;
+static int g_mqtt_retry_interval = MQTT_RETRY_MIN;
+
+// 重置重试计数器，触发下一次 tick 立即重连
+void scheduler_trigger_mqtt_reconnect(void) {
+    g_mqtt_retry_countdown = 1;  // 下个 tick 就触发重连
+    g_mqtt_retry_interval = MQTT_RETRY_MIN;
+    printf("[调度器] MQTT 重连已触发（下一个 tick）\n");
+}
 
 // ─── 消息管理 ───
 void cs_show_save_msg(const char *msg) {
@@ -160,7 +169,8 @@ static void scheduler_tick(lv_timer_t *timer) {
         if (cur != last_mqtt) {
             printf("MQTT状态变化: %s\n", mqtt_get_state_string());
             if (cur == MQTT_STATE_CONNECTED) {
-                g_mqtt_retry_countdown = 0;  // 重置重试倒计时
+                g_mqtt_retry_countdown = 0;     // 连接成功，停止重试
+                g_mqtt_retry_interval = MQTT_RETRY_MIN;  // 重置重试间隔
                 static bool initial_sent = false;
                 if (!initial_sent) {
                     initial_sent = true;
@@ -169,8 +179,12 @@ static void scheduler_tick(lv_timer_t *timer) {
                 }
                 add_log("MQTT: %s\n", mqtt_get_state_string());
             } else if (cur == MQTT_STATE_ERROR || cur == MQTT_STATE_DISCONNECTED) {
-                if (g_mqtt_retry_countdown <= 0)
-                    g_mqtt_retry_countdown = MQTT_RETRY_SEC;
+                if (g_mqtt_retry_countdown <= 0) {
+                    g_mqtt_retry_countdown = g_mqtt_retry_interval;
+                    // 指数退避：下次重试间隔翻倍（上限 60s）
+                    if (g_mqtt_retry_interval < MQTT_RETRY_MAX)
+                        g_mqtt_retry_interval *= 2;
+                }
                 add_log("MQTT: %s\n", mqtt_get_state_string());
             } else {
                 add_log("MQTT: %s\n", mqtt_get_state_string());
@@ -183,7 +197,7 @@ static void scheduler_tick(lv_timer_t *timer) {
             if (g_mqtt_retry_countdown > 0) {
                 g_mqtt_retry_countdown--;
                 if (g_mqtt_retry_countdown <= 0) {
-                    printf("MQTT: 尝试重连...\n");
+                    printf("MQTT: 尝试重连 (间隔=%ds)...\n", g_mqtt_retry_interval);
                     mqtt_reconnect_now();
                 }
             }

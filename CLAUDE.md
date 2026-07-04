@@ -66,8 +66,9 @@ lv_init() → lv_io_init() → 加载字体 → ui_init() → ex_custom_style()
 | 模块 | 文件 | 职责 |
 |------|------|------|
 | **UI** | `ui/` | SquareLine Studio v1.4.2 生成的 LVGL 界面代码 |
-| **MQTT 管理** | `src/mqtt_manager.c/h` | 封装 Eclipse Paho MQTT 客户端，异步后台连接，异步发布队列（后台线程 + 链表队列），发布/订阅 ThingsBoard |
+| **MQTT 管理** | `src/mqtt_manager.c/h` | Paho MQTT 客户端封装，异步后台连接，conn_lost/stopping 双标志可靠重连，异步发布队列（mutex+cond 链表），设备级主题 |
 | **RPC 队列** | `src/rpc_queue_manager.c/h` | 线程安全的 RPC 命令队列，承接 ThingsBoard 下发的开关控制指令。含内部开关状态跟踪 |
+| **任务调度** | `src/task_scheduler.c/h` | 全局秒级调度器：MQTT 重试倒计时（5s 起指数退避至 60s）+ 立即重连触发 + 设置页连接状态显示 + 消息队列倒计时 |
 | **设备管理** | `src/device_manager.c/h` | 传感器设备管理，SensorKV 组件更新（手动进度条+标签+着色），面板可见性控制，`device_refresh_panels_from_db()` 统一从本地 DB 刷新面板 |
 | **设备注册表** | `src/device_registry.c/h` | 统一设备注册表，管理全部 14 个设备（6 传感器 + 7 开关 + 1 摄像头），提供 JSON 查询接口 |
 | **AI Agent** | `src/ai_agent.c/h` | OpenAI 兼容 API 客户端，对话历史管理，function calling 循环，选项解析 |
@@ -205,7 +206,7 @@ REST API 每次只查询 GateWay 一个设备，一次响应中包含全部 6 �
 | `feat_bt` | `ui_FetchBTSwitch` | 蓝牙串口数据收发（控制 `ble_controller_init()` 是否启动） |
 | `feat_rest` | `ui_FetchRestSwitch` | REST API 定时获取传感器数据（控制 `tb_rest_start_thread()` 是否启动） |
 | `feat_rpc` | `ui_FetchRPCSwitch` | 远程控制——MainPage Tab4（控制）标签页可见性 + 开关属性 MQTT 同步 |
-| `feat_upload` | `ui_FetchUploadSwitch` | MQTT 直接上传传感器数据（预留，未实现） |
+| `feat_upload` | `ui_FetchUploadSwitch` | MQTT 直接上传传感器数据（已实现，非 REST 来源数据更新时触发） |
 | `feat_agent` | `ui_FetchAgentSwitch` | AI 功能——MainPage Tab3（分析）标签页可见性 |
 
 功能开关在 `LoginConfirmBtnClick()` 登录成功后通过 `load_feature_toggles()` 加载并设置 UI switch 状态，同时调用 `apply_feature_toggles()` 控制标签页可见性。保存配置时通过 `save_feature_toggles()` 写入并根据开关状态启停对应模块（如 REST API 的 `tb_rest_start_thread()` / `tb_rest_stop_thread()`）。
@@ -301,6 +302,9 @@ AI 回复末尾必须包含选项 JSON 块：
 - **cJSON**: 用于 JSON 解析/构建（tb_rest_api.c、rpc_queue_manager.c、ai_agent.c、ai_tools.c）
 - **MQTT 库**: Eclipse Paho MQTT C 客户端位于 `lib/MQTT/` 目录，非子模块，直接源码编译。使用同步 API + 后台连接线程。
 - **MQTT 认证**: 使用设备 Token 认证（Token 作为 MQTT username，密码留空）。使用 Device 级 MQTT 主题 (`v1/devices/me/...`)，配置键为 `mqtt_gateway_token`
+- **MQTT 连接管理**: `mqtt_context_t` 中含 `conn_lost`（Paho 内部判定断线）和 `stopping`（主动停止）标志。`mqtt_reconnect_now()` 检测 `conn_lost=true` 时跳过 `MQTTClient_disconnect`（已断线，调了会卡死），直接销毁重建。`mqtt_start_connection()` 创建新连接前自动清理残留旧 client 对象。重试间隔 5s 起，指数退避至 60s 上限。`save_feature_toggles()` 中 RPC/Upload 开关从关→开时触发 `scheduler_trigger_mqtt_reconnect()` 立即重连。
+- **MQTT 客户端 ID**: 默认 `GW_<PID>`，手动配置时追加 `_<PID>` 后缀，避免多实例冲突。Python 模拟器不连 MQTT，走 HTTP REST API。
+- **外部设备数据上传**: Python 模拟器 (`tools/simulate_sensors.py`) 使用裸 socket + SSL 实现 HTTP POST 到 `/api/v1/{token}/telemetry`。ESP8266 等设备照此模式用 `WiFiClientSecure` + `client.print()` 实现，脚本顶部有完整 Arduino 参考代码。
 - **MQTT 连接**: 异步后台线程连接，连接回调由主线程 `monitor_mqtt_connection` 定时器安全触发。程序与模拟器共用 GateWay token（不同 Client ID），不冲突
 - **FreeType**: 交叉编译好的库位于 `prebuilt/freetype/`，开发板需部署 `libfreetype.so.6` 到 `/lib/`
 - **FFmpeg**: ARM 静态库位于 `prebuilt/ffmpeg/lib/`，头文件位于 `prebuilt/ffmpeg/include/`。编译标志 `-I./prebuilt/ffmpeg/include -D__STDC_CONSTANT_MACROS`，链接标志 `-lavcodec -lavformat -lavutil -lswscale -lswresample`（`--start-group` 包裹）。启用解码器：h264/hevc/mpeg4/mpeg2video/mpeg1video/mjpeg/aac/mp3/ac3/flac/pcm_s16le

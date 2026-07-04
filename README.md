@@ -22,6 +22,7 @@ SBGateway/
 │   ├── config_manager.c/h     # 配置管理：SQLite key-value 存储
 │   ├── sensor_data_manager.c/h# 传感器数据：SQLite 历史存储 + 插值
 │   ├── sync_time.c/h          # NTP 时间同步（SNTP 协议）
+│   ├── task_scheduler.c/h     # 全局秒级调度器：MQTT 重连 + 状态显示
 │   ├── ui_queue_manager.c/h   # UI 更新队列：后台线程 → LVGL 主线程
 │   ├── ui_global.h            # 全局类型定义与跨模块声明
 │   └── lv_conf.h              # LVGL 配置（32bpp, 1024x600, FreeType）
@@ -60,7 +61,8 @@ SBGateway/
 │
 └── tools/
     ├── video_deploy_note.md   # FFmpeg/ALSA 交叉编译与部署说明
-    ├── simulate_sensors.py    # ThingsBoard 传感器数据模拟器
+    ├── simulate_sensors.py    # ThingsBoard 传感器数据模拟器（HTTP REST API）
+    ├── test_dual_connection.py # MQTT 双连接诊断工具
     └── setup_arm_ssh.sh       # SSH 免密连接一键配置
 ```
 
@@ -231,11 +233,11 @@ ffmpeg -i input.mp4 \
 
 ### ThingsBoard Cloud 配置
 
-系统只需在 ThingsBoard Cloud 中创建**一个网关设备 `GateWay`**。C 程序和模拟器共用此设备的访问令牌（MQTT 使用不同 Client ID 区分，不会冲突）。
+系统在 ThingsBoard Cloud 中需要**一个网关设备 `GateWay`**。C 程序通过 MQTT 连接 GateWay（接收 RPC 指令 + 上传开关属性），外部数据源通过 HTTP REST API 写入遥测数据（不会和 MQTT 连接冲突）。
 
+- **C 程序 MQTT**：独占 GateWay 的 MQTT 连接，上报开关属性 + 接收 RPC 指令（Client ID 自动附加 PID 确保唯一）
 - **REST API**：JWT 登录后拉取传感器遥测数据
-- **Python 模拟器**：通过 MQTT 直接上报传感器数据到 GateWay（Client ID: `sim_GateWay_<random>`）
-- **C 程序 MQTT**：上报开关属性 + 接收 RPC 指令（Client ID: 可配置，默认 `GateWay1`）
+- **Python 模拟器 / 外部设备**：通过 HTTP POST 写入数据（不占 MQTT 连接，零冲突）
 
 #### 步骤 1：创建网关设备
 
@@ -275,7 +277,7 @@ ffmpeg -i input.mp4 \
 | 蓝牙 | 蓝牙串口遥控器 |
 | REST API | ThingsBoard 定时数据获取 |
 | 远程控制 | MainPage 控制标签页 + 开关属性 MQTT 同步 |
-| 数据上传 | MQTT 传感器数据上传（预留） |
+| 数据上传 | MQTT 传感器数据上传（蓝牙/串口/调试页面来源的数据即时上传） |
 | AI功能 | AI 分析标签页 |
 
 点击底部**"保存配置"按钮**自动检测变更并保存，同时对变更的配置项执行连接测试，结果输出到右侧日志区域。
@@ -283,11 +285,12 @@ ffmpeg -i input.mp4 \
 #### 步骤 3：启动传感器模拟器
 
 ```bash
-uv add paho-mqtt
-uv run python tools/simulate_sensors.py
+python tools/simulate_sensors.py
 ```
 
-模拟器使用 GateWay 设备的访问令牌（`GATEWAY_TOKEN`），以独立 MQTT Client ID 上报遥测数据。C 程序用 REST API 定期拉取这些数据写入本地数据库。按 `Ctrl+C` 停止。
+模拟器使用裸 socket + SSL 发送 HTTP POST 请求到 `https://thingsboard.cloud/api/v1/{GATEWAY_TOKEN}/telemetry`，不走 MQTT，不影响 C 程序的 GateWay 连接。C 程序用 REST API 定期拉取这些数据写入本地数据库。按 `Ctrl+C` 停止。
+
+脚本顶部包含完整的 **ESP8266/Arduino 参考代码**，用 `WiFiClientSecure` 实现同样的功能。
 
 ### 蓝牙遥控器
 

@@ -282,10 +282,10 @@ static void process_and_update_sensor_data(sensor_type_t sensor_type, sensor_tel
         char date_str[11];
         strftime(date_str, sizeof(date_str), "%Y-%m-%d", tm_info);
         int hour_slot = get_data_index_by_hour(tm_info->tm_hour);
-        update_sensor_data_at_time(sensor_type, v1, -1.0f, -1.0f, date_str, hour_slot);
+        update_sensor_data_at_time(sensor_type, v1, -1.0f, -1.0f, date_str, hour_slot, true);
     } else {
         // 无时间戳时回退到当前时间
-        update_sensor_data(sensor_type, v1, -1.0f, -1.0f);
+        update_sensor_data(sensor_type, v1, -1.0f, -1.0f, true);
     }
 
     // 面板刷新由 worker 线程批量处理完所有传感器后统一调用
@@ -715,7 +715,7 @@ bool tb_rest_fetch_historical_data(sensor_type_t sensor_type, const char *date_s
             int hour_slot = get_data_index_by_hour(tm_info->tm_hour);
 
             update_sensor_data_at_time(sensor_type, value, -1.0f, -1.0f,
-                                       pt_date, hour_slot);
+                                       pt_date, hour_slot, true);
             count++;
         }
     }

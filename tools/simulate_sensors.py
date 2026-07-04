@@ -1,19 +1,81 @@
 #!/usr/bin/env python3
 """
-SBGateway 传感器数据模拟器
-通过 MQTT 网关协议向 ThingsBoard Cloud 周期性上传模拟的传感器数据。
+SBGateway 传感器数据模拟器 — HTTP REST API 版（裸 socket 实现）
+
+用 HTTP POST 直接把遥测数据写入 GateWay 设备，不需要 MQTT 连接，
+不会和 C 程序的 MQTT 连接冲突。
 
 用法:
-    uv run --with paho-mqtt tools/simulate_sensors.py
+    uv run python tools/simulate_sensors.py
 
-    或安装依赖后直接运行:
-    uv add paho-mqtt && uv run python tools/simulate_sensors.py
+=== ESP8266 / Arduino 参考 ===
 
-数据特征:
-    - 温度/湿度/光照/溶解氧/pH 均以 24 小时正弦波为基础（模拟昼夜周期）
-    - 温度与湿度/溶解氧负相关（自然规律）
-    - 浊度相对稳定，偶有随机尖峰
-    - 加小幅高斯噪声，模拟真实传感器波动
+本脚本的 HTTP 上传用裸 socket + SSL 实现，和 ESP8266 的写法一一对应：
+
+    import socket, ssl
+
+    # 1. TCP 连接                      →  WiFiClientSecure.connect(host, port)
+    sock = socket.create_connection((host, 443))
+    ctx = ssl.create_default_context()
+    ssl_sock = ctx.wrap_socket(sock, server_hostname=host)
+
+    # 2. 发送 HTTP 请求               →  WiFiClientSecure.print(...)
+    body = '{"temperature":25.5,"humidity":65}'
+    request = (
+        f"POST /api/v1/{token}/telemetry HTTP/1.1\\r\\n"
+        f"Host: {host}\\r\\n"
+        f"Content-Type: application/json\\r\\n"
+        f"Content-Length: {len(body)}\\r\\n"
+        f"Connection: close\\r\\n"
+        f"\\r\\n"
+        f"{body}"
+    )
+    ssl_sock.sendall(request.encode())
+
+    # 3. 读取响应                     →  WiFiClientSecure.readString()
+    response = ssl_sock.recv(4096)
+    # 检查 "200 OK"
+
+    # 4. 断开                         →  WiFiClientSecure.stop()
+    ssl_sock.close()
+
+ESP8266 完整示例（Arduino IDE，需要 WiFiClientSecure + 指纹/证书校验）：
+
+    #include <ESP8266WiFi.h>
+    #include <WiFiClientSecure.h>
+
+    const char* host = "thingsboard.cloud";
+    const char* token = "yang125890abc";
+    const char* fingerprint = "xx:xx:xx:...";  // SHA1 of thingsboard.cloud cert
+
+    void upload(float temp, float hum) {
+        WiFiClientSecure client;
+        client.setFingerprint(fingerprint);     // 或用 client.setInsecure();
+        if (!client.connect(host, 443)) return;
+
+        String body = "{\\"temperature\\":" + String(temp, 1)
+                    + ",\\"humidity\\":" + String(hum, 1) + "}";
+        String req = "POST /api/v1/" + String(token) + "/telemetry HTTP/1.1\\r\\n"
+                     "Host: " + String(host) + "\\r\\n"
+                     "Content-Type: application/json\\r\\n"
+                     "Content-Length: " + String(body.length()) + "\\r\\n"
+                     "Connection: close\\r\\n"
+                     "\\r\\n" + body;
+        client.print(req);
+
+        while (client.connected()) {
+            String line = client.readStringUntil('\\n');
+            if (line.startsWith("HTTP/")) {
+                // line 包含 "200 OK" 则成功
+            }
+        }
+        client.stop();
+    }
+
+注意:
+    - ThingsBoard Cloud 强制 HTTPS，ESP8266 必须用 WiFiClientSecure
+    - 可以用 setInsecure() 跳过证书验证（开发用），生产环境建议用指纹校验
+    - 如果用的是自部署 ThingsBoard 且开了 HTTP，把端口改成 80、去掉 TLS 即可
 """
 
 import json
@@ -21,43 +83,35 @@ import math
 import random
 import time
 import sys
+import socket
+import ssl
 
 # ======================== 配置 ========================
-THINGSBOARD_HOST = "mqtt.thingsboard.cloud"
-THINGSBOARD_PORT = 1883
-GATEWAY_TOKEN   = "yang125890abc"   # 网关访问令牌
-GATEWAY_NAME    = "GateWay"
+THINGSBOARD_HOST = "thingsboard.cloud"
+THINGSBOARD_PORT = 443          # HTTPS
 
-# 遥测上报间隔（秒）
+# GateWay 设备 token — 用于 HTTP API 认证
+GATEWAY_TOKEN = "yang125890abc"
+
+# HTTP 遥测端点: POST /api/v1/{token}/telemetry
+TELEMETRY_PATH = f"/api/v1/{GATEWAY_TOKEN}/telemetry"
+
+# 上报间隔（秒）
 PUBLISH_INTERVAL = 10
-
-# ThingsBoard MQTT 主题（直接发到网关设备自身，不建子设备）
-TOPIC_TELEMETRY  = "v1/devices/me/telemetry"
 
 # 各传感器值范围 (min, max)
 RANGES = {
-    "temperature":       (0,   50),   # °C
-    "humidity":          (20,  90),   # %
-    "light_intensity":   (0,  100),   # lux
-    "dissolved_oxygen":  (0,   50),   # mg/L
-    "ph":                (0,   14),   # pH
-    "turbidity":         (0, 1000),   # NTU
-}
-
-# 6 个子设备 → 各自上报的遥测键
-DEVICE_TELEMETRY = {
-    "Sensor1":  ["temperature"],
-    "Sensor2":  ["humidity"],
-    "Sensor3":  ["light_intensity"],
-    "Sensor4":  ["dissolved_oxygen"],
-    "Sensor5":  ["ph"],
-    "Sensor6":  ["turbidity"],
+    "temperature":       (0,   50),
+    "humidity":          (20,  90),
+    "light_intensity":   (0,  100),
+    "dissolved_oxygen":  (0,   50),
+    "ph":                (0,   14),
+    "turbidity":         (0, 1000),
 }
 
 # ======================== 仿真模型 ========================
 
 def _base_sine(hour: float, phase_hours: float, lo: float, hi: float) -> float:
-    """以 24 小时为周期的正弦波基值：phase_hours 为峰值时刻，lo/hi 为谷/峰值"""
     mid = (lo + hi) / 2.0
     amp = (hi - lo) / 2.0
     return mid + amp * math.sin(2 * math.pi * (hour - phase_hours + 6) / 24.0)
@@ -68,34 +122,25 @@ def _clamp(v: float, lo: float, hi: float) -> float:
 
 
 class DriftingSensor:
-    """带惯性的传感器模拟器：当前值以一定速率向目标基线漂移，叠加随机噪声。
-       这样每次采样值都在前值基础上小幅变化，不会跳变，也不会每天相同。"""
-
     def __init__(self, name: str, default_value: float, drift_rate: float,
                  noise_std: float, key: str):
         self.name = name
-        self.value = default_value      # 当前值（跨调用保持）
-        self.drift_rate = drift_rate    # 每步向目标靠拢的比例 (0~1, 越小越平滑)
-        self.noise_std = noise_std      # 随机噪声标准差
-        self.key = key                  # RANGES 中的键
-        self.day_offset = 0.0           # 每日基线偏移（模拟天气变化），每天更新
+        self.value = default_value
+        self.drift_rate = drift_rate
+        self.noise_std = noise_std
+        self.key = key
+        self.day_offset = 0.0
 
     def _target(self, hour: float) -> float:
-        """子类重写：返回当前时刻的目标基线值"""
         raise NotImplementedError
 
     def _maybe_update_day_offset(self, hour: float):
-        """每天凌晨重置当日基线偏移"""
-        pass  # 子类可选实现
+        pass
 
     def tick(self, hour: float, **deps) -> float:
-        """推进一步，返回新值。deps 为依赖的其他传感器当前值。"""
         target = self._target(hour, **deps)
-        # 向目标漂移
         self.value += (target - self.value) * self.drift_rate
-        # 随机噪声
         self.value += random.gauss(0, self.noise_std)
-        # 钳位
         lo, hi = RANGES[self.key]
         self.value = _clamp(self.value, lo, hi)
         return self.value
@@ -111,7 +156,7 @@ class TemperatureSensor(DriftingSensor):
 
     def _maybe_update_day_offset(self, hour: float):
         if hour < 0.2:
-            self.day_offset = random.gauss(0, 1.5)  # 每天温差 ±3°C
+            self.day_offset = random.gauss(0, 1.5)
 
 
 class HumiditySensor(DriftingSensor):
@@ -121,7 +166,6 @@ class HumiditySensor(DriftingSensor):
 
     def _target(self, hour: float, **deps) -> float:
         base = _base_sine(hour, phase_hours=4, lo=58.0, hi=84.0)
-        # 与温度负相关
         temp = deps.get("temperature", 25.0)
         base -= (temp - 25.0) * 1.3
         return base + self.day_offset
@@ -139,13 +183,13 @@ class LightSensor(DriftingSensor):
     def _target(self, hour: float, **deps) -> float:
         if 6 <= hour <= 18:
             val = _base_sine(hour, phase_hours=12, lo=3.0, hi=90.0)
-            return val + self.day_offset    # day_offset 模拟云量（阴晴变化）
+            return val + self.day_offset
         else:
             return random.gauss(0, 0.3)
 
     def _maybe_update_day_offset(self, hour: float):
         if hour < 0.2:
-            self.day_offset = random.gauss(0, 5.0)  # 正=晴天偏亮, 负=阴天偏暗
+            self.day_offset = random.gauss(0, 5.0)
 
 
 class DOSensor(DriftingSensor):
@@ -185,14 +229,12 @@ class TurbiditySensor(DriftingSensor):
         self._spike_timer = 0
 
     def _target(self, hour: float, **deps) -> float:
-        return 30.0  # 长期均值
+        return 30.0
 
     def tick(self, hour: float, **deps) -> float:
-        # 先调用基类漂移
         self.value += (self._target(hour) - self.value) * self.drift_rate
         self.value += random.gauss(0, self.noise_std)
 
-        # 偶尔的浊度尖峰（~3% 概率，持续 1-4 步）
         if self._spike_timer > 0:
             self.value += random.uniform(8, 20)
             self._spike_timer -= 1
@@ -204,42 +246,81 @@ class TurbiditySensor(DriftingSensor):
         return self.value
 
 
-# ======================== MQTT ========================
-try:
-    import paho.mqtt.client as mqtt
-except ImportError:
-    print("错误: 需要 paho-mqtt 库。请运行:")
-    print("  uv add paho-mqtt")
-    print("  uv run python tools/simulate_sensors.py")
-    sys.exit(1)
+# ======================== HTTP 上传（裸 socket + SSL）========================
+# 用最底层的方式写 HTTP，和 ESP8266 WiFiClientSecure 的写法一一对应，
+# 方便作为写嵌入式代码时的参考。
+
+def post_telemetry(values: dict) -> bool:
+    """
+    对应的 ESP8266 伪代码:
+        client.connect(host, 443)
+        client.print(build_request(json_body))
+        response = client.readString()
+        client.stop()
+    """
+    body = json.dumps(values)
+
+    # ── 构造 HTTP/1.1 请求 ──
+    # 注意: 每行以 \\r\\n 结尾，头部结束用空行 \\r\\n\\r\\n
+    request = (
+        f"POST {TELEMETRY_PATH} HTTP/1.1\r\n"
+        f"Host: {THINGSBOARD_HOST}\r\n"
+        f"Content-Type: application/json\r\n"
+        f"Content-Length: {len(body)}\r\n"
+        f"Connection: close\r\n"
+        f"\r\n"
+        f"{body}"
+    )
+
+    sock = None
+    ssl_sock = None
+    try:
+        # ── 1. TCP 三次握手 ──
+        sock = socket.create_connection((THINGSBOARD_HOST, THINGSBOARD_PORT), timeout=10)
+
+        # ── 2. TLS 握手（ESP8266: WiFiClientSecure 自动完成）──
+        ctx = ssl.create_default_context()
+        ssl_sock = ctx.wrap_socket(sock, server_hostname=THINGSBOARD_HOST)
+
+        # ── 3. 发送 HTTP 请求 ──
+        ssl_sock.sendall(request.encode("utf-8"))
+
+        # ── 4. 读取响应 ──
+        response = b""
+        while True:
+            chunk = ssl_sock.recv(4096)
+            if not chunk:
+                break
+            response += chunk
+
+        # 检查 HTTP 状态行 "HTTP/1.1 200 OK"
+        return response.startswith(b"HTTP/1.1 200")
+
+    except socket.timeout:
+        print("[HTTP] 上传失败: 连接超时")
+        return False
+    except (socket.error, ssl.SSLError, OSError) as e:
+        print(f"[HTTP] 上传失败: {e}")
+        return False
+    finally:
+        if ssl_sock:
+            ssl_sock.close()
+        elif sock:
+            sock.close()
 
 
-def on_connect(client, userdata, flags, rc):
-    if rc == 0:
-        print(f"[MQTT] 已连接到 {THINGSBOARD_HOST}:{THINGSBOARD_PORT}")
-    else:
-        print(f"[MQTT] 连接失败, rc={rc}")
-
-
-def on_publish(client, userdata, mid):
-    pass  # 静默
-
+# ======================== 主流程 ========================
 
 def main():
-    print(f"=== SBGateway 传感器模拟器 ===")
-    print(f"ThingsBoard: {THINGSBOARD_HOST}:{THINGSBOARD_PORT}")
-    print(f"网关: {GATEWAY_NAME}  |  上报间隔: {PUBLISH_INTERVAL}s")
+    print(f"=== SBGateway 传感器模拟器 (裸 socket HTTP) ===")
+    print(f"ThingsBoard: {THINGSBOARD_HOST}:{THINGSBOARD_PORT} (HTTPS)")
+    print(f"目标设备: GateWay")
+    print(f"上报间隔: {PUBLISH_INTERVAL}s")
+    print(f"方式: socket + SSL → POST {TELEMETRY_PATH}")
+    print(f"注意: 不走 MQTT，不占用 GateWay 连接，C 程序可正常接收 RPC")
     print(f"按 Ctrl+C 停止\n")
 
-    client = mqtt.Client(client_id=f"sim_{GATEWAY_NAME}_{random.randint(1000,9999)}")
-    client.username_pw_set(GATEWAY_TOKEN, password="")
-    client.on_connect = on_connect
-    client.on_publish = on_publish
-
-    client.connect(THINGSBOARD_HOST, THINGSBOARD_PORT, keepalive=60)
-    client.loop_start()
-
-    # ---- 初始化传感器模型 ----
+    # 初始化传感器模型
     sensors = [
         TemperatureSensor(),
         HumiditySensor(),
@@ -250,71 +331,62 @@ def main():
     ]
 
     last_day = -1
-
-    # 发送网关上线通知
-    print(f"[INFO] 使用设备 token 直接上报遥测到 {GATEWAY_NAME}")
-
     first_payload = True
+
     try:
         while True:
             now_ts = int(time.time() * 1000)
             now_struct = time.localtime()
             hour = now_struct.tm_hour + now_struct.tm_min / 60.0
 
-            # 每天更新一次基线偏移
             if now_struct.tm_mday != last_day:
                 last_day = now_struct.tm_mday
                 for s in sensors:
                     s._maybe_update_day_offset(hour)
 
-            # 逐个推进（温度先算，后续传感器可用温度值）
             temp = sensors[0].tick(hour)
-            hum  = sensors[1].tick(hour, temperature=temp)
+            hum = sensors[1].tick(hour, temperature=temp)
             light = sensors[2].tick(hour)
             doxygen = sensors[3].tick(hour, temperature=temp)
             ph = sensors[4].tick(hour)
             turb = sensors[5].tick(hour)
 
-            # 按各自精度取整
-            temp_d    = round(temp, 1)
-            hum_d     = round(hum, 1)
-            light_d   = int(round(light))
+            temp_d = round(temp, 1)
+            hum_d = round(hum, 1)
+            light_d = int(round(light))
             doxygen_d = round(doxygen, 2)
-            ph_d      = round(ph, 2)
-            turb_d    = round(turb, 1)
+            ph_d = round(ph, 2)
+            turb_d = round(turb, 1)
 
-            # 所有传感器数据直接存在网关设备自身（不建子设备，节省免费额度）
-            payload = {
+            # 带时间戳的遥测数据
+            values = {
                 "ts": now_ts,
                 "values": {
-                    "temperature":       temp_d,
-                    "humidity":          hum_d,
-                    "light_intensity":   light_d,
-                    "dissolved_oxygen":  doxygen_d,
-                    "ph":                ph_d,
-                    "turbidity":         turb_d,
+                    "temperature": temp_d,
+                    "humidity": hum_d,
+                    "light_intensity": light_d,
+                    "dissolved_oxygen": doxygen_d,
+                    "ph": ph_d,
+                    "turbidity": turb_d,
                 }
             }
 
-            payload_str = json.dumps(payload)
-            client.publish(TOPIC_TELEMETRY, payload_str, qos=1)
+            ok = post_telemetry(values)
 
-            # 首次发送时打印原始 JSON 以便排查格式问题
             if first_payload:
-                print(f"[DEBUG] 遥测 JSON (首次):\n{payload_str[:500]}")
+                print(f"[DEBUG] 遥测 JSON (首次):\n{json.dumps(values)[:500]}")
+                print(f"[DEBUG] HTTP 状态: {'OK' if ok else 'FAIL'}")
                 first_payload = False
 
             ts_str = time.strftime("%H:%M:%S", now_struct)
-            print(f"[{ts_str}] 温度={temp_d}°C  湿度={hum_d}%  光照={light_d}lx  "
+            status = "✓" if ok else "✗"
+            print(f"[{ts_str}] {status} 温度={temp_d}°C  湿度={hum_d}%  光照={light_d}lx  "
                   f"溶氧={doxygen_d}mg/L  pH={ph_d}  浊度={turb_d}NTU")
 
             time.sleep(PUBLISH_INTERVAL)
 
     except KeyboardInterrupt:
         print("\n[INFO] 停止模拟...")
-        client.loop_stop()
-        client.disconnect()
-        print("[INFO] 已断开连接")
 
 
 if __name__ == "__main__":
