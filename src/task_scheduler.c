@@ -4,6 +4,7 @@
 #include "config_manager.h"
 #include "device_manager.h"
 #include "mqtt_manager.h"
+#include "rpc_queue_manager.h"
 #include "sync_time.h"
 #include "tb_rest_api.h"
 #include "ui_global.h"
@@ -228,6 +229,9 @@ static void scheduler_tick(lv_timer_t *timer) {
             last_sync = cur;
         }
     }
+
+    // ── 开关状态延迟持久化（避免 UI 线程写 SQLite 阻塞）──
+    rpc_save_switches_if_dirty(config);
 
     // ── 消息倒计时 ──
     cs_tick_messages();

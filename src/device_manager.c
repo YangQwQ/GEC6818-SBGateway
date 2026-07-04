@@ -1,6 +1,7 @@
 // device_manager.c - 设备管理模块
 #include "device_manager.h"
 #include "mqtt_manager.h"
+#include "rpc_queue_manager.h"
 #include "sensor_data_manager.h"
 #include "ui_global.h"
 #include "../ui/components/ui_comp_sensorkv.h"
@@ -155,8 +156,13 @@ void device_time_update(void) {
       continue;
     else {
       char str[20] = {0};
-      devices[i].last_update_time += devices[i].last_update_time < 120 ? 1 : 0;
-      devices[i].last_update_time < 120 ? sprintf(str, "在线(%03d)", devices[i].last_update_time) : sprintf(str, "离线");
+      // 传感器电源关闭时显示"已关闭"
+      if (!rpc_is_sensor_powered_on(devices[i].type)) {
+        sprintf(str, "已关闭");
+      } else {
+        devices[i].last_update_time += devices[i].last_update_time < 120 ? 1 : 0;
+        devices[i].last_update_time < 120 ? sprintf(str, "在线(%03d)", devices[i].last_update_time) : sprintf(str, "离线");
+      }
       lv_label_set_text(devices[i].status, str);
     }
   }

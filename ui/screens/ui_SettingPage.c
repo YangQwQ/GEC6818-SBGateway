@@ -577,8 +577,9 @@ void ui_SettingPage_screen_init(void)
     lv_obj_set_x(ui_CfgMsgTextArea, -30);
     lv_obj_set_y(ui_CfgMsgTextArea, -20);
     lv_obj_set_align(ui_CfgMsgTextArea, LV_ALIGN_RIGHT_MID);
-    lv_obj_add_flag(ui_CfgMsgTextArea, LV_OBJ_FLAG_CHECKABLE);     /// Flags
-    lv_obj_remove_flag(ui_CfgMsgTextArea, LV_OBJ_FLAG_CLICK_FOCUSABLE);      /// Flags
+    lv_obj_remove_flag(ui_CfgMsgTextArea,
+                       LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_PRESS_LOCK | LV_OBJ_FLAG_CLICK_FOCUSABLE | LV_OBJ_FLAG_GESTURE_BUBBLE |
+                       LV_OBJ_FLAG_SNAPPABLE);     /// Flags
     lv_obj_set_style_text_color(ui_CfgMsgTextArea, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_CfgMsgTextArea, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_radius(ui_CfgMsgTextArea, 0, LV_PART_MAIN | LV_STATE_DEFAULT);

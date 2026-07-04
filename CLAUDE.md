@@ -48,7 +48,8 @@ lv_init() → lv_io_init() → 加载字体 → ui_init() → ex_custom_style()
 → http_client_global_init() → tb_rest_init() + tb_rest_start_thread() (检查 feat_rest 开关)
 → mqtt_manager_init() → ui_update_queue_init() → mqtt_start_connection()
 → device_init() → device_refresh_panels_from_db()
-→ dev_reg_init() → ai_agent_init() → video_player_init()
+→ dev_reg_init() → rpc_load_switch_states() + UI 开关同步 → 绑定开关事件
+→ ai_agent_init() → video_player_init()
 → ble_controller_init() (检查 feat_bt 开关)
 → while(1) { lv_timer_handler(); ui_update_queue_process(); check_system_resources(); }
 ```
@@ -66,10 +67,10 @@ lv_init() → lv_io_init() → 加载字体 → ui_init() → ex_custom_style()
 | 模块 | 文件 | 职责 |
 |------|------|------|
 | **UI** | `ui/` | SquareLine Studio v1.4.2 生成的 LVGL 界面代码 |
-| **MQTT 管理** | `src/mqtt_manager.c/h` | Paho MQTT 客户端封装，异步后台连接，conn_lost/stopping 双标志可靠重连，异步发布队列（mutex+cond 链表），设备级主题 |
-| **RPC 队列** | `src/rpc_queue_manager.c/h` | 线程安全的 RPC 命令队列，承接 ThingsBoard 下发的开关控制指令。含内部开关状态跟踪 |
-| **任务调度** | `src/task_scheduler.c/h` | 全局秒级调度器：MQTT 重试倒计时（5s 起指数退避至 60s）+ 立即重连触发 + 设置页连接状态显示 + 消息队列倒计时 |
-| **设备管理** | `src/device_manager.c/h` | 传感器设备管理，SensorKV 组件更新（手动进度条+标签+着色），面板可见性控制，`device_refresh_panels_from_db()` 统一从本地 DB 刷新面板 |
+| **MQTT 管理** | `src/mqtt_manager.c/h` | Paho MQTT 客户端封装，异步后台连接，conn_lost/stopping 双标志可靠重连，异步发布队列（mutex+cond 链表），设备级主题，传感器数据上传 (`mqtt_publish_sensor_telemetry`) |
+| **RPC 队列** | `src/rpc_queue_manager.c/h` | 线程安全的 RPC 命令队列，承接 ThingsBoard 下发的开关控制指令 (`setSwitch`)。内部开关状态跟踪，本地持久化（SQLite 延迟写入），传感器电源查询 |
+| **任务调度** | `src/task_scheduler.c/h` | 全局秒级调度器：MQTT 重试倒计时（5s 起指数退避至 60s）+ 立即重连触发 + 设置页连接状态显示 + 消息队列倒计时 + 开关状态延迟持久化 (`rpc_save_switches_if_dirty`) |
+| **设备管理** | `src/device_manager.c/h` | 传感器设备管理，SensorKV 组件更新（进度条+标签），面板可见性控制，`device_refresh_panels_from_db()` 统一从本地 DB 刷新面板。`device_time_update()` 中根据开关状态显示"在线/离线/已关闭" |
 | **设备注册表** | `src/device_registry.c/h` | 统一设备注册表，管理全部 14 个设备（6 传感器 + 7 开关 + 1 摄像头），提供 JSON 查询接口 |
 | **AI Agent** | `src/ai_agent.c/h` | OpenAI 兼容 API 客户端，对话历史管理，function calling 循环，选项解析 |
 | **AI 工具** | `src/ai_tools.c/h` | AI function calling 工具定义（传感器查询/历史数据/开关控制/摄像头状态/设备列表） |
@@ -100,11 +101,11 @@ LoginPage → MainPage → SettingPage
 
 - **LoginPage**: 用户名/密码登录和注册（使用 LineEdit 组件）
 - **MainPage**: 4 个 Tab 页
-  - Tab1 监测：5 组传感器面板（温度+湿度共享面板）
-  - Tab2 数据：6 张历史图表
+  - Tab1 监测：5 组传感器面板（温度+湿度共享面板）+ 6 个传感器电源开关 + 电机电源开关
+  - Tab2 数据：6 张历史图表（始终显示当天日期数据，不受 DetailPage 选择影响）
   - Tab3 分析：AI 对话界面（聊天气泡 + 动态选项按钮）
   - Tab4 控制：摄像头预览面板 + 控制按钮（History/Power/Capture）。点击视频预览区 `ui_CamVideoSourceImg` 跳转到 AlbumPage
-  - 左侧设备列表和日志
+  - 左侧设备列表和日志（设备关闭时显示"已关闭"）
 - **AlbumPage**: 视频播放页面——文件下拉选择（自动扫描 `./video/` 目录）、534x300 视频显示区 `ui_AlbumVideoSourceImg`、播放进度条、速度控制按钮（Forward 升速/Backward 降速）、播放/暂停按钮（"▶"/"||"）、音量滑块
 - **SettingPage**: `ui_CfgTabView` 4 个 Tab——MQTT 配置、REST API 配置、Agent 配置（供应商选择 + API Key）、功能开关。右侧为统一的日志输出区 `ui_CfgMsgTextArea`（需在 `ex_custom_style()` 中手动设置字体）。底部统一的"保存配置"按钮 `ui_CfgSaveBtn` 自动检测有变更的部分并执行对应连接测试，结果输出到日志区
 - **DetailPage**: 6 类传感器按年月日选择的历史数据折线图（`update_all_charts()` 同时更新 TodayChart 和 DetailChart）
@@ -292,6 +293,120 @@ AI 回复末尾必须包含选项 JSON 块：
 | `get_camera_status` | 查询摄像头状态 | device_registry |
 | `list_all_devices` | 列出所有设备 | device_registry |
 
+## ThingsBoard RPC 远程开关配置
+
+SBGateway 订阅 MQTT 主题 `v1/devices/me/rpc/request/+` 接收 ThingsBoard 下发的 RPC 指令。
+
+### RPC 协议
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| `method` | string | 固定为 `setSwitch` |
+| `params.switch` | string | 开关键名（见下方对照表） |
+| `params.value` | bool | `true`=开，`false`=关 |
+
+**JSON 格式**（ThingsBoard 实际发送的 payload）：
+
+```json
+{
+  "method": "setSwitch",
+  "params": {
+    "switch": "motor_power",
+    "value": true
+  }
+}
+```
+
+### 8 个开关键名对照表
+
+| 索引 | 键名 (`switch`) | 中文名 | 对应 UI 对象 |
+|------|----------------|--------|-------------|
+| 0 | `motor_power` | 电机电源 | `ui_MotorPowerSwitch` |
+| 1 | `camera_power` | 摄像头电源 | `ui_CamPowerBtn` (按钮) |
+| 2 | `temp_sensor_power` | 温度传感器 | `ui_TempSensorSwitch` |
+| 3 | `humidity_sensor_power` | 湿度传感器 | `ui_HumiSensorSwitch` |
+| 4 | `light_sensor_power` | 光照传感器 | `ui_LightSensorSwitch` |
+| 5 | `do_sensor_power` | 溶解氧传感器 | `ui_OxygenSensorSwitch` |
+| 6 | `ph_sensor_power` | PH传感器 | `ui_PHSensorSwitch` |
+| 7 | `turbidity_sensor_power` | 浊度传感器 | `ui_TurbiditySensorSwitch` |
+
+### ThingsBoard Dashboard 配置步骤
+
+**前提**：SBGateway 已通过 MQTT 连接 GateWay 设备，连接状态正常。
+
+**步骤 1 — 创建仪表板**：ThingsBoard → "仪表板" → 新建或打开已有仪表板 → 点击右上角铅笔图标进入编辑模式。
+
+**步骤 2 — 添加开关 Widget**：点击 "添加新的部件" → 选择 "Control widgets" 类别 → 拖入 **Switch**（或 Round Switch）到仪表板。
+
+**步骤 3 — 配置 RPC 调用**：在 Widget 配置面板中：
+
+| 配置项 | 值 | 说明 |
+|--------|-----|------|
+| **Target device** | 选择 `GateWay` | 必须选网关设备本身 |
+| **Method** | `setSwitch` | RPC 方法名，区分大小写 |
+| **Params** | 见下方 | 每行一个开关的 key |
+
+Params 格式（ThingsBoard 使用 `${attributeKey}` 语法引用 widget 的 attribute）：
+
+```
+{"switch":"motor_power","value":${value}}
+```
+
+或者用 ThingsBoard 的 key-value 部件属性方式：
+1. Widget 设置 → Advanced → "Use key-value attributes"
+2. 添加 attribute: `switch` = `motor_power`（静态值）
+3. 在 Params 中使用 `{"switch":"motor_power","value":${value}}`
+
+**推荐做法**：每个开关单独一个 Widget，params 直接写死对应 key：
+
+```
+# Widget 1 — 电机电源
+Params: {"switch":"motor_power","value":${value}}
+
+# Widget 2 — 温度传感器
+Params: {"switch":"temp_sensor_power","value":${value}}
+
+# ... 依此类推
+```
+
+**步骤 4 — 保存**：点击 "Apply" 保存 Widget 配置 → 点击仪表板右上角保存按钮。
+
+### RPC 处理流程（程序内部）
+
+```
+MQTT 订阅 v1/devices/me/rpc/request/+
+    ↓ 收到消息
+mqtt_handle_rpc_message(topic, payload)
+    ↓ 解析 JSON → method + params
+parse_json_rpc_message() → switch_key + value
+    ↓ 入队（mutex 保护）
+enqueue_rpc_message(switch_key, value)
+    ↓ 主线程 100ms 定时器
+process_rpc_queue()
+    ↓ 更新内部状态 + 持久化
+update_switch_by_rpc(switch_key, value)
+    → g_switch_states[index] = value
+    → g_switch_dirty = true（延迟写 SQLite）
+    → 日志通知
+```
+
+### 开关属性上报
+
+程序每 60 秒自动上报所有开关状态到 `v1/devices/me/attributes`：
+
+```json
+{"motor_power":false,"camera_power":false,"temp_sensor_power":true,...}
+```
+
+本地切换时也会立即通过 MQTT 异步队列上报，云端状态保持同步。
+
+### 传感器断电效果
+
+当传感器电源开关关闭时：
+- 设备列表中该传感器状态显示 **"已关闭"**（替代"在线/离线"）
+- MQTT 数据上传不受影响（C 程序内部仍可接收数据）
+- 状态持久化到 `config.db`，重启后恢复
+
 ## 开发注意事项
 
 - **语言标准**: C99（gnu99），`snake_case` 命名，`UPPER_CASE` 枚举/宏
@@ -312,14 +427,14 @@ AI 回复末尾必须包含选项 JSON 块：
 - **mbedTLS**: ARM 静态库位于 `prebuilt/mbedtls/lib/`，头文件位于 `prebuilt/mbedtls/include/`。编译参数 `-DUSE_MBEDTLS`。证书验证当前为 `MBEDTLS_SSL_VERIFY_NONE`（生产环境应启用）。
 - **UI 字体**: 中文渲染依赖 FreeType + `/root/zhunyuan.ttf`。所有动态创建的标签（聊天气泡、选项按钮等）需在代码中手动设置字体。
 - **传感器类型** (sensor_type_t): 从 `None=0` 开始，SENSOR_TEMPERATURE(1)/HUMIDITY(2)/LIGHT(3)/DISSOLVED_OXYGEN(4)/PH(5)/TURBIDITY(6)，对应 ThingsBoard 设备 Sensor1-Sensor6。DebugPage 设备下拉框索引+1 直接映射 sensor_type_t
-- **`update_all_charts()`** 同时更新 Tab2 的 6 个 TodayChart 和 DetailPage 的 6 个 DetailChart。DetailPage 日期变更时通过 `OnDetailDayChange` → `update_all_charts()` 联动刷新
+- **`update_all_charts()`** 同时更新 Tab2 的 6 个 TodayChart 和 DetailPage 的 6 个 DetailChart。主页 TodayChart 始终使用当前日期 (`time()` + `localtime()`)，DetailPage DetailChart 使用下拉框选中日期。DetailPage 日期变更时通过 `OnDetailDayChange` → `update_all_charts()` 联动刷新
 - **传感器面板/图表数值范围**（SensorKV 进度条 = TodayChart = DetailChart Y 轴）:
   - 温度: 0-50 | 湿度: 20-90 | 光照: 0-100 | 溶解氧: 0-50 | PH: 0-14 | 浊度: 0-1000
 - **图表设计**: TodayChart（Tab2）和 DetailChart（DetailPage）统一为 25 个数据点（当日 0 点至次日 0 点，每小时一个槽位）。X 轴刻度范围 0-6，共 25 个 tick（6×4+1），主刻度每 4 个（对应 0h/4h/8h/12h/16h/20h/24h）。图表对象命名: `ui_{Sensor}TodayChart` / `ui_{Sensor}DetailChart`，X/Y 轴对象带 `_Xaxis`/`_Yaxis1`/`_Yaxis2` 后缀
 - **图表数据插值**: 缺失数据点通过 `fill_invalid_values()` 线性插值填充（最近两个有效点之间按比例计算），无有效点时全部置为 0
 - **面板可见性**: `update_sensor_visibility()` 自动隐藏离线且从未收到数据的传感器面板/图表，收到数据后自动显示
-- **ThingsBoard RPC**: 开关控制指令通过 Device RPC 下发（订阅 `v1/devices/me/rpc/request/+`）。方法名 `setSwitch`，参数 `{"switch":"<key>","value":<bool>}`。支持的 key：`motor_power`, `camera_power`, `temp_sensor_power`, `humidity_sensor_power`, `light_sensor_power`, `do_sensor_power`, `ph_sensor_power`, `turbidity_sensor_power`
-- **虚拟开关**: 8 个虚拟开关作为网关自身属性管理（不再创建 ThingsBoard 子设备）。开关定义见 `src/ui_global.h` 的 `g_switch_defs[]` 表。MQTT 属性发布为扁平 JSON：`{"motor_power":false,...}`，通过 `v1/devices/me/attributes` 主题上报。`rpc_queue_manager.c` 提供 `switch_key_to_index()`/`switch_index_to_key()` 辅助函数
+- **ThingsBoard RPC**: 开关控制指令通过 Device RPC 下发（订阅 `v1/devices/me/rpc/request/+`）。方法名 `setSwitch`，参数 `{"switch":"<key>","value":<bool>}`。详见下方 [ThingsBoard RPC 远程开关配置](#thingsboard-rpc-远程开关配置) 章节。
+- **虚拟开关**: 8 个虚拟开关作为网关自身属性管理（不再创建 ThingsBoard 子设备）。开关定义见 `src/ui_global.h` 的 `g_switch_defs[]` 表。MQTT 属性发布为扁平 JSON：`{"motor_power":false,...}`，通过 `v1/devices/me/attributes` 主题上报。状态内存数组 `g_switch_states[8]` + SQLite 延迟持久化（`config_save` 为 no-op，写入由 scheduler 检查 dirty 标志每秒执行）
 - **Agent 配置**: 供应商选择、API Key 存储在 config.db（键：`agent_api_key`、`agent_supplier`、`agent_model`），由 `ai_agent_load_config()` 读取
 - **REST API 配置**: 服务器地址、用户名、密码、获取间隔存储在 config.db（键：`rest_server_url`、`rest_username`、`rest_password`、`data_fetch_interval`）
 - **MQTT 配置**: 服务器、端口、网关ID、Token、Topic 存储在 config.db（键：`mqtt_server`、`mqtt_port`、`mqtt_gateway_id`、`mqtt_gateway_token`、`mqtt_topic`）
@@ -330,7 +445,7 @@ AI 回复末尾必须包含选项 JSON 块：
   - 日志辅助函数 `cfg_msg_append()` / `cfg_msg_clear()` 操作 `ui_CfgMsgTextArea`
 - **摄像头功能**: 目前为本地 UI 交互（Power 切换、Capture 时间戳更新、History 占位），不涉及远程画面获取
 - **视频播放功能**: 通过 `video_player.c/h` 模块实现。FFmpeg 软解 + ALSA 音频。支持播放/暂停、速度控制（0.5x/1x/2x/4x 正向，-1x 正常速度倒放）、拖动 seek、音量调节。输出格式 BGR24 → LVGL `LV_COLOR_FORMAT_RGB888`（ARM 上避免使用 `AV_PIX_FMT_BGRA`，其 C 回退路径有对齐 bug）。两个 LVGL 定时器：帧刷新（30ms）和进度条更新（200ms）。速度 ≠ 1x 时自动静音。ALSA 使用 `plughw:0,0` 直接指定 I2S 声卡。倒放使用 seek-back + 重解码方式，有 300 包搜索上限 + fallback 防止死循环。`av_read_frame` 阻塞通过 `interrupt_callback` 中断。
-- **开关 UI 对象**: `ui_Tab4Switch1-7` 在 UI 重构中已移除。开关状态跟踪通过 `rpc_queue_manager.c` 的内部 `g_switch_states[SWITCH_COUNT]` 数组（8 个虚拟开关）。获取开关状态使用 `rpc_get_switch_state_by_key(key)` 或 `rpc_get_switch_state_by_index(index)`。开关键名定义见 `g_switch_defs[]`。
+- **开关 UI 对象**: Tab1 监测页有 7 个电源开关——`ui_MotorPowerSwitch`(电机) + 6 个传感器开关（`ui_TempSensorSwitch` / `ui_HumiSensorSwitch` / `ui_LightSensorSwitch` / `ui_OxygenSensorSwitch` / `ui_PHSensorSwitch` / `ui_TurbiditySensorSwitch`）。所有开关通过 `lv_obj_add_event_cb(sw, OnSensorPowerSwitch, LV_EVENT_VALUE_CHANGED, (void *)(intptr_t)sw_idx)` 绑定到同一回调，`user_data` 传递 `g_switch_defs` 索引。开关状态内存数组 `g_switch_states[SWITCH_COUNT]`，API: `rpc_get_switch_state_by_key(key)` / `rpc_get_switch_state_by_index(index)` / `rpc_set_switch_state(idx, state)` / `rpc_is_sensor_powered_on(type)`。
 - **视频播放 UI 对象**: `ui_CamVideoSourceImg`（Tab4 视频预览区，点击进入 AlbumPage）、`ui_AlbumVideoSourceImg`（播放画面，534x300）、`ui_AlbumProgressSlider`（进度条）、`ui_AlbumVolumnSlider`（音量条）、`ui_AlbumVideoFilesDropdown`（文件选择下拉框）、`ui_AlbumOptPlayBtn`（播放/暂停，"▶"/"||"）、`ui_AlbumOptBackwardBtn`（降速）、`ui_AlbumOptForwardBtn`（升速）。视频事件处理在 `ui_events.c` 末尾 `视频播放事件` 区域。
 - **FFmpeg/ALSA 交叉编译**: 详见 `tools/video_deploy_note.md`
 - **蓝牙遥控器** (`ble_controller.c/h`): JDY 系列 BLE 串口模块，设备路径 `BLE_SERIAL_DEVICE` (`/dev/ttySAC1`)，波特率 9600。初始化时发送 AT 指令配置模块名称 `AC-Ciallo` 和配对码 `0721`。后台接收线程阻塞读取串口，按行分割后推入命令队列（mutex 保护），LVGL 定时器（100ms）在主线程消费队列并调用视频 API。连接状态判定：10 秒内收到数据视为已连接（`BLE_CONN_TIMEOUT_SEC`）。

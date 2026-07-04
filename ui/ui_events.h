@@ -16,6 +16,7 @@ void OnAgentCtrlOptBtnClick(lv_event_t * e);
 void OnCameraHistoryBtnClick(lv_event_t * e);
 void OnCameraPowerBtnClick(lv_event_t * e);
 void OnCameraCaptureBtnClick(lv_event_t * e);
+void OnMotorPowerSwitch(lv_event_t * e);
 void OnFoldBtnClick(lv_event_t * e);
 void OnReturnToLoginClick(lv_event_t * e);
 void OnSaveCfgBtnClick(lv_event_t * e);

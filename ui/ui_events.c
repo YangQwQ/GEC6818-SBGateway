@@ -3,6 +3,7 @@
 #include "config_manager.h"
 #include "device_manager.h"
 #include "mqtt_manager.h"
+#include "rpc_queue_manager.h"
 #include "sensor_data_manager.h"
 #include "task_scheduler.h"
 #include "tb_rest_api.h"
@@ -1463,6 +1464,27 @@ void OnDetailDayChange(lv_event_t *e) {
   update_all_charts();
 }
 
+// ─── 传感器/电机电源开关回调（所有开关共用，user_data = switch_defs 索引）───
+void OnSensorPowerSwitch(lv_event_t *e) {
+  lv_obj_t *sw = lv_event_get_target(e);
+  int sw_idx = (int)(intptr_t)lv_event_get_user_data(e);
+  bool state = lv_obj_has_state(sw, LV_STATE_CHECKED);
+
+  // 更新内部开关状态
+  rpc_set_switch_state(sw_idx, state);
+
+  // 发布到 MQTT（异步，不阻塞 UI）
+  if (mqtt_is_connected()) {
+    mqtt_publish_all_switches();
+  }
+}
+
+// SquareLine 为电机开关生成的事件分发器调用此函数（LV_EVENT_CLICKED）
+// 实际逻辑已由 OnSensorPowerSwitch 处理（LV_EVENT_VALUE_CHANGED），此处保留空实现
+void OnMotorPowerSwitch(lv_event_t *e) {
+  (void)e;
+}
+
 void update_all_charts() {
   if (!data_loaded)
     return;
@@ -1730,11 +1752,11 @@ void OnFoldBtnClick(lv_event_t *e)
         lv_anim_set_completed_cb(&a, on_fade_out_completed);
         lv_anim_start(&a);
 
-        // RightArea 宽度：63% → 83%
+        // RightArea 宽度：63% → 97%
         lv_anim_init(&a);
         lv_anim_set_var(&a, ui_RightContainer);
         lv_anim_set_exec_cb(&a, anim_width_pct_cb);
-        lv_anim_set_values(&a, 63, 83);
+        lv_anim_set_values(&a, 63, 97);
         lv_anim_set_duration(&a, 250);
         lv_anim_start(&a);
 

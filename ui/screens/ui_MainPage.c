@@ -100,8 +100,10 @@ void ui_MainPage_screen_init(void)
     lv_obj_set_y(ui_MainContainer, 58);
     lv_obj_set_align(ui_MainContainer, LV_ALIGN_TOP_MID);
     lv_obj_set_flex_flow(ui_MainContainer, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_MainContainer, LV_FLEX_ALIGN_SPACE_AROUND, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_flex_align(ui_MainContainer, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_remove_flag(ui_MainContainer, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_pad_row(ui_MainContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_column(ui_MainContainer, 30, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_LeftContainer = lv_obj_create(ui_MainContainer);
     lv_obj_remove_style_all(ui_LeftContainer);
@@ -1348,6 +1350,252 @@ void ui_MainPage_screen_init(void)
     lv_obj_set_flex_align(ui_CtrlTab, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
     lv_obj_set_scrollbar_mode(ui_CtrlTab, LV_SCROLLBAR_MODE_OFF);
 
+    ui_SensorCtrlPanel = lv_obj_create(ui_CtrlTab);
+    lv_obj_set_width(ui_SensorCtrlPanel, lv_pct(100));
+    lv_obj_set_height(ui_SensorCtrlPanel, LV_SIZE_CONTENT);    /// 120
+    lv_obj_set_x(ui_SensorCtrlPanel, 0);
+    lv_obj_set_y(ui_SensorCtrlPanel, -4);
+    lv_obj_set_align(ui_SensorCtrlPanel, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_SensorCtrlPanel, LV_FLEX_FLOW_COLUMN_WRAP);
+    lv_obj_set_flex_align(ui_SensorCtrlPanel, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+    lv_obj_remove_flag(ui_SensorCtrlPanel, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_bg_color(ui_SensorCtrlPanel, lv_color_hex(0x20384B), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_SensorCtrlPanel, 40, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_left(ui_SensorCtrlPanel, 15, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_SensorCtrlPanel, 15, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_SensorCtrlPanel, 15, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_SensorCtrlPanel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_row(ui_SensorCtrlPanel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_column(ui_SensorCtrlPanel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_SensorCtrlLabel = lv_label_create(ui_SensorCtrlPanel);
+    lv_obj_set_width(ui_SensorCtrlLabel, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_SensorCtrlLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_SensorCtrlLabel, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_SensorCtrlLabel, "传感器控制");
+    lv_obj_set_style_text_color(ui_SensorCtrlLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_SensorCtrlLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_SensorCtrlLabel, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_SensorCtrlL1 = lv_obj_create(ui_SensorCtrlPanel);
+    lv_obj_remove_style_all(ui_SensorCtrlL1);
+    lv_obj_set_width(ui_SensorCtrlL1, lv_pct(100));
+    lv_obj_set_height(ui_SensorCtrlL1, LV_SIZE_CONTENT);    /// 50
+    lv_obj_set_align(ui_SensorCtrlL1, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_SensorCtrlL1, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_SensorCtrlL1, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_SensorCtrlL1, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_pad_row(ui_SensorCtrlL1, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_column(ui_SensorCtrlL1, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_TempCtrlPanel = lv_obj_create(ui_SensorCtrlL1);
+    lv_obj_set_height(ui_TempCtrlPanel, 40);
+    lv_obj_set_width(ui_TempCtrlPanel, lv_pct(49));
+    lv_obj_set_align(ui_TempCtrlPanel, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_TempCtrlPanel, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_TempCtrlPanel, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_TempCtrlPanel, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_bg_color(ui_TempCtrlPanel, lv_color_hex(0x3A59FA), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_TempCtrlPanel, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_color(ui_TempCtrlPanel, lv_color_hex(0xFDFDFD), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_opa(ui_TempCtrlPanel, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_left(ui_TempCtrlPanel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_TempCtrlPanel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_TempCtrlPanel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_TempCtrlPanel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_TempCtrlLabel = lv_label_create(ui_TempCtrlPanel);
+    lv_obj_set_width(ui_TempCtrlLabel, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_TempCtrlLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_TempCtrlLabel, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_TempCtrlLabel, "温度");
+    lv_obj_set_style_text_color(ui_TempCtrlLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_TempCtrlLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_TempCtrlLabel, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_TempSensorSwitch = lv_switch_create(ui_TempCtrlPanel);
+    lv_obj_set_width(ui_TempSensorSwitch, 50);
+    lv_obj_set_height(ui_TempSensorSwitch, 25);
+    lv_obj_set_align(ui_TempSensorSwitch, LV_ALIGN_CENTER);
+
+
+    ui_HumiCtrlPanel = lv_obj_create(ui_SensorCtrlL1);
+    lv_obj_set_height(ui_HumiCtrlPanel, 40);
+    lv_obj_set_width(ui_HumiCtrlPanel, lv_pct(49));
+    lv_obj_set_align(ui_HumiCtrlPanel, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_HumiCtrlPanel, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_HumiCtrlPanel, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_HumiCtrlPanel, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_bg_color(ui_HumiCtrlPanel, lv_color_hex(0x3A59FA), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_HumiCtrlPanel, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_color(ui_HumiCtrlPanel, lv_color_hex(0xFDFDFD), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_opa(ui_HumiCtrlPanel, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_left(ui_HumiCtrlPanel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_HumiCtrlPanel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_HumiCtrlPanel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_HumiCtrlPanel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_HumiCtrlLabel = lv_label_create(ui_HumiCtrlPanel);
+    lv_obj_set_width(ui_HumiCtrlLabel, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_HumiCtrlLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_HumiCtrlLabel, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_HumiCtrlLabel, "湿度");
+    lv_obj_set_style_text_color(ui_HumiCtrlLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_HumiCtrlLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_HumiCtrlLabel, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_HumiSensorSwitch = lv_switch_create(ui_HumiCtrlPanel);
+    lv_obj_set_width(ui_HumiSensorSwitch, 50);
+    lv_obj_set_height(ui_HumiSensorSwitch, 25);
+    lv_obj_set_align(ui_HumiSensorSwitch, LV_ALIGN_CENTER);
+
+
+    ui_SensorCtrlL2 = lv_obj_create(ui_SensorCtrlPanel);
+    lv_obj_remove_style_all(ui_SensorCtrlL2);
+    lv_obj_set_width(ui_SensorCtrlL2, lv_pct(100));
+    lv_obj_set_height(ui_SensorCtrlL2, LV_SIZE_CONTENT);    /// 50
+    lv_obj_set_align(ui_SensorCtrlL2, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_SensorCtrlL2, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_SensorCtrlL2, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_SensorCtrlL2, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_pad_row(ui_SensorCtrlL2, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_column(ui_SensorCtrlL2, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_LightCtrlPanel = lv_obj_create(ui_SensorCtrlL2);
+    lv_obj_set_height(ui_LightCtrlPanel, 40);
+    lv_obj_set_width(ui_LightCtrlPanel, lv_pct(49));
+    lv_obj_set_align(ui_LightCtrlPanel, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_LightCtrlPanel, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_LightCtrlPanel, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_LightCtrlPanel, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_bg_color(ui_LightCtrlPanel, lv_color_hex(0x3A59FA), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_LightCtrlPanel, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_color(ui_LightCtrlPanel, lv_color_hex(0xFDFDFD), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_opa(ui_LightCtrlPanel, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_left(ui_LightCtrlPanel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_LightCtrlPanel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_LightCtrlPanel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_LightCtrlPanel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_LightCtrlLabel = lv_label_create(ui_LightCtrlPanel);
+    lv_obj_set_width(ui_LightCtrlLabel, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_LightCtrlLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_LightCtrlLabel, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_LightCtrlLabel, "光照");
+    lv_obj_set_style_text_color(ui_LightCtrlLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_LightCtrlLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_LightCtrlLabel, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_LightSensorSwitch = lv_switch_create(ui_LightCtrlPanel);
+    lv_obj_set_width(ui_LightSensorSwitch, 50);
+    lv_obj_set_height(ui_LightSensorSwitch, 25);
+    lv_obj_set_align(ui_LightSensorSwitch, LV_ALIGN_CENTER);
+
+
+    ui_OxygenCtrlPanel = lv_obj_create(ui_SensorCtrlL2);
+    lv_obj_set_height(ui_OxygenCtrlPanel, 40);
+    lv_obj_set_width(ui_OxygenCtrlPanel, lv_pct(49));
+    lv_obj_set_align(ui_OxygenCtrlPanel, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_OxygenCtrlPanel, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_OxygenCtrlPanel, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_OxygenCtrlPanel, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_bg_color(ui_OxygenCtrlPanel, lv_color_hex(0x3A59FA), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_OxygenCtrlPanel, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_color(ui_OxygenCtrlPanel, lv_color_hex(0xFDFDFD), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_opa(ui_OxygenCtrlPanel, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_left(ui_OxygenCtrlPanel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_OxygenCtrlPanel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_OxygenCtrlPanel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_OxygenCtrlPanel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_OxygenCtrlLabel = lv_label_create(ui_OxygenCtrlPanel);
+    lv_obj_set_width(ui_OxygenCtrlLabel, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_OxygenCtrlLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_OxygenCtrlLabel, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_OxygenCtrlLabel, "溶解氧");
+    lv_obj_set_style_text_color(ui_OxygenCtrlLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_OxygenCtrlLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_OxygenCtrlLabel, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_OxygenSensorSwitch = lv_switch_create(ui_OxygenCtrlPanel);
+    lv_obj_set_width(ui_OxygenSensorSwitch, 50);
+    lv_obj_set_height(ui_OxygenSensorSwitch, 25);
+    lv_obj_set_align(ui_OxygenSensorSwitch, LV_ALIGN_CENTER);
+
+
+    ui_SensorCtrlL3 = lv_obj_create(ui_SensorCtrlPanel);
+    lv_obj_remove_style_all(ui_SensorCtrlL3);
+    lv_obj_set_width(ui_SensorCtrlL3, lv_pct(100));
+    lv_obj_set_height(ui_SensorCtrlL3, LV_SIZE_CONTENT);    /// 50
+    lv_obj_set_align(ui_SensorCtrlL3, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_SensorCtrlL3, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_SensorCtrlL3, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_SensorCtrlL3, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_pad_row(ui_SensorCtrlL3, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_column(ui_SensorCtrlL3, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_PHCtrlPanel = lv_obj_create(ui_SensorCtrlL3);
+    lv_obj_set_height(ui_PHCtrlPanel, 40);
+    lv_obj_set_width(ui_PHCtrlPanel, lv_pct(49));
+    lv_obj_set_align(ui_PHCtrlPanel, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_PHCtrlPanel, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_PHCtrlPanel, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_PHCtrlPanel, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_bg_color(ui_PHCtrlPanel, lv_color_hex(0x3A59FA), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_PHCtrlPanel, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_color(ui_PHCtrlPanel, lv_color_hex(0xFDFDFD), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_opa(ui_PHCtrlPanel, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_left(ui_PHCtrlPanel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_PHCtrlPanel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_PHCtrlPanel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_PHCtrlPanel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_PHCtrlLabel = lv_label_create(ui_PHCtrlPanel);
+    lv_obj_set_width(ui_PHCtrlLabel, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_PHCtrlLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_PHCtrlLabel, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_PHCtrlLabel, "酸碱度");
+    lv_obj_set_style_text_color(ui_PHCtrlLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_PHCtrlLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_PHCtrlLabel, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_PHSensorSwitch = lv_switch_create(ui_PHCtrlPanel);
+    lv_obj_set_width(ui_PHSensorSwitch, 50);
+    lv_obj_set_height(ui_PHSensorSwitch, 25);
+    lv_obj_set_align(ui_PHSensorSwitch, LV_ALIGN_CENTER);
+
+
+    ui_TurbidityCtrlPanel = lv_obj_create(ui_SensorCtrlL3);
+    lv_obj_set_height(ui_TurbidityCtrlPanel, 40);
+    lv_obj_set_width(ui_TurbidityCtrlPanel, lv_pct(49));
+    lv_obj_set_align(ui_TurbidityCtrlPanel, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_TurbidityCtrlPanel, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_TurbidityCtrlPanel, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_TurbidityCtrlPanel, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_bg_color(ui_TurbidityCtrlPanel, lv_color_hex(0x3A59FA), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_TurbidityCtrlPanel, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_color(ui_TurbidityCtrlPanel, lv_color_hex(0xFDFDFD), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_opa(ui_TurbidityCtrlPanel, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_left(ui_TurbidityCtrlPanel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_TurbidityCtrlPanel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_TurbidityCtrlPanel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_TurbidityCtrlPanel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_TurbidityCtrlLabel = lv_label_create(ui_TurbidityCtrlPanel);
+    lv_obj_set_width(ui_TurbidityCtrlLabel, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_TurbidityCtrlLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_TurbidityCtrlLabel, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_TurbidityCtrlLabel, "水体浊度");
+    lv_obj_set_style_text_color(ui_TurbidityCtrlLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_TurbidityCtrlLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_TurbidityCtrlLabel, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_TurbiditySensorSwitch = lv_switch_create(ui_TurbidityCtrlPanel);
+    lv_obj_set_width(ui_TurbiditySensorSwitch, 50);
+    lv_obj_set_height(ui_TurbiditySensorSwitch, 25);
+    lv_obj_set_align(ui_TurbiditySensorSwitch, LV_ALIGN_CENTER);
+
+
     ui_CamCtrlPanel = lv_obj_create(ui_CtrlTab);
     lv_obj_set_width(ui_CamCtrlPanel, lv_pct(100));
     lv_obj_set_height(ui_CamCtrlPanel, LV_SIZE_CONTENT);    /// 120
@@ -1472,6 +1720,82 @@ void ui_MainPage_screen_init(void)
     lv_label_set_text(ui_CamCaptureBtnLabel, "拍摄");
     lv_obj_set_style_text_font(ui_CamCaptureBtnLabel, &ui_font_SarasaSmall, LV_PART_MAIN | LV_STATE_DEFAULT);
 
+    ui_MotorCtrlPanel = lv_obj_create(ui_CtrlTab);
+    lv_obj_set_width(ui_MotorCtrlPanel, lv_pct(100));
+    lv_obj_set_height(ui_MotorCtrlPanel, LV_SIZE_CONTENT);    /// 120
+    lv_obj_set_x(ui_MotorCtrlPanel, 0);
+    lv_obj_set_y(ui_MotorCtrlPanel, -4);
+    lv_obj_set_align(ui_MotorCtrlPanel, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_MotorCtrlPanel, LV_FLEX_FLOW_COLUMN_WRAP);
+    lv_obj_set_flex_align(ui_MotorCtrlPanel, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+    lv_obj_remove_flag(ui_MotorCtrlPanel, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_bg_color(ui_MotorCtrlPanel, lv_color_hex(0x20384B), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_MotorCtrlPanel, 40, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_left(ui_MotorCtrlPanel, 15, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_MotorCtrlPanel, 15, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_MotorCtrlPanel, 15, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_MotorCtrlPanel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_row(ui_MotorCtrlPanel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_column(ui_MotorCtrlPanel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_MotorCtrlLabel = lv_label_create(ui_MotorCtrlPanel);
+    lv_obj_set_width(ui_MotorCtrlLabel, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_MotorCtrlLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_MotorCtrlLabel, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_MotorCtrlLabel, "电机控制");
+    lv_obj_set_style_text_color(ui_MotorCtrlLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_MotorCtrlLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_MotorCtrlLabel, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_MotorPowerPanel = lv_obj_create(ui_MotorCtrlPanel);
+    lv_obj_set_height(ui_MotorPowerPanel, 40);
+    lv_obj_set_width(ui_MotorPowerPanel, lv_pct(100));
+    lv_obj_set_align(ui_MotorPowerPanel, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_MotorPowerPanel, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_MotorPowerPanel, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_MotorPowerPanel, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_bg_color(ui_MotorPowerPanel, lv_color_hex(0x3A59FA), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_MotorPowerPanel, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_color(ui_MotorPowerPanel, lv_color_hex(0xFDFDFD), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_opa(ui_MotorPowerPanel, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_left(ui_MotorPowerPanel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_MotorPowerPanel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_MotorPowerPanel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_MotorPowerPanel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_MotorPowerLabel = lv_label_create(ui_MotorPowerPanel);
+    lv_obj_set_width(ui_MotorPowerLabel, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_MotorPowerLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_MotorPowerLabel, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_MotorPowerLabel, "电源");
+    lv_obj_set_style_text_color(ui_MotorPowerLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_MotorPowerLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_MotorPowerLabel, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_MotorPowerSwitch = lv_switch_create(ui_MotorPowerPanel);
+    lv_obj_set_width(ui_MotorPowerSwitch, 50);
+    lv_obj_set_height(ui_MotorPowerSwitch, 25);
+    lv_obj_set_align(ui_MotorPowerSwitch, LV_ALIGN_CENTER);
+
+
+    ui_MotorRpmLabel = lv_label_create(ui_MotorPowerPanel);
+    lv_obj_set_width(ui_MotorRpmLabel, lv_pct(15));
+    lv_obj_set_height(ui_MotorRpmLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_MotorRpmLabel, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_MotorRpmLabel, "转速");
+    lv_obj_set_style_text_color(ui_MotorRpmLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_MotorRpmLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_MotorRpmLabel, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_MotorRpmValueLabel = lv_label_create(ui_MotorPowerPanel);
+    lv_obj_set_width(ui_MotorRpmValueLabel, lv_pct(28));
+    lv_obj_set_height(ui_MotorRpmValueLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_MotorRpmValueLabel, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_MotorRpmValueLabel, "1000rpm");
+    lv_obj_set_style_text_color(ui_MotorRpmValueLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_MotorRpmValueLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_MotorRpmValueLabel, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
+
     ui_FoldBtn = lv_button_create(ui_RightContainer);
     lv_obj_set_width(ui_FoldBtn, 40);
     lv_obj_set_height(ui_FoldBtn, 60);
@@ -1514,6 +1838,7 @@ void ui_MainPage_screen_init(void)
     lv_obj_add_event_cb(ui_CamHistoryBtn, ui_event_CamHistoryBtn, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_CamPowerBtn, ui_event_CamPowerBtn, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_CamCaptureBtn, ui_event_CamCaptureBtn, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_MotorPowerSwitch, ui_event_MotorPowerSwitch, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_FoldBtn, ui_event_FoldBtn, LV_EVENT_ALL, NULL);
 
 }

@@ -149,6 +149,7 @@ void update_chart_from_selected_date();
 void OnDetailYearChange(lv_event_t *e);
 void OnDetailMonthChange(lv_event_t *e);
 void OnDetailDayChange(lv_event_t *e);
+void OnSensorPowerSwitch(lv_event_t *e);
 
 extern void update_all_charts(void);
 extern void update_chart_data(lv_obj_t *chart, sensor_type_t sensor_type, const char *date_str);

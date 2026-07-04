@@ -3,6 +3,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include <pthread.h>
+#include "config_manager.h"
+
+// config 全局指针（main.c 中定义，初始化后非空）
+extern config_manager_t *config;
 #include <cjson/cJSON.h>
 
 #include "rpc_queue_manager.h"
@@ -44,6 +48,7 @@ volatile bool is_rpc_updating = false;
 
 // 内部开关状态跟踪（8 个虚拟开关）
 static bool g_switch_states[SWITCH_COUNT] = {false};
+static bool g_switch_dirty = false;       // 状态变更标记（延迟写入 DB）
 
 /*********************************** RPC队列管理 ***********************************/
 bool enqueue_rpc_message(const char *switch_key, bool state) {
@@ -114,6 +119,7 @@ void update_switch_by_rpc(const char *switch_key, bool state) {
 
     // 更新内部状态
     g_switch_states[index] = state;
+    g_switch_dirty = true;  // RPC 变更也标记脏，延迟写入
 
     // 创建定时器来重置RPC标志
     lv_timer_t *reset_timer = lv_timer_create(reset_rpc_flag, 50, NULL);
@@ -252,6 +258,60 @@ bool rpc_get_switch_state_by_key(const char *key) {
 bool rpc_get_switch_state_by_index(int index) {
     if (index < 0 || index >= SWITCH_COUNT) return false;
     return g_switch_states[index];
+}
+
+// 直接设置开关状态（本地 UI 触发，不含 RPC 标记）
+void rpc_set_switch_state(int index, bool state) {
+    if (index < 0 || index >= SWITCH_COUNT) return;
+    g_switch_states[index] = state;
+    g_switch_dirty = true;  // 标记脏，由 scheduler 延迟写入
+    printf("本地切换开关 %s: %s\n", g_switch_defs[index].name, state ? "开" : "关");
+}
+
+// 延迟保存：仅在脏标志为真时写入 DB（由 task_scheduler 每秒调用）
+void rpc_save_switches_if_dirty(config_manager_t *cfg) {
+    if (!g_switch_dirty || !cfg) return;
+    rpc_save_switch_states(cfg);
+    g_switch_dirty = false;
+}
+
+// 查询传感器电源是否开启（用于设备列表状态显示）
+bool rpc_is_sensor_powered_on(sensor_type_t type) {
+    switch (type) {
+        case SENSOR_TEMPERATURE:      return rpc_get_switch_state_by_key("temp_sensor_power");
+        case SENSOR_HUMIDITY:         return rpc_get_switch_state_by_key("humidity_sensor_power");
+        case SENSOR_LIGHT:            return rpc_get_switch_state_by_key("light_sensor_power");
+        case SENSOR_DISSOLVED_OXYGEN: return rpc_get_switch_state_by_key("do_sensor_power");
+        case SENSOR_PH:               return rpc_get_switch_state_by_key("ph_sensor_power");
+        case SENSOR_TURBIDITY:        return rpc_get_switch_state_by_key("turbidity_sensor_power");
+        default: return true;  // 非传感器类型（None/电机/摄像头），默认视为开启
+    }
+}
+
+// ─── 开关状态本地持久化 ───
+
+void rpc_save_switch_states(config_manager_t *cfg) {
+    if (!cfg) return;
+    for (int i = 0; i < SWITCH_COUNT; i++) {
+        char key[64];
+        snprintf(key, sizeof(key), "sw_%s", g_switch_defs[i].key);
+        config_write_bool(cfg, key, g_switch_states[i]);
+    }
+    config_save(cfg);
+    printf("开关状态已保存到本地\n");
+}
+
+void rpc_load_switch_states(config_manager_t *cfg) {
+    if (!cfg) return;
+    for (int i = 0; i < SWITCH_COUNT; i++) {
+        char key[64];
+        snprintf(key, sizeof(key), "sw_%s", g_switch_defs[i].key);
+        bool val = false;
+        if (config_read_bool(cfg, key, &val)) {
+            g_switch_states[i] = val;
+            printf("加载开关 %s: %s\n", g_switch_defs[i].name, val ? "开" : "关");
+        }
+    }
 }
 
 // 获取所有开关状态 JSON（使用新命名）

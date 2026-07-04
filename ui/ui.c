@@ -149,6 +149,29 @@ void ui_event_AgentCtrlOptBtn2(lv_event_t * e);
 lv_obj_t * ui_AgentCtrlOptBtn2;
 lv_obj_t * ui_OptBtnLabel2;
 lv_obj_t * ui_CtrlTab;
+lv_obj_t * ui_SensorCtrlPanel;
+lv_obj_t * ui_SensorCtrlLabel;
+lv_obj_t * ui_SensorCtrlL1;
+lv_obj_t * ui_TempCtrlPanel;
+lv_obj_t * ui_TempCtrlLabel;
+lv_obj_t * ui_TempSensorSwitch;
+lv_obj_t * ui_HumiCtrlPanel;
+lv_obj_t * ui_HumiCtrlLabel;
+lv_obj_t * ui_HumiSensorSwitch;
+lv_obj_t * ui_SensorCtrlL2;
+lv_obj_t * ui_LightCtrlPanel;
+lv_obj_t * ui_LightCtrlLabel;
+lv_obj_t * ui_LightSensorSwitch;
+lv_obj_t * ui_OxygenCtrlPanel;
+lv_obj_t * ui_OxygenCtrlLabel;
+lv_obj_t * ui_OxygenSensorSwitch;
+lv_obj_t * ui_SensorCtrlL3;
+lv_obj_t * ui_PHCtrlPanel;
+lv_obj_t * ui_PHCtrlLabel;
+lv_obj_t * ui_PHSensorSwitch;
+lv_obj_t * ui_TurbidityCtrlPanel;
+lv_obj_t * ui_TurbidityCtrlLabel;
+lv_obj_t * ui_TurbiditySensorSwitch;
 lv_obj_t * ui_CamCtrlPanel;
 lv_obj_t * ui_CamDeviceTitle;
 lv_obj_t * ui_CaptureTimeLabel;
@@ -165,6 +188,14 @@ lv_obj_t * ui_CamPowerBtnLabel;
 void ui_event_CamCaptureBtn(lv_event_t * e);
 lv_obj_t * ui_CamCaptureBtn;
 lv_obj_t * ui_CamCaptureBtnLabel;
+lv_obj_t * ui_MotorCtrlPanel;
+lv_obj_t * ui_MotorCtrlLabel;
+lv_obj_t * ui_MotorPowerPanel;
+lv_obj_t * ui_MotorPowerLabel;
+void ui_event_MotorPowerSwitch(lv_event_t * e);
+lv_obj_t * ui_MotorPowerSwitch;
+lv_obj_t * ui_MotorRpmLabel;
+lv_obj_t * ui_MotorRpmValueLabel;
 void ui_event_FoldBtn(lv_event_t * e);
 lv_obj_t * ui_FoldBtn;
 lv_obj_t * ui_FoldBtnLabel;
@@ -581,6 +612,14 @@ void ui_event_CamCaptureBtn(lv_event_t * e)
     lv_obj_t * target = lv_event_get_target(e);
     if(event_code == LV_EVENT_CLICKED) {
         OnCameraCaptureBtnClick(e);
+    }
+}
+void ui_event_MotorPowerSwitch(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        OnMotorPowerSwitch(e);
     }
 }
 void ui_event_FoldBtn(lv_event_t * e)

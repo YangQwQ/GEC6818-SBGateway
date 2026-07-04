@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdint.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -601,6 +602,26 @@ int main(void) {
 
   // 初始化设备注册表
   dev_reg_init();
+
+  // ── 从本地加载开关状态并同步到 UI ──
+  rpc_load_switch_states(config);
+  if (rpc_get_switch_state_by_index(0)) lv_obj_add_state(ui_MotorPowerSwitch, LV_STATE_CHECKED);        else lv_obj_clear_state(ui_MotorPowerSwitch, LV_STATE_CHECKED);
+  if (rpc_get_switch_state_by_index(2)) lv_obj_add_state(ui_TempSensorSwitch, LV_STATE_CHECKED);        else lv_obj_clear_state(ui_TempSensorSwitch, LV_STATE_CHECKED);
+  if (rpc_get_switch_state_by_index(3)) lv_obj_add_state(ui_HumiSensorSwitch, LV_STATE_CHECKED);        else lv_obj_clear_state(ui_HumiSensorSwitch, LV_STATE_CHECKED);
+  if (rpc_get_switch_state_by_index(4)) lv_obj_add_state(ui_LightSensorSwitch, LV_STATE_CHECKED);       else lv_obj_clear_state(ui_LightSensorSwitch, LV_STATE_CHECKED);
+  if (rpc_get_switch_state_by_index(5)) lv_obj_add_state(ui_OxygenSensorSwitch, LV_STATE_CHECKED);     else lv_obj_clear_state(ui_OxygenSensorSwitch, LV_STATE_CHECKED);
+  if (rpc_get_switch_state_by_index(6)) lv_obj_add_state(ui_PHSensorSwitch, LV_STATE_CHECKED);         else lv_obj_clear_state(ui_PHSensorSwitch, LV_STATE_CHECKED);
+  if (rpc_get_switch_state_by_index(7)) lv_obj_add_state(ui_TurbiditySensorSwitch, LV_STATE_CHECKED);  else lv_obj_clear_state(ui_TurbiditySensorSwitch, LV_STATE_CHECKED);
+
+  // ── 绑定传感器/电机电源开关事件（同一回调 + user_data = switch_defs 索引）──
+  // 先设状态再绑事件，避免触发多余的 save + publish
+  lv_obj_add_event_cb(ui_MotorPowerSwitch,     OnSensorPowerSwitch, LV_EVENT_VALUE_CHANGED, (void *)(intptr_t)0);
+  lv_obj_add_event_cb(ui_TempSensorSwitch,     OnSensorPowerSwitch, LV_EVENT_VALUE_CHANGED, (void *)(intptr_t)2);
+  lv_obj_add_event_cb(ui_HumiSensorSwitch,     OnSensorPowerSwitch, LV_EVENT_VALUE_CHANGED, (void *)(intptr_t)3);
+  lv_obj_add_event_cb(ui_LightSensorSwitch,    OnSensorPowerSwitch, LV_EVENT_VALUE_CHANGED, (void *)(intptr_t)4);
+  lv_obj_add_event_cb(ui_OxygenSensorSwitch,   OnSensorPowerSwitch, LV_EVENT_VALUE_CHANGED, (void *)(intptr_t)5);
+  lv_obj_add_event_cb(ui_PHSensorSwitch,       OnSensorPowerSwitch, LV_EVENT_VALUE_CHANGED, (void *)(intptr_t)6);
+  lv_obj_add_event_cb(ui_TurbiditySensorSwitch, OnSensorPowerSwitch, LV_EVENT_VALUE_CHANGED, (void *)(intptr_t)7);
 
   // 初始化 AI Agent
   ai_agent_init(config);

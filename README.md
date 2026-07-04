@@ -79,7 +79,7 @@ LoginPage → MainPage ─┬→ SettingPage
 | 页面 | 说明 |
 |------|------|
 | **LoginPage** | 用户名/密码登录和注册 |
-| **MainPage** | 4 Tab：监测（传感器面板）/ 数据（6 图表）/ 分析（AI 对话）/ 控制（摄像头+视频入口） |
+| **MainPage** | 4 Tab：监测（传感器面板 + 7 个电源开关）/ 数据（6 图表，始终当天日期）/ 分析（AI 对话）/ 控制（摄像头+视频入口） |
 | **SettingPage** | MQTT / REST API / Agent / 功能开关 四组配置面板（TabView），统一保存按钮自动检测变更并执行连接测试 |
 | **DetailPage** | 6 类传感器按年月日选择的历史折线图 |
 | **DebugPage** | 模拟传感器数据写入，灵活的时间格式解析 |
@@ -197,8 +197,8 @@ scp -O your_video.mp4 root@192.168.137.2:/root/video/
 
 | 标签 | 功能 |
 |------|------|
-| 监测 | 温度/湿度/光照/溶解氧/PH/浊度 传感器面板 |
-| 数据 | 6 类传感器历史数据折线图 |
+| 监测 | 温度/湿度/光照/溶解氧/PH/浊度 传感器面板 + 7 个设备电源开关（电机+6传感器） |
+| 数据 | 6 类传感器历史数据折线图（始终显示当天日期） |
 | 分析 | AI 智能对话（聊天气泡 + 动态选项按钮） |
 | 控制 | 摄像头预览 + History/Power/Capture 按钮。点击视频预览区进入视频播放页 |
 
@@ -291,6 +291,30 @@ python tools/simulate_sensors.py
 模拟器使用裸 socket + SSL 发送 HTTP POST 请求到 `https://thingsboard.cloud/api/v1/{GATEWAY_TOKEN}/telemetry`，不走 MQTT，不影响 C 程序的 GateWay 连接。C 程序用 REST API 定期拉取这些数据写入本地数据库。按 `Ctrl+C` 停止。
 
 脚本顶部包含完整的 **ESP8266/Arduino 参考代码**，用 `WiFiClientSecure` 实现同样的功能。
+
+#### 步骤 4：配置远程开关 (RPC Dashboard)
+
+在 ThingsBoard 仪表板中添加开关控件，远程控制 SBGateway 的 8 个虚拟开关。
+
+**RPC 方法**：`setSwitch`
+**参数格式**：`{"switch":"<key>","value":<bool>}`
+
+**仪表板配置步骤**：
+1. ThingsBoard → 仪表板 → 编辑模式 → 添加 Widget → Control widgets → Switch
+2. Widget 配置：Target device 选 `GateWay`，Method 填 `setSwitch`
+3. Params 填对应开关的 key，例如：
+   - `{"switch":"motor_power","value":${value}}` — 电机电源
+   - `{"switch":"temp_sensor_power","value":${value}}` — 温度传感器
+   - `{"switch":"humidity_sensor_power","value":${value}}` — 湿度传感器
+   - `{"switch":"light_sensor_power","value":${value}}` — 光照传感器
+   - `{"switch":"do_sensor_power","value":${value}}` — 溶解氧传感器
+   - `{"switch":"ph_sensor_power","value":${value}}` — PH传感器
+   - `{"switch":"turbidity_sensor_power","value":${value}}` — 浊度传感器
+   - `{"switch":"camera_power","value":${value}}` — 摄像头电源
+
+`${value}` 是 ThingsBoard 内置变量，自动替换为开关布尔值。每个开关单独添加一个 Widget。
+
+更多细节见 [CLAUDE.md#thingsboard-rpc-远程开关配置](./CLAUDE.md#thingsboard-rpc-远程开关配置)。
 
 ### 蓝牙遥控器
 

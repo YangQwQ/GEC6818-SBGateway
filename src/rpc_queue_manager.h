@@ -37,9 +37,14 @@ void reset_rpc_flag(lv_timer_t *timer);
 // MQTT RPC消息处理
 void mqtt_handle_rpc_message(const char *topic, const char *payload);
 
-// 内部开关状态查询（供 device_registry 等模块使用）
+// 内部开关状态查询与设置（供 device_registry / device_manager 等模块使用）
 bool rpc_get_switch_state_by_key(const char *key);
 bool rpc_get_switch_state_by_index(int index);
+void rpc_set_switch_state(int index, bool state);
+bool rpc_is_sensor_powered_on(sensor_type_t type);
+void rpc_save_switch_states(config_manager_t *cfg);
+void rpc_load_switch_states(config_manager_t *cfg);
+void rpc_save_switches_if_dirty(config_manager_t *cfg);
 int  rpc_get_all_switches_json(char *out, size_t out_size);
 
 #endif // RPC_QUEUE_MANAGER_H
