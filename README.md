@@ -104,13 +104,31 @@ AI Agent  ──→ UI_UPDATE_AGENT ──→ 消息队列 ──────→
 |------|------|
 | **video_player** | FFmpeg 软解 + ALSA 音频，后台解码线程。播放/暂停、变速（0.5x/1x/2x/4x）、-1x 倒放、seek、音量 |
 | **ai_agent** | OpenAI 兼容 API，6 供应商，对话历史，function calling 循环（最多 5 轮） |
-| **mqtt_manager** | Paho 封装，异步后台连接，发布队列（mutex+cond 链表），ThingsBoard 遥测上报 |
+| **mqtt_manager** | Paho 封装，异步后台连接，发布队列（mutex+cond 链表）。Device 级 MQTT 主题 (`v1/devices/me/...`)，开关属性上报、RPC 接收 |
 | **tb_rest_api** | ThingsBoard REST 客户端，JWT 认证，后台定时拉取传感器遥测数据 |
 | **ble_controller** | JDY BLE 模块，AT 配置 + 串口接收线程，JSON/纯文本双模指令，控制视频播放 |
 | **serial_protocol** | 统一串口 JSON 协议（inline 函数），传感器数据/视频控制/开关控制/心跳 4 种消息类型 |
 | **sensor_data_manager** | SQLite 历史存储，25 点/天（每小时槽位），线性插值填充 |
 | **config_manager** | SQLite key-value 配置（MQTT/REST/Agent 三类） |
 | **http_client** | 原生 socket + mbedTLS，HTTP/HTTPS 轻量客户端 |
+
+### 虚拟开关
+
+8 个虚拟开关作为网关自身属性管理（不再创建 ThingsBoard 子设备）：
+
+| 属性 Key | 中文名 | 说明 |
+|----------|--------|------|
+| `motor_power` | 电机电源 | 总电机电源控制 |
+| `camera_power` | 摄像头电源 | 摄像头供电 |
+| `temp_sensor_power` | 温度传感器 | 温度传感器开关 |
+| `humidity_sensor_power` | 湿度传感器 | 湿度传感器开关 |
+| `light_sensor_power` | 光照传感器 | 光照传感器开关 |
+| `do_sensor_power` | 溶解氧传感器 | 溶解氧传感器开关 |
+| `ph_sensor_power` | PH传感器 | PH 传感器开关 |
+| `turbidity_sensor_power` | 浊度传感器 | 浊度传感器开关 |
+
+开关状态通过 `v1/devices/me/attributes` 发布为扁平 JSON：`{"motor_power":false,"camera_power":false,...}`。
+RPC 指令通过 `v1/devices/me/rpc/request/+` 接收，格式为 `{"method":"setSwitch","params":{"switch":"<key>","value":<bool>}}`。
 
 ## 开发环境配置
 
@@ -213,17 +231,17 @@ ffmpeg -i input.mp4 \
 
 ### ThingsBoard Cloud 配置
 
+系统只需在 ThingsBoard Cloud 中创建**一个网关设备 `GateWay`**。C 程序和模拟器共用此设备的访问令牌（MQTT 使用不同 Client ID 区分，不会冲突）。
+
+- **REST API**：JWT 登录后拉取传感器遥测数据
+- **Python 模拟器**：通过 MQTT 直接上报传感器数据到 GateWay（Client ID: `sim_GateWay_<random>`）
+- **C 程序 MQTT**：上报开关属性 + 接收 RPC 指令（Client ID: 可配置，默认 `GateWay1`）
+
 #### 步骤 1：创建网关设备
 
 在 ThingsBoard Cloud 中创建 **网关** 类型设备 `GateWay`，拿到访问令牌。
 
-> 不需要创建 Sensor1~Sensor6 子设备。遥测数据直接发到 GateWay 设备上，字段动态创建。
-
-#### 步骤 2：创建开关控制设备
-
-创建设备 `SBController`，拿到访问令牌。开关 RPC 指令：方法名 `setSwitchState`，参数 `{"id": <1-7>, "state": <bool>}`。
-
-#### 步骤 3：配置 C 程序
+#### 步骤 2：配置 C 程序
 
 **MQTT 配置面板**：
 
@@ -231,7 +249,7 @@ ffmpeg -i input.mp4 \
 |------|-----|
 | 服务器 | `mqtt.thingsboard.cloud` |
 | 端口 | `1883` |
-| Token | `SBController` 的访问令牌 |
+| Token | `GateWay` 的访问令牌 |
 
 **REST API 配置面板**（切换到 REST Tab）：
 
@@ -256,20 +274,20 @@ ffmpeg -i input.mp4 \
 | 串口 | 串口直读传感器数据（预留） |
 | 蓝牙 | 蓝牙串口遥控器 |
 | REST API | ThingsBoard 定时数据获取 |
-| 远程控制 | MainPage 控制标签页 + 开关同步 |
+| 远程控制 | MainPage 控制标签页 + 开关属性 MQTT 同步 |
 | 数据上传 | MQTT 传感器数据上传（预留） |
 | AI功能 | AI 分析标签页 |
 
 点击底部**"保存配置"按钮**自动检测变更并保存，同时对变更的配置项执行连接测试，结果输出到右侧日志区域。
 
-#### 步骤 4：启动传感器模拟器
+#### 步骤 3：启动传感器模拟器
 
 ```bash
 uv add paho-mqtt
 uv run python tools/simulate_sensors.py
 ```
 
-每 10 秒通过 `v1/devices/me/telemetry` 推送一批带真实时间戳的传感器数据到 GateWay 设备。C 程序的 REST API 定期拉取并写入本地数据库。按 `Ctrl+C` 停止。
+模拟器使用 GateWay 设备的访问令牌（`GATEWAY_TOKEN`），以独立 MQTT Client ID 上报遥测数据。C 程序用 REST API 定期拉取这些数据写入本地数据库。按 `Ctrl+C` 停止。
 
 ### 蓝牙遥控器
 

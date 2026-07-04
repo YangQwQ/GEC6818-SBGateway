@@ -26,7 +26,7 @@ typedef struct {
     bool        can_query;
     bool        can_control;
     int         sensor_type_id;  // sensor_type_t 枚举值，-1 表示不适用
-    int         switch_id;       // 1-7，0 表示不适用
+    int         switch_id;       // 开关索引（0..SWITCH_COUNT-1），-1 表示不适用
 } device_entry_t;
 
 void          dev_reg_init(void);
@@ -39,8 +39,10 @@ bool dev_reg_list_all_json(char *out, size_t out_size);
 bool dev_reg_query_sensors_json(char *out, size_t out_size);
 bool dev_reg_query_switches_json(char *out, size_t out_size);
 
-bool dev_reg_set_switch(int switch_id, bool state);
-bool dev_reg_get_switch(int switch_id, bool *state);
+bool dev_reg_set_switch_by_key(const char *key, bool state);
+bool dev_reg_get_switch_by_key(const char *key, bool *state);
+bool dev_reg_set_switch_by_index(int index, bool state);
+bool dev_reg_get_switch_by_index(int index, bool *state);
 bool dev_reg_set_camera_power(bool on);
 bool dev_reg_get_camera_power(void);
 

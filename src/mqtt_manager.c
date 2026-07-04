@@ -70,9 +70,9 @@ static bool load_mqtt_config_from_manager(config_manager_t *config) {
         g_mqtt_ctx.config.port = port;
     }
 
-    // 客户端ID (网关ID)
-    if (!config_read_string(config, "mqtt_gateway_id", buffer, sizeof(buffer))) {
-        strcpy(g_mqtt_ctx.config.client_id, "GateWay1");
+    // 客户端ID — ThingsBoard Cloud 要求不与设备名冲突，默认用数字
+    if (!config_read_string(config, "mqtt_client_id", buffer, sizeof(buffer)) || buffer[0] == '\0') {
+        strcpy(g_mqtt_ctx.config.client_id, "1001");
     } else {
         strncpy(g_mqtt_ctx.config.client_id, buffer, sizeof(g_mqtt_ctx.config.client_id) - 1);
     }
@@ -85,14 +85,10 @@ static bool load_mqtt_config_from_manager(config_manager_t *config) {
     }
     g_mqtt_ctx.config.password[0] = '\0';
 
-    // 主题设置
-    if (!config_read_string(config, "mqtt_topic", buffer, sizeof(buffer))) {
-        strcpy(g_mqtt_ctx.config.telemetry_topic, "v1/gateway/telemetry");
-    } else {
-        strncpy(g_mqtt_ctx.config.telemetry_topic, buffer, sizeof(g_mqtt_ctx.config.telemetry_topic) - 1);
-    }
-    strcpy(g_mqtt_ctx.config.attributes_topic, "v1/gateway/attributes");
-    strcpy(g_mqtt_ctx.config.rpc_topic, "v1/gateway/rpc");
+    // MQTT 主题 — Device 级，全部硬编码
+    strcpy(g_mqtt_ctx.config.telemetry_topic, "v1/devices/me/telemetry");
+    strcpy(g_mqtt_ctx.config.attributes_topic, "v1/devices/me/attributes");
+    strcpy(g_mqtt_ctx.config.rpc_topic, "v1/devices/me/rpc/request/+");
 
     printf("MQTT配置加载完成:\n");
     printf("  服务器: %s:%d\n", g_mqtt_ctx.config.server, g_mqtt_ctx.config.port);
@@ -244,7 +240,7 @@ static void send_rpc_response(int rpc_id, bool success, const char *message) {
     }
 
     char response_topic[128];
-    snprintf(response_topic, sizeof(response_topic), "v1/gateway/rpc/%d", rpc_id);
+    snprintf(response_topic, sizeof(response_topic), "v1/devices/me/rpc/response/%d", rpc_id);
 
     char response_json[256];
     snprintf(response_json, sizeof(response_json),
@@ -258,76 +254,74 @@ static void send_rpc_response(int rpc_id, bool success, const char *message) {
 static int message_arrived(void *context, char *topicName, int topicLen, MQTTClient_message *message) {
     printf("收到消息，主题: %s\n", topicName);
     printf("消息: %.*s\n", message->payloadlen, (char *)message->payload);
-    
+
     if (strstr(topicName, "rpc") != NULL) {
         char *payload = (char *)message->payload;
-        cJSON *root = NULL;
-        cJSON *data = NULL;
-        cJSON *params = NULL;
-        cJSON *id_item = NULL;
-        cJSON *state_item = NULL;
-        cJSON *rpc_id_item = NULL;
-        
-        root = cJSON_Parse(payload);
-        if (!root) {
-            printf("JSON解析失败\n");
-            goto cleanup;
-        }
 
-        // 获取RPC ID用于响应
-        rpc_id_item = cJSON_GetObjectItem(root, "id");
+        // 从 topic 中提取 RPC request ID（device RPC 格式: v1/devices/me/rpc/request/{id}）
         int rpc_id = -1;
-        if (rpc_id_item && cJSON_IsNumber(rpc_id_item)) {
-            rpc_id = rpc_id_item->valueint;
+        const char *prefix = "v1/devices/me/rpc/request/";
+        const char *pos = strstr(topicName, prefix);
+        if (pos) {
+            rpc_id = atoi(pos + strlen(prefix));
         }
 
-        data = cJSON_GetObjectItem(root, "data");
-        if (!data) {
-            printf("未找到data字段\n");
-            // 发送错误响应
-            if (rpc_id > 0) {
-                send_rpc_response(rpc_id, false, "No data field");
-            }
+        // Device RPC 格式: {"method":"setSwitch","params":{"switch":"...","value":bool}}
+        // 没有 gateway RPC 的 data 和外层 id 包装
+        cJSON *root = cJSON_Parse(payload);
+        if (!root) {
+            printf("RPC JSON解析失败\n");
+            if (rpc_id > 0) send_rpc_response(rpc_id, false, "Invalid JSON");
             goto cleanup;
         }
 
-        params = cJSON_GetObjectItem(data, "params");
+        cJSON *method = cJSON_GetObjectItem(root, "method");
+        cJSON *params = cJSON_GetObjectItem(root, "params");
+
+        if (!method || !cJSON_IsString(method)) {
+            printf("RPC: 缺少method字段\n");
+            if (rpc_id > 0) send_rpc_response(rpc_id, false, "No method");
+            cJSON_Delete(root);
+            goto cleanup;
+        }
+
+        if (strcmp(method->valuestring, "setSwitch") != 0) {
+            printf("RPC: 未知方法 %s\n", method->valuestring);
+            if (rpc_id > 0) send_rpc_response(rpc_id, false, "Unknown method");
+            cJSON_Delete(root);
+            goto cleanup;
+        }
+
         if (!params) {
-            printf("未找到params字段\n");
-            if (rpc_id > 0) {
-                send_rpc_response(rpc_id, false, "No params field");
-            }
+            printf("RPC: 缺少params字段\n");
+            if (rpc_id > 0) send_rpc_response(rpc_id, false, "No params");
+            cJSON_Delete(root);
             goto cleanup;
         }
 
-        id_item = cJSON_GetObjectItem(params, "id");
-        state_item = cJSON_GetObjectItem(params, "state");
-        
-        if (id_item && state_item) {
-            int switch_id = id_item->valueint;
-            bool state = cJSON_IsTrue(state_item);
-            
-            printf("解析成功: switch_id=%d, state=%d, rpc_id=%d\n", switch_id, state, rpc_id);
-            
-            // 发送成功响应
-            if (rpc_id > 0) {
-                send_rpc_response(rpc_id, true, "Command received");
-            }
-            
-            // 使用安全的入队函数
-            // extern void enqueue_rpc_message(int switch_id, bool state);
-            enqueue_rpc_message(switch_id, state);
+        cJSON *switch_obj = cJSON_GetObjectItem(params, "switch");
+        cJSON *value_obj = cJSON_GetObjectItem(params, "value");
+
+        if (switch_obj && cJSON_IsString(switch_obj) && value_obj) {
+            const char *switch_key = switch_obj->valuestring;
+            bool state = cJSON_IsTrue(value_obj);
+
+            printf("RPC: switch=%s, state=%d, rpc_id=%d\n", switch_key, state, rpc_id);
+
+            if (rpc_id > 0) send_rpc_response(rpc_id, true, "OK");
+
+            enqueue_rpc_message(switch_key, state);
         } else {
-            printf("缺少id或state字段\n");
-            if (rpc_id > 0) {
-                send_rpc_response(rpc_id, false, "Missing id or state field");
-            }
+            printf("RPC: 缺少switch或value字段\n");
+            if (rpc_id > 0) send_rpc_response(rpc_id, false, "Missing switch/value");
         }
-        
+
+        cJSON_Delete(root);
+
     cleanup:
-        if (root) cJSON_Delete(root);
+        ;
     }
-    
+
     // 确保正确释放MQTT资源
     MQTTClient_freeMessage(&message);
     MQTTClient_free(topicName);
@@ -499,17 +493,25 @@ bool mqtt_start_connection(void) {
     return true;
 }
 
-bool mqtt_publish_switch_attribute(const char *device_name, bool state) {
+bool mqtt_publish_all_switches(void) {
     if (!mqtt_is_connected()) {
         printf("MQTT客户端未连接\n");
         return false;
     }
 
-    // 构建属性JSON
+    // 构建扁平属性 JSON: {"motor_power":true,"camera_power":false,...}
+    // 不再为每个开关创建虚拟设备，所有开关作为网关自身属性上报
     char payload[512];
-    snprintf(payload, sizeof(payload),
-             "{\"%s\": {\"switch_state\": %s}}",
-             device_name, state ? "true" : "false");
+    int pos = 0;
+    pos += snprintf(payload + pos, sizeof(payload) - pos, "{");
+    for (int i = 0; i < SWITCH_COUNT; i++) {
+        pos += snprintf(payload + pos, sizeof(payload) - pos,
+                        "%s\"%s\":%s",
+                        i > 0 ? "," : "",
+                        g_switch_defs[i].key,
+                        rpc_get_switch_state_by_index(i) ? "true" : "false");
+    }
+    pos += snprintf(payload + pos, sizeof(payload) - pos, "}");
 
     // 使用异步 publish 队列，不阻塞 UI 线程
     return publish_enqueue(g_mqtt_ctx.config.attributes_topic, payload,

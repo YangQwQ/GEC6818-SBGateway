@@ -8,8 +8,32 @@
 /*********************************** 宏定义 ***********************************/
 #define MAX_DEVICES 10
 #define LOG_BUFFER_SIZE 256
-#define MAX_SWITCHES 7
 #define MAX_UI_UPDATES 32  // UI更新队列最大容量
+
+/*********************************** 虚拟开关定义 ***********************************/
+#define SWITCH_COUNT 8
+#define SWITCH_KEY_LEN 32
+
+// 开关索引枚举
+typedef enum {
+    SWITCH_MOTOR_POWER = 0,       // 电机电源
+    SWITCH_CAMERA_POWER,           // 摄像头电源
+    SWITCH_TEMP_SENSOR_POWER,      // 温度传感器
+    SWITCH_HUMIDITY_SENSOR_POWER,  // 湿度传感器
+    SWITCH_LIGHT_SENSOR_POWER,     // 光照传感器
+    SWITCH_DO_SENSOR_POWER,        // 溶解氧传感器
+    SWITCH_PH_SENSOR_POWER,        // PH传感器
+    SWITCH_TURBIDITY_SENSOR_POWER  // 浊度传感器
+} switch_index_t;
+
+// 开关定义：ThingsBoard 属性 key + 中文名
+typedef struct {
+    const char *key;       // MQTT 属性键名，如 "motor_power"
+    const char *name;      // 中文名，如 "电机电源"
+} switch_def_t;
+
+// 全局开关定义表
+extern const switch_def_t g_switch_defs[SWITCH_COUNT];
 
 /*********************************** 类型定义 ***********************************/
 typedef enum {
@@ -71,15 +95,6 @@ typedef struct {
     unsigned char last_update_time;
 } device_status_t;
 
-typedef struct {
-    int switch_id;
-    char device_name[32];
-    lv_obj_t *switch_obj1;
-    lv_obj_t *switch_obj2;
-    bool current_state;
-    bool pending_update;
-} switch_control_t;
-
 /*********************************** 全局变量声明 ***********************************/
 extern lv_font_t *font;
 extern lv_obj_t *main_screen;
@@ -102,7 +117,7 @@ extern volatile bool is_rpc_updating;
 extern lv_obj_t *ui_LogDisplayer;
 extern lv_obj_t *ui_Time;
 extern lv_obj_t *ui_MainTabView;
-// ui_Tab4Switch1-7 已在 UI 重构中移除，保留注释以便后续恢复
+// ui_Tab4Switch1-7 已在 UI 重构中移除，开关改为网关属性方式管理
 // extern lv_obj_t *ui_Tab4Switch1, *ui_Tab4Switch2, *ui_Tab4Switch3;
 // extern lv_obj_t *ui_Tab4Switch4, *ui_Tab4Switch5, *ui_Tab4Switch6, *ui_Tab4Switch7;
 

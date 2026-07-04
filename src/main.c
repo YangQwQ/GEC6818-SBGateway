@@ -348,11 +348,10 @@ static void delayed_send_initial_states(lv_timer_t *timer) {
   if (!mqtt_is_connected()) {
     printf("MQTT未连接，延迟发送初始状态\n");
 
-    // 如果未连接，重新安排定时器
     static int retry_count = 0;
     if (retry_count < 3) {
       retry_count++;
-      lv_timer_set_repeat_count(timer, 1); // 重新启用
+      lv_timer_set_repeat_count(timer, 1);
       return;
     } else {
       printf("重试3次后仍无法发送初始状态\n");
@@ -367,16 +366,13 @@ static void delayed_send_initial_states(lv_timer_t *timer) {
 
   already_sent = true;
 
-  // 使用内部开关状态（UI 开关对象在重构中已移除）
-  for (int i = 0; i < 7; i++) {
-    bool state = rpc_get_switch_state(i + 1);
-    char device_name[32];
-    snprintf(device_name, sizeof(device_name), "Switch_%02d", i + 1);
-
-    usleep(500000); // 500ms间隔
+  // 一次性发布所有开关状态为网关自身属性
+  if (mqtt_publish_all_switches()) {
+    add_log("已发送开关初始状态\n");
+  } else {
+    add_log("发送开关初始状态失败\n");
   }
 
-  add_log("已发送开关初始状态\n");
   lv_timer_del(timer);
 }
 
@@ -387,18 +383,10 @@ static void mqtt_heartbeat_callback(lv_timer_t *timer) {
   if (!mqtt_is_connected())
     return;
 
-  // 每60秒上报一次所有开关状态
+  // 每60秒上报一次所有开关状态（一次性发布为网关自身属性）
   if (counter % 60 == 0) {
-    for (int i = 0; i < 7; i++) {
-      bool state = rpc_get_switch_state(i + 1);
-      char device_name[32];
-      snprintf(device_name, sizeof(device_name), "Switch_%02d", i + 1);
-
-      mqtt_publish_switch_attribute(device_name, state);
-      usleep(100000); // 100ms间隔
-    }
-
     printf("心跳: 上报所有开关状态\n");
+    mqtt_publish_all_switches();
   }
 }
 

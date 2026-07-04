@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 项目概述
 
-SBGateway（水产环境感知管理系统）是一个运行在 GEC6818 ARM Linux 开发板上的嵌入式 C 程序。它通过 MQTT 和 REST API 连接 ThingsBoard IoT 平台，管理 7 路开关设备和 6 类传感器，集成 AI 分析对话功能，提供基于 LVGL v9.1 的触屏图形界面。
+SBGateway（水产环境感知管理系统）是一个运行在 GEC6818 ARM Linux 开发板上的嵌入式 C 程序。它通过 MQTT 和 REST API 连接 ThingsBoard IoT 平台，管理 8 个虚拟开关和 6 类传感器，集成 AI 分析对话功能，提供基于 LVGL v9.1 的触屏图形界面。
 
 ## 构建命令
 
@@ -152,7 +152,7 @@ Paho 同步 API 的 `MQTTClient_publish` / `MQTTClient_publishMessage` 是阻塞
 - `mqtt_manager.c` 中维护一个 `mqtt_publish_task_t` 链表队列（mutex + cond）
 - 后台线程 `publish_worker()` 阻塞在 `pthread_cond_wait`，有任务时出队并执行实际的 `MQTTClient_publish`
 - 主线程调用 `publish_enqueue(topic, payload, len, qos, retained)` 仅做 malloc + 链表插入 + signal（微秒级）
-- 开关属性上报 (`mqtt_publish_switch_attribute`) 和 RPC 响应 (`send_rpc_response`) 均通过队列异步发送
+- 开关属性上报 (`mqtt_publish_all_switches`) 和 RPC 响应 (`send_rpc_response`) 均通过队列异步发送
 - 连接成功后 `publish_worker_start()`，断开前 `publish_worker_stop()` 清空队列
 
 ### REST API — ThingsBoard Cloud 遥测数据
@@ -286,8 +286,8 @@ AI 回复末尾必须包含选项 JSON 块：
 |--------|------|----------|
 | `get_sensor_values` | 查询指定/所有传感器当前值 | device_registry |
 | `get_historical_data` | 按日期查询历史数据 | sensor_data_manager |
-| `get_switch_states` | 查询所有开关状态 | rpc_queue_manager |
-| `control_switch` | 控制开关（预留接口） | rpc_queue_manager |
+| `get_switch_states` | 查询 8 个虚拟开关状态 | rpc_queue_manager |
+| `control_switch` | 控制开关（支持中文名或键名匹配） | rpc_queue_manager |
 | `get_camera_status` | 查询摄像头状态 | device_registry |
 | `list_all_devices` | 列出所有设备 | device_registry |
 
@@ -300,8 +300,8 @@ AI 回复末尾必须包含选项 JSON 块：
 - **SQLite**: 配置管理器（`config_manager.c`）和传感器数据管理器（`sensor_data_manager.c`）均使用 SQLite 存储。SQLite 合并源码位于 `lib/sqlite3/` 目录，编译参数 `-DSQLITE_THREADSAFE=0 -DSQLITE_OMIT_LOAD_EXTENSION`。数据库文件：`./config.db`（配置）、`./sensor_data.db`（传感器历史数据）。
 - **cJSON**: 用于 JSON 解析/构建（tb_rest_api.c、rpc_queue_manager.c、ai_agent.c、ai_tools.c）
 - **MQTT 库**: Eclipse Paho MQTT C 客户端位于 `lib/MQTT/` 目录，非子模块，直接源码编译。使用同步 API + 后台连接线程。
-- **MQTT 认证**: 使用网关 Token 认证（Token 作为 MQTT username，密码留空），配置键为 `mqtt_gateway_token`
-- **MQTT 连接**: 异步后台线程连接，连接回调由主线程 `monitor_mqtt_connection` 定时器安全触发
+- **MQTT 认证**: 使用设备 Token 认证（Token 作为 MQTT username，密码留空）。使用 Device 级 MQTT 主题 (`v1/devices/me/...`)，配置键为 `mqtt_gateway_token`
+- **MQTT 连接**: 异步后台线程连接，连接回调由主线程 `monitor_mqtt_connection` 定时器安全触发。程序与模拟器共用 GateWay token（不同 Client ID），不冲突
 - **FreeType**: 交叉编译好的库位于 `prebuilt/freetype/`，开发板需部署 `libfreetype.so.6` 到 `/lib/`
 - **FFmpeg**: ARM 静态库位于 `prebuilt/ffmpeg/lib/`，头文件位于 `prebuilt/ffmpeg/include/`。编译标志 `-I./prebuilt/ffmpeg/include -D__STDC_CONSTANT_MACROS`，链接标志 `-lavcodec -lavformat -lavutil -lswscale -lswresample`（`--start-group` 包裹）。启用解码器：h264/hevc/mpeg4/mpeg2video/mpeg1video/mjpeg/aac/mp3/ac3/flac/pcm_s16le
 - **ALSA**: ARM 静态库位于 `prebuilt/alsa/lib/`，头文件位于 `prebuilt/alsa/include/`。链接标志 `-lasound -ldl`。开发板内核需有 ALSA 驱动（`/dev/snd/` 设备节点）
@@ -314,8 +314,8 @@ AI 回复末尾必须包含选项 JSON 块：
 - **图表设计**: TodayChart（Tab2）和 DetailChart（DetailPage）统一为 25 个数据点（当日 0 点至次日 0 点，每小时一个槽位）。X 轴刻度范围 0-6，共 25 个 tick（6×4+1），主刻度每 4 个（对应 0h/4h/8h/12h/16h/20h/24h）。图表对象命名: `ui_{Sensor}TodayChart` / `ui_{Sensor}DetailChart`，X/Y 轴对象带 `_Xaxis`/`_Yaxis1`/`_Yaxis2` 后缀
 - **图表数据插值**: 缺失数据点通过 `fill_invalid_values()` 线性插值填充（最近两个有效点之间按比例计算），无有效点时全部置为 0
 - **面板可见性**: `update_sensor_visibility()` 自动隐藏离线且从未收到数据的传感器面板/图表，收到数据后自动显示
-- **ThingsBoard RPC**: 开关控制指令方法名为 `setSwitchState`，参数 `{'id': <1-7>, 'state': <bool>}`
-- **设备命名**: 7 个开关设备名为 `Switch_01` 到 `Switch_07`
+- **ThingsBoard RPC**: 开关控制指令通过 Device RPC 下发（订阅 `v1/devices/me/rpc/request/+`）。方法名 `setSwitch`，参数 `{"switch":"<key>","value":<bool>}`。支持的 key：`motor_power`, `camera_power`, `temp_sensor_power`, `humidity_sensor_power`, `light_sensor_power`, `do_sensor_power`, `ph_sensor_power`, `turbidity_sensor_power`
+- **虚拟开关**: 8 个虚拟开关作为网关自身属性管理（不再创建 ThingsBoard 子设备）。开关定义见 `src/ui_global.h` 的 `g_switch_defs[]` 表。MQTT 属性发布为扁平 JSON：`{"motor_power":false,...}`，通过 `v1/devices/me/attributes` 主题上报。`rpc_queue_manager.c` 提供 `switch_key_to_index()`/`switch_index_to_key()` 辅助函数
 - **Agent 配置**: 供应商选择、API Key 存储在 config.db（键：`agent_api_key`、`agent_supplier`、`agent_model`），由 `ai_agent_load_config()` 读取
 - **REST API 配置**: 服务器地址、用户名、密码、获取间隔存储在 config.db（键：`rest_server_url`、`rest_username`、`rest_password`、`data_fetch_interval`）
 - **MQTT 配置**: 服务器、端口、网关ID、Token、Topic 存储在 config.db（键：`mqtt_server`、`mqtt_port`、`mqtt_gateway_id`、`mqtt_gateway_token`、`mqtt_topic`）
@@ -326,7 +326,7 @@ AI 回复末尾必须包含选项 JSON 块：
   - 日志辅助函数 `cfg_msg_append()` / `cfg_msg_clear()` 操作 `ui_CfgMsgTextArea`
 - **摄像头功能**: 目前为本地 UI 交互（Power 切换、Capture 时间戳更新、History 占位），不涉及远程画面获取
 - **视频播放功能**: 通过 `video_player.c/h` 模块实现。FFmpeg 软解 + ALSA 音频。支持播放/暂停、速度控制（0.5x/1x/2x/4x 正向，-1x 正常速度倒放）、拖动 seek、音量调节。输出格式 BGR24 → LVGL `LV_COLOR_FORMAT_RGB888`（ARM 上避免使用 `AV_PIX_FMT_BGRA`，其 C 回退路径有对齐 bug）。两个 LVGL 定时器：帧刷新（30ms）和进度条更新（200ms）。速度 ≠ 1x 时自动静音。ALSA 使用 `plughw:0,0` 直接指定 I2S 声卡。倒放使用 seek-back + 重解码方式，有 300 包搜索上限 + fallback 防止死循环。`av_read_frame` 阻塞通过 `interrupt_callback` 中断。
-- **开关 UI 对象**: `ui_Tab4Switch1-7` 在 UI 重构中已移除。开关状态跟踪通过 `rpc_queue_manager.c` 的内部 `g_switch_states` 数组实现。获取开关状态使用 `rpc_get_switch_state(id)`。
+- **开关 UI 对象**: `ui_Tab4Switch1-7` 在 UI 重构中已移除。开关状态跟踪通过 `rpc_queue_manager.c` 的内部 `g_switch_states[SWITCH_COUNT]` 数组（8 个虚拟开关）。获取开关状态使用 `rpc_get_switch_state_by_key(key)` 或 `rpc_get_switch_state_by_index(index)`。开关键名定义见 `g_switch_defs[]`。
 - **视频播放 UI 对象**: `ui_CamVideoSourceImg`（Tab4 视频预览区，点击进入 AlbumPage）、`ui_AlbumVideoSourceImg`（播放画面，534x300）、`ui_AlbumProgressSlider`（进度条）、`ui_AlbumVolumnSlider`（音量条）、`ui_AlbumVideoFilesDropdown`（文件选择下拉框）、`ui_AlbumOptPlayBtn`（播放/暂停，"▶"/"||"）、`ui_AlbumOptBackwardBtn`（降速）、`ui_AlbumOptForwardBtn`（升速）。视频事件处理在 `ui_events.c` 末尾 `视频播放事件` 区域。
 - **FFmpeg/ALSA 交叉编译**: 详见 `tools/video_deploy_note.md`
 - **蓝牙遥控器** (`ble_controller.c/h`): JDY 系列 BLE 串口模块，设备路径 `BLE_SERIAL_DEVICE` (`/dev/ttySAC1`)，波特率 9600。初始化时发送 AT 指令配置模块名称 `AC-Ciallo` 和配对码 `0721`。后台接收线程阻塞读取串口，按行分割后推入命令队列（mutex 保护），LVGL 定时器（100ms）在主线程消费队列并调用视频 API。连接状态判定：10 秒内收到数据视为已连接（`BLE_CONN_TIMEOUT_SEC`）。

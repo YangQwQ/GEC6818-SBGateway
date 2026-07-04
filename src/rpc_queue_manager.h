@@ -4,12 +4,13 @@
 #include <stdbool.h>
 #include <pthread.h>
 #include "lvgl/lvgl.h"
+#include "ui_global.h"
 
 #define RPC_QUEUE_SIZE 10
 
-// RPC队列消息结构 - 重命名避免冲突
+// RPC队列消息结构
 typedef struct {
-    int switch_id;
+    char switch_key[SWITCH_KEY_LEN];  // 开关属性键名，如 "motor_power"
     bool state;
 } rpc_queue_item_t;
 
@@ -20,10 +21,14 @@ extern int queue_tail;
 extern pthread_mutex_t queue_mutex;
 extern volatile bool is_rpc_updating;
 
+// 辅助函数：键名 ↔ 索引转换
+int  switch_key_to_index(const char *key);
+const char* switch_index_to_key(int index);
+
 // 队列函数
-bool enqueue_rpc_message(int switch_id, bool state);
+bool enqueue_rpc_message(const char *switch_key, bool state);
 void process_rpc_queue(lv_timer_t *timer);
-void update_switch_by_rpc(int switch_id, bool state);
+void update_switch_by_rpc(const char *switch_key, bool state);
 
 // 开关同步事件处理函数
 void switch_sync_event_handler(lv_event_t *e);
@@ -33,7 +38,8 @@ void reset_rpc_flag(lv_timer_t *timer);
 void mqtt_handle_rpc_message(const char *topic, const char *payload);
 
 // 内部开关状态查询（供 device_registry 等模块使用）
-bool rpc_get_switch_state(int switch_id);
+bool rpc_get_switch_state_by_key(const char *key);
+bool rpc_get_switch_state_by_index(int index);
 int  rpc_get_all_switches_json(char *out, size_t out_size);
 
 #endif // RPC_QUEUE_MANAGER_H

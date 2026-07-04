@@ -2,6 +2,7 @@
 #include "device_registry.h"
 #include "device_manager.h"
 #include "rpc_queue_manager.h"
+#include "mqtt_manager.h"
 #include "sensor_data_manager.h"
 #include "ui_global.h"
 #include <stdio.h>
@@ -38,13 +39,13 @@ void dev_reg_init(void) {
         g_dev_count++;
     }
 
-    // 注册 7 个开关
-    for (int i = 1; i <= 7; i++) {
+    // 注册 8 个虚拟开关（电机电源、摄像头电源、6 个传感器电源）
+    for (int i = 0; i < SWITCH_COUNT; i++) {
         device_entry_t *d = &g_devices[g_dev_count];
         d->id = g_dev_count;
         d->type = DEV_TYPE_SWITCH;
-        snprintf(d->name, DEV_REG_NAME_LEN, "Switch_%02d", i);
-        snprintf(d->description, sizeof(d->description), "开关设备 %d", i);
+        snprintf(d->name, DEV_REG_NAME_LEN, "%s", g_switch_defs[i].name);
+        snprintf(d->description, sizeof(d->description), "%s控制", g_switch_defs[i].name);
         d->is_online = true;
         snprintf(d->current_value, DEV_REG_VALUE_LEN, "OFF");
         d->can_query = true;
@@ -104,12 +105,8 @@ void dev_reg_refresh(void) {
             break;
         }
         case DEV_TYPE_SWITCH: {
-            bool st;
-            if (rpc_get_switch_state(d->switch_id)) {
-                snprintf(d->current_value, DEV_REG_VALUE_LEN, "ON");
-            } else {
-                snprintf(d->current_value, DEV_REG_VALUE_LEN, "OFF");
-            }
+            bool st = rpc_get_switch_state_by_index(d->switch_id);
+            snprintf(d->current_value, DEV_REG_VALUE_LEN, st ? "ON" : "OFF");
             d->is_online = true;
             break;
         }
@@ -170,25 +167,43 @@ bool dev_reg_query_switches_json(char *out, size_t out_size) {
     for (int i = 0; i < g_dev_count; i++) {
         if (g_devices[i].type != DEV_TYPE_SWITCH) continue;
         device_entry_t *d = &g_devices[i];
+        int sw_idx = d->switch_id;
         pos += snprintf(out + pos, out_size - pos,
-            "%s{\"name\":\"%s\",\"state\":\"%s\"}",
-            first ? "" : ",", d->name, d->current_value);
+            "%s{\"name\":\"%s\",\"key\":\"%s\",\"state\":\"%s\"}",
+            first ? "" : ",",
+            d->name,
+            (sw_idx >= 0 && sw_idx < SWITCH_COUNT) ? g_switch_defs[sw_idx].key : "unknown",
+            d->current_value);
         first = false;
     }
     pos += snprintf(out + pos, out_size - pos, "]}");
     return true;
 }
 
-bool dev_reg_set_switch(int switch_id, bool state) {
-    // 调用 RPC 队列模块更新内部状态
-    // TODO: 当 MQTT 连接可用时，调用 mqtt_publish_switch_attribute
-    printf("设备注册表: 设置 Switch_%02d = %s\n", switch_id, state ? "ON" : "OFF");
+bool dev_reg_set_switch_by_key(const char *key, bool state) {
+    int idx = switch_key_to_index(key);
+    if (idx < 0) return false;
+    printf("设备注册表: 设置 %s(%s) = %s\n", g_switch_defs[idx].name, key, state ? "ON" : "OFF");
+    // 更新内部状态并发布 MQTT 属性
+    enqueue_rpc_message(key, state);
+    mqtt_publish_all_switches();
     return true;
 }
 
-bool dev_reg_get_switch(int switch_id, bool *state) {
+bool dev_reg_get_switch_by_key(const char *key, bool *state) {
     if (!state) return false;
-    *state = rpc_get_switch_state(switch_id);
+    *state = rpc_get_switch_state_by_key(key);
+    return true;
+}
+
+bool dev_reg_set_switch_by_index(int index, bool state) {
+    if (index < 0 || index >= SWITCH_COUNT) return false;
+    return dev_reg_set_switch_by_key(g_switch_defs[index].key, state);
+}
+
+bool dev_reg_get_switch_by_index(int index, bool *state) {
+    if (!state) return false;
+    *state = rpc_get_switch_state_by_index(index);
     return true;
 }
 

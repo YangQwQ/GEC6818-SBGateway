@@ -182,16 +182,6 @@ void ui_SettingPage_screen_init(void)
 
 
 
-    ui_MqttGatewayID = ui_LineEdit_create(ui_MqttCfgTab);
-    lv_obj_set_x(ui_MqttGatewayID, 0);
-    lv_obj_set_y(ui_MqttGatewayID, 0);
-
-    lv_label_set_text(ui_comp_get_child(ui_MqttGatewayID, UI_COMP_LINEEDIT_DESC), "网关ID");
-
-    lv_textarea_set_placeholder_text(ui_comp_get_child(ui_MqttGatewayID, UI_COMP_LINEEDIT_TEXTINPUT), "gatewayID...");
-
-
-
     ui_MqttGatewayToken = ui_LineEdit_create(ui_MqttCfgTab);
     lv_obj_set_x(ui_MqttGatewayToken, 0);
     lv_obj_set_y(ui_MqttGatewayToken, 0);
@@ -202,14 +192,14 @@ void ui_SettingPage_screen_init(void)
 
 
 
-    ui_MqttGatewayTopic = ui_LineEdit_create(ui_MqttCfgTab);
-    lv_obj_set_x(ui_MqttGatewayTopic, 0);
-    lv_obj_set_y(ui_MqttGatewayTopic, 0);
+    ui_MqttClientID = ui_LineEdit_create(ui_MqttCfgTab);
+    lv_obj_set_x(ui_MqttClientID, 0);
+    lv_obj_set_y(ui_MqttClientID, 0);
 
-    lv_label_set_text(ui_comp_get_child(ui_MqttGatewayTopic, UI_COMP_LINEEDIT_DESC), "主题");
+    lv_label_set_text(ui_comp_get_child(ui_MqttClientID, UI_COMP_LINEEDIT_DESC), "客户端ID");
 
-    lv_textarea_set_text(ui_comp_get_child(ui_MqttGatewayTopic, UI_COMP_LINEEDIT_TEXTINPUT), "vi/gateway/telemetry");
-    lv_textarea_set_placeholder_text(ui_comp_get_child(ui_MqttGatewayTopic, UI_COMP_LINEEDIT_TEXTINPUT), "ciallo!");
+    lv_textarea_set_text(ui_comp_get_child(ui_MqttClientID, UI_COMP_LINEEDIT_TEXTINPUT), "6666");
+    lv_textarea_set_placeholder_text(ui_comp_get_child(ui_MqttClientID, UI_COMP_LINEEDIT_TEXTINPUT), "any number...");
 
 
 

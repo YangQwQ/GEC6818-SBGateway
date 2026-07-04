@@ -167,7 +167,8 @@ static int build_system_prompt(char *out, size_t out_size) {
         "或 negative（否定/结束）。选项数量 2-5 个。\n"
         "必须包含至少一个 affirmative 和一个 negative 选项。\n\n"
         "当前可用的传感器：温度(°C)、湿度(%)、光照(Lux)、溶解氧(mg/L)、PH、浊度(NTU)。\n"
-        "开关设备：Switch_01 到 Switch_07。\n"
+        "可控开关（虚拟）：电机电源、摄像头电源、温度传感器、湿度传感器、"
+        "光照传感器、溶解氧传感器、PH传感器、浊度传感器。\n"
         "摄像头：Camera-01。");
 
     return pos;

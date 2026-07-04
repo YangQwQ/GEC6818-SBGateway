@@ -3,24 +3,55 @@
 #include <stdlib.h>
 #include <string.h>
 #include <pthread.h>
-#include <cjson/cJSON.h>  // 添加JSON解析
+#include <cjson/cJSON.h>
 
 #include "rpc_queue_manager.h"
 #include "ui_global.h"
 #include "./ui/ui.h"
 
-// 全局队列变量 - 现在只是声明，不是在main.c中定义
+// ─── 开关定义表（全局）───
+const switch_def_t g_switch_defs[SWITCH_COUNT] = {
+    {"motor_power",            "电机电源"},
+    {"camera_power",           "摄像头电源"},
+    {"temp_sensor_power",      "温度传感器"},
+    {"humidity_sensor_power",  "湿度传感器"},
+    {"light_sensor_power",     "光照传感器"},
+    {"do_sensor_power",        "溶解氧传感器"},
+    {"ph_sensor_power",        "PH传感器"},
+    {"turbidity_sensor_power", "浊度传感器"},
+};
+
+// ─── 辅助函数：键名 ↔ 索引转换 ───
+int switch_key_to_index(const char *key) {
+    if (!key) return -1;
+    for (int i = 0; i < SWITCH_COUNT; i++) {
+        if (strcmp(g_switch_defs[i].key, key) == 0) return i;
+    }
+    return -1;
+}
+
+const char* switch_index_to_key(int index) {
+    if (index < 0 || index >= SWITCH_COUNT) return NULL;
+    return g_switch_defs[index].key;
+}
+
+// ─── 全局队列变量 ───
 rpc_queue_item_t rpc_queue[RPC_QUEUE_SIZE];
 int queue_head = 0;
 int queue_tail = 0;
 pthread_mutex_t queue_mutex = PTHREAD_MUTEX_INITIALIZER;
 volatile bool is_rpc_updating = false;
 
-// 内部开关状态跟踪（UI 开关对象可能在重构中被移除，使用内部状态兜底）
-static bool g_switch_states[7] = {false};
+// 内部开关状态跟踪（8 个虚拟开关）
+static bool g_switch_states[SWITCH_COUNT] = {false};
 
 /*********************************** RPC队列管理 ***********************************/
-bool enqueue_rpc_message(int switch_id, bool state) {
+bool enqueue_rpc_message(const char *switch_key, bool state) {
+    if (!switch_key || switch_key_to_index(switch_key) < 0) {
+        printf("RPC: 无效的开关键名: %s\n", switch_key ? switch_key : "(null)");
+        return false;
+    }
+
     pthread_mutex_lock(&queue_mutex);
 
     if ((queue_tail + 1) % RPC_QUEUE_SIZE == queue_head) {
@@ -29,11 +60,12 @@ bool enqueue_rpc_message(int switch_id, bool state) {
         return false;
     }
 
-    rpc_queue[queue_tail].switch_id = switch_id;
+    strncpy(rpc_queue[queue_tail].switch_key, switch_key, SWITCH_KEY_LEN - 1);
+    rpc_queue[queue_tail].switch_key[SWITCH_KEY_LEN - 1] = '\0';
     rpc_queue[queue_tail].state = state;
     queue_tail = (queue_tail + 1) % RPC_QUEUE_SIZE;
 
-    printf("RPC消息入队: switch_id=%d, state=%d\n", switch_id, state);
+    printf("RPC消息入队: key=%s, state=%d\n", switch_key, state);
     pthread_mutex_unlock(&queue_mutex);
     return true;
 }
@@ -59,7 +91,7 @@ void process_rpc_queue(lv_timer_t *timer) {
         pthread_mutex_unlock(&queue_mutex);
         
         // 在主线程中处理消息
-        update_switch_by_rpc(msg.switch_id, msg.state);
+        update_switch_by_rpc(msg.switch_key, msg.state);
         
         // 重新加锁处理下一条消息
         pthread_mutex_lock(&queue_mutex);
@@ -68,33 +100,28 @@ void process_rpc_queue(lv_timer_t *timer) {
     pthread_mutex_unlock(&queue_mutex);
 }
 
-void update_switch_by_rpc(int switch_id, bool state) {
-    if (switch_id < 1 || switch_id > 7) {
-        printf("无效的开关ID: %d\n", switch_id);
+void update_switch_by_rpc(const char *switch_key, bool state) {
+    int index = switch_key_to_index(switch_key);
+    if (index < 0) {
+        printf("无效的开关键名: %s\n", switch_key ? switch_key : "(null)");
         return;
     }
 
-    printf("RPC更新开关%d: %s\n", switch_id, state ? "开" : "关");
+    printf("RPC更新开关 %s: %s\n", switch_key, state ? "开" : "关");
 
     // 标记为RPC更新中
     is_rpc_updating = true;
 
-    // 更新内部状态（UI 开关对象可能在重构中不可用，内部状态始终可靠）
-    int index = switch_id - 1;
+    // 更新内部状态
     g_switch_states[index] = state;
-
-    // Tab4 开关 — UI 重构后可能为 NULL，添加保护
-    // lv_obj_t *tab_switches[7] = {ui_Tab4Switch1, ..., ui_Tab4Switch7};
-    // 当前 UI 开关对象不可用，仅更新内部状态
-    printf("RPC: Switch_%02d 内部状态更新为 %s (UI开关暂不可用)\n",
-           switch_id, state ? "开" : "关");
 
     // 创建定时器来重置RPC标志
     lv_timer_t *reset_timer = lv_timer_create(reset_rpc_flag, 50, NULL);
 
     // 添加日志
-    char log_msg[100];
-    snprintf(log_msg, sizeof(log_msg), "RPC控制: Switch_%02d -> %s\n", switch_id, state ? "开" : "关");
+    char log_msg[128];
+    snprintf(log_msg, sizeof(log_msg), "RPC控制: %s -> %s\n",
+             g_switch_defs[index].name, state ? "开" : "关");
     printf("%s", log_msg);
 
     // 使用安全的方式添加日志
@@ -106,13 +133,13 @@ void update_switch_by_rpc(int switch_id, bool state) {
 }
 
 /*********************************** JSON解析辅助函数 ***********************************/
-static bool parse_json_rpc_message(const char *json_str, int *switch_id, bool *state) {
+static bool parse_json_rpc_message(const char *json_str, char *switch_key_out, size_t key_size, bool *state) {
     cJSON *root = cJSON_Parse(json_str);
     if (!root) {
         printf("JSON解析失败\n");
         return false;
     }
-    
+
     // 解析方法名
     cJSON *method = cJSON_GetObjectItem(root, "method");
     if (!method || !cJSON_IsString(method)) {
@@ -120,14 +147,14 @@ static bool parse_json_rpc_message(const char *json_str, int *switch_id, bool *s
         cJSON_Delete(root);
         return false;
     }
-    
-    // 只处理setSwitch方法
+
+    // 只处理 setSwitch 方法
     if (strcmp(method->valuestring, "setSwitch") != 0) {
         printf("未知的RPC方法: %s\n", method->valuestring);
         cJSON_Delete(root);
         return false;
     }
-    
+
     // 解析参数
     cJSON *params = cJSON_GetObjectItem(root, "params");
     if (!params) {
@@ -135,27 +162,28 @@ static bool parse_json_rpc_message(const char *json_str, int *switch_id, bool *s
         cJSON_Delete(root);
         return false;
     }
-    
-    // 解析switch_id
-    cJSON *switch_id_obj = cJSON_GetObjectItem(params, "switch_id");
-    if (!switch_id_obj || !cJSON_IsNumber(switch_id_obj)) {
-        printf("找不到switch_id字段\n");
+
+    // 解析 switch（字符串键名，如 "motor_power"）
+    cJSON *switch_obj = cJSON_GetObjectItem(params, "switch");
+    if (!switch_obj || !cJSON_IsString(switch_obj)) {
+        printf("找不到switch字段\n");
         cJSON_Delete(root);
         return false;
     }
-    
-    // 解析state
-    cJSON *state_obj = cJSON_GetObjectItem(params, "state");
-    if (!state_obj) {
-        printf("找不到state字段\n");
+
+    // 解析 value（布尔状态）
+    cJSON *value_obj = cJSON_GetObjectItem(params, "value");
+    if (!value_obj) {
+        printf("找不到value字段\n");
         cJSON_Delete(root);
         return false;
     }
-    
+
     // 设置返回值
-    *switch_id = switch_id_obj->valueint;
-    *state = cJSON_IsTrue(state_obj) ? true : false;
-    
+    strncpy(switch_key_out, switch_obj->valuestring, key_size - 1);
+    switch_key_out[key_size - 1] = '\0';
+    *state = cJSON_IsTrue(value_obj) ? true : false;
+
     cJSON_Delete(root);
     return true;
 }
@@ -163,21 +191,20 @@ static bool parse_json_rpc_message(const char *json_str, int *switch_id, bool *s
 /*********************************** MQTT RPC消息处理入口 ***********************************/
 void mqtt_handle_rpc_message(const char *topic, const char *payload) {
     printf("处理RPC消息: %s\n", payload);
-    
-    int switch_id = 0;
+
+    char switch_key[SWITCH_KEY_LEN] = {0};
     bool state = false;
-    
-    if (parse_json_rpc_message(payload, &switch_id, &state)) {
-        if (switch_id >= 1 && switch_id <= 7) {
-            // 将RPC消息加入队列
-            if (enqueue_rpc_message(switch_id, state)) {
-                printf("RPC消息已加入队列: switch_id=%d, state=%s\n", 
-                       switch_id, state ? "true" : "false");
+
+    if (parse_json_rpc_message(payload, switch_key, sizeof(switch_key), &state)) {
+        if (switch_key_to_index(switch_key) >= 0) {
+            if (enqueue_rpc_message(switch_key, state)) {
+                printf("RPC消息已加入队列: key=%s, state=%s\n",
+                       switch_key, state ? "true" : "false");
             } else {
                 printf("RPC消息入队失败\n");
             }
         } else {
-            printf("无效的开关ID: %d (有效范围: 1-7)\n", switch_id);
+            printf("无效的开关键名: %s\n", switch_key);
         }
     } else {
         printf("RPC消息解析失败\n");
@@ -210,45 +237,31 @@ void switch_sync_event_handler(lv_event_t *e) {
         }
     }
 
-    // Tab4 开关对象在 UI 重构中已移除，无法通过对象比较确定开关 ID。
-    // 同步内部状态：遍历查找匹配的开关索引
-    // lv_obj_t *tab_switches[7] = {ui_Tab4Switch1, ..., ui_Tab4Switch7};
-    // 目前 UI 开关不可用，仅依赖内部状态
-    for (int i = 0; i < 7; i++) {
-        // 更新内部状态以匹配 UI 开关状态
-        g_switch_states[i] = false; // 无法匹配 UI 对象，重置为默认
-    }
-
-    // 通过用户数据获取开关索引（如果设置了的话）
-    int switch_index = (int)(intptr_t)lv_event_get_user_data(e);
-    if (switch_index >= 1 && switch_index <= 7) {
-        g_switch_states[switch_index - 1] = is_on;
-        char device_name[32];
-        snprintf(device_name, sizeof(device_name), "Switch_%02d", switch_index);
-
-        if (mqtt_publish_switch_attribute(device_name, is_on)) {
-            printf("上报状态: %s -> %s\n", device_name, is_on ? "开" : "关");
-        } else {
-            printf("上报失败: %s -> %s\n", device_name, is_on ? "开" : "关");
-        }
-    }
+    // UI 开关对象在重构中已移除，当前仅依赖内部状态数组。
+    // 此函数保留用于将来 UI 开关恢复时的同步逻辑。
 }
 
-// 获取开关状态（供 device_registry 等模块查询）
-bool rpc_get_switch_state(int switch_id) {
-    if (switch_id < 1 || switch_id > 7) return false;
-    return g_switch_states[switch_id - 1];
+// 按键名查询开关状态
+bool rpc_get_switch_state_by_key(const char *key) {
+    int index = switch_key_to_index(key);
+    if (index < 0) return false;
+    return g_switch_states[index];
 }
 
-// 获取所有开关状态 JSON
+// 按索引查询开关状态
+bool rpc_get_switch_state_by_index(int index) {
+    if (index < 0 || index >= SWITCH_COUNT) return false;
+    return g_switch_states[index];
+}
+
+// 获取所有开关状态 JSON（使用新命名）
 int rpc_get_all_switches_json(char *out, size_t out_size) {
     int pos = 0;
     pos += snprintf(out + pos, out_size - pos, "{");
-    for (int i = 0; i < 7; i++) {
-        char name[16];
-        snprintf(name, sizeof(name), "Switch_%02d", i + 1);
+    for (int i = 0; i < SWITCH_COUNT; i++) {
         pos += snprintf(out + pos, out_size - pos, "%s\"%s\":%s",
-                        i > 0 ? "," : "", name,
+                        i > 0 ? "," : "",
+                        g_switch_defs[i].key,
                         g_switch_states[i] ? "true" : "false");
     }
     pos += snprintf(out + pos, out_size - pos, "}");

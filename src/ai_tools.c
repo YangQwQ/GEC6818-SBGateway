@@ -36,8 +36,8 @@ static const ai_tool_definition_t g_tools[] = {
     },
     {
         "control_switch",
-        "远程控制指定开关设备（预留接口，当前仅记录请求）",
-        "{\"type\":\"object\",\"properties\":{\"switch_name\":{\"type\":\"string\",\"description\":\"开关名称，如Switch_01\"},\"state\":{\"type\":\"boolean\",\"description\":\"true为开，false为关\"}},\"required\":[\"switch_name\",\"state\"],\"additionalProperties\":false}",
+        "控制指定开关设备",
+        "{\"type\":\"object\",\"properties\":{\"switch_name\":{\"type\":\"string\",\"description\":\"开关名称（电机电源/摄像头电源/温度传感器/湿度传感器/光照传感器/溶解氧传感器/PH传感器/浊度传感器）\"},\"value\":{\"type\":\"boolean\",\"description\":\"true为开，false为关\"}},\"required\":[\"switch_name\",\"value\"],\"additionalProperties\":false}",
         ai_tool_control_switch
     },
     {
@@ -173,6 +173,20 @@ bool ai_tool_get_switch_states(const char *params_json, char *result, size_t res
     return true;
 }
 
+// 按中文名或键名匹配开关
+static int switch_name_to_index(const char *name) {
+    if (!name) return -1;
+    // 先尝试精确匹配键名
+    int idx = switch_key_to_index(name);
+    if (idx >= 0) return idx;
+    // 再尝试匹配中文名
+    for (int i = 0; i < SWITCH_COUNT; i++) {
+        if (strstr(name, g_switch_defs[i].name) || strstr(g_switch_defs[i].name, name))
+            return i;
+    }
+    return -1;
+}
+
 bool ai_tool_control_switch(const char *params_json, char *result, size_t result_size) {
     if (!params_json) return false;
 
@@ -180,37 +194,31 @@ bool ai_tool_control_switch(const char *params_json, char *result, size_t result
     if (!params) return false;
 
     cJSON *name = cJSON_GetObjectItem(params, "switch_name");
-    cJSON *state = cJSON_GetObjectItem(params, "state");
+    cJSON *value = cJSON_GetObjectItem(params, "value");
 
-    if (!name || !cJSON_IsString(name) || !state || !cJSON_IsBool(state)) {
+    if (!name || !cJSON_IsString(name) || !value || !cJSON_IsBool(value)) {
         cJSON_Delete(params);
-        snprintf(result, result_size, "{\"error\":\"缺少必要参数(switch_name, state)\"}");
+        snprintf(result, result_size, "{\"error\":\"缺少必要参数(switch_name, value)\"}");
         return false;
     }
 
     const char *sw_name = name->valuestring;
-    bool sw_state = cJSON_IsTrue(state);
+    bool sw_state = cJSON_IsTrue(value);
     cJSON_Delete(params);
 
-    // 提取开关编号
-    int sw_id = 0;
-    if (strncmp(sw_name, "Switch_", 7) == 0) {
-        sw_id = atoi(sw_name + 7);
-    }
-
-    if (sw_id < 1 || sw_id > 7) {
+    int sw_idx = switch_name_to_index(sw_name);
+    if (sw_idx < 0) {
         snprintf(result, result_size, "{\"error\":\"无效的开关名称: %s\"}", sw_name);
         return false;
     }
 
-    // 预留：通过 MQTT RPC 控制开关
-    // 目前仅记录日志，实际控制需要 MQTT 连接
-    dev_reg_set_switch(sw_id, sw_state);
-    enqueue_rpc_message(sw_id, sw_state);
+    const char *key = g_switch_defs[sw_idx].key;
+    dev_reg_set_switch_by_index(sw_idx, sw_state);
+    enqueue_rpc_message(key, sw_state);
 
-    snprintf(result, result_size, "{\"success\":true,\"switch\":\"%s\",\"state\":%s}",
-             sw_name, sw_state ? "true" : "false");
-    printf("AI工具: control_switch %s → %s\n", sw_name, sw_state ? "ON" : "OFF");
+    snprintf(result, result_size, "{\"success\":true,\"switch\":\"%s\",\"key\":\"%s\",\"value\":%s}",
+             g_switch_defs[sw_idx].name, key, sw_state ? "true" : "false");
+    printf("AI工具: control_switch %s(%s) → %s\n", g_switch_defs[sw_idx].name, key, sw_state ? "ON" : "OFF");
     return true;
 }
 

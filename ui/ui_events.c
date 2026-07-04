@@ -325,22 +325,16 @@ static void load_mqtt_config(void) {
     LINEEDIT_SET_TEXT(ui_MqttPort, "1883");
   }
 
-  if (config_read_string(config, "mqtt_gateway_id", buffer, sizeof(buffer))) {
-    LINEEDIT_SET_TEXT(ui_MqttGatewayID, buffer);
-  } else {
-    LINEEDIT_SET_TEXT(ui_MqttGatewayID, "");
-  }
-
   if (config_read_string(config, "mqtt_gateway_token", buffer, sizeof(buffer))) {
     LINEEDIT_SET_TEXT(ui_MqttGatewayToken, buffer);
   } else {
     LINEEDIT_SET_TEXT(ui_MqttGatewayToken, "");
   }
 
-  if (config_read_string(config, "mqtt_topic", buffer, sizeof(buffer))) {
-    LINEEDIT_SET_TEXT(ui_MqttGatewayTopic, buffer);
+  if (config_read_string(config, "mqtt_client_id", buffer, sizeof(buffer)) && buffer[0] != '\0') {
+    LINEEDIT_SET_TEXT(ui_MqttClientID, buffer);
   } else {
-    LINEEDIT_SET_TEXT(ui_MqttGatewayTopic, "v1/gateway/telemetry");
+    LINEEDIT_SET_TEXT(ui_MqttClientID, "GateWay1");
   }
 }
 
@@ -421,9 +415,8 @@ static void save_mqtt_config(void) {
 
   const char *server     = LINEEDIT_TEXT(ui_MqttServer);
   const char *port       = LINEEDIT_TEXT(ui_MqttPort);
-  const char *gateway_id = LINEEDIT_TEXT(ui_MqttGatewayID);
   const char *token      = LINEEDIT_TEXT(ui_MqttGatewayToken);
-  const char *topic      = LINEEDIT_TEXT(ui_MqttGatewayTopic);
+  const char *client_id  = LINEEDIT_TEXT(ui_MqttClientID);
 
   // 逐字段对比并报告
   if (config_read_string(config, "mqtt_server", old_buf, sizeof(old_buf))) {
@@ -438,13 +431,6 @@ static void save_mqtt_config(void) {
       cfg_msg_append("  端口: %d → %s\n", old_int, port);
   }
 
-  if (config_read_string(config, "mqtt_gateway_id", old_buf, sizeof(old_buf))) {
-    if (strcmp(old_buf, gateway_id) != 0)
-      cfg_msg_append("  网关ID: %s → %s\n", old_buf, gateway_id);
-  } else if (strlen(gateway_id) > 0) {
-    cfg_msg_append("  网关ID: (空) → %s\n", gateway_id);
-  }
-
   if (config_read_string(config, "mqtt_gateway_token", old_buf, sizeof(old_buf))) {
     if (strcmp(old_buf, token) != 0)
       cfg_msg_append("  Token: 已更新\n");
@@ -452,18 +438,17 @@ static void save_mqtt_config(void) {
     cfg_msg_append("  Token: (空) → 已设置\n");
   }
 
-  if (config_read_string(config, "mqtt_topic", old_buf, sizeof(old_buf))) {
-    if (strcmp(old_buf, topic) != 0)
-      cfg_msg_append("  Topic: %s → %s\n", old_buf, topic);
-  } else if (strlen(topic) > 0) {
-    cfg_msg_append("  Topic: (空) → %s\n", topic);
+  if (config_read_string(config, "mqtt_client_id", old_buf, sizeof(old_buf))) {
+    if (strcmp(old_buf, client_id) != 0)
+      cfg_msg_append("  客户端ID: %s → %s\n", old_buf, client_id);
+  } else if (strlen(client_id) > 0) {
+    cfg_msg_append("  客户端ID: (空) → %s\n", client_id);
   }
 
   config_write_string(config, "mqtt_server", server);
   config_write_int(config, "mqtt_port", atoi(port));
-  config_write_string(config, "mqtt_gateway_id", gateway_id);
   config_write_string(config, "mqtt_gateway_token", token);
-  config_write_string(config, "mqtt_topic", topic);
+  config_write_string(config, "mqtt_client_id", client_id);
 
   if (config_save(config)) {
     safe_add_log("MQTT配置保存成功\n");
@@ -769,9 +754,8 @@ static uint32_t detect_config_changes(void) {
   // --- MQTT 配置检测 ---
   const char *ui_server     = LINEEDIT_TEXT(ui_MqttServer);
   const char *ui_port       = LINEEDIT_TEXT(ui_MqttPort);
-  const char *ui_gw_id      = LINEEDIT_TEXT(ui_MqttGatewayID);
   const char *ui_gw_token   = LINEEDIT_TEXT(ui_MqttGatewayToken);
-  const char *ui_topic      = LINEEDIT_TEXT(ui_MqttGatewayTopic);
+  const char *ui_client_id  = LINEEDIT_TEXT(ui_MqttClientID);
 
   if (config_read_string(config, "mqtt_server", old_buf, sizeof(old_buf))) {
     if (strcmp(old_buf, ui_server) != 0) changes |= CFG_CHANGED_MQTT;
@@ -788,14 +772,6 @@ static uint32_t detect_config_changes(void) {
   }
 
   if (!(changes & CFG_CHANGED_MQTT)) {
-    if (config_read_string(config, "mqtt_gateway_id", old_buf, sizeof(old_buf))) {
-      if (strcmp(old_buf, ui_gw_id) != 0) changes |= CFG_CHANGED_MQTT;
-    } else if (strlen(ui_gw_id) > 0) {
-      changes |= CFG_CHANGED_MQTT;
-    }
-  }
-
-  if (!(changes & CFG_CHANGED_MQTT)) {
     if (config_read_string(config, "mqtt_gateway_token", old_buf, sizeof(old_buf))) {
       if (strcmp(old_buf, ui_gw_token) != 0) changes |= CFG_CHANGED_MQTT;
     } else if (strlen(ui_gw_token) > 0) {
@@ -804,9 +780,9 @@ static uint32_t detect_config_changes(void) {
   }
 
   if (!(changes & CFG_CHANGED_MQTT)) {
-    if (config_read_string(config, "mqtt_topic", old_buf, sizeof(old_buf))) {
-      if (strcmp(old_buf, ui_topic) != 0) changes |= CFG_CHANGED_MQTT;
-    } else if (strlen(ui_topic) > 0) {
+    if (config_read_string(config, "mqtt_client_id", old_buf, sizeof(old_buf))) {
+      if (strcmp(old_buf, ui_client_id) != 0) changes |= CFG_CHANGED_MQTT;
+    } else if (strlen(ui_client_id) > 0) {
       changes |= CFG_CHANGED_MQTT;
     }
   }
