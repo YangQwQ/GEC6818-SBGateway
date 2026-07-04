@@ -565,6 +565,7 @@ void ui_event_CamHistoryBtn(lv_event_t * e)
     lv_obj_t * target = lv_event_get_target(e);
     if(event_code == LV_EVENT_CLICKED) {
         OnCameraHistoryBtnClick(e);
+        _ui_screen_change(&ui_AlbumPage, LV_SCR_LOAD_ANIM_FADE_ON, 300, 0, &ui_AlbumPage_screen_init);
     }
 }
 void ui_event_CamPowerBtn(lv_event_t * e)

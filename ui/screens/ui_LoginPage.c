@@ -16,11 +16,11 @@ void ui_LoginPage_screen_init(void)
     lv_obj_set_height(ui_LoginBackGround, lv_pct(100));
     lv_obj_set_align(ui_LoginBackGround, LV_ALIGN_CENTER);
     lv_obj_remove_flag(ui_LoginBackGround, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_LoginBackGround, lv_color_hex(0x59A2D1), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_LoginBackGround, lv_color_hex(0x2581C7), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_opa(ui_LoginBackGround, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_color(ui_LoginBackGround, lv_color_hex(0x2581C7), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_color(ui_LoginBackGround, lv_color_hex(0x184470), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_main_stop(ui_LoginBackGround, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_stop(ui_LoginBackGround, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_stop(ui_LoginBackGround, 200, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_grad_dir(ui_LoginBackGround, LV_GRAD_DIR_VER, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_clip_corner(ui_LoginBackGround, true, LV_PART_MAIN | LV_STATE_DEFAULT);
 
@@ -57,10 +57,14 @@ void ui_LoginPage_screen_init(void)
     lv_obj_set_style_bg_grad_stop(ui_LoginSwitchBtn, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_grad_dir(ui_LoginSwitchBtn, LV_GRAD_DIR_VER, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_clip_corner(ui_LoginSwitchBtn, true, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_outline_color(ui_LoginSwitchBtn, lv_color_hex(0x586CC8), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_outline_opa(ui_LoginSwitchBtn, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_outline_width(ui_LoginSwitchBtn, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_outline_pad(ui_LoginSwitchBtn, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_color(ui_LoginSwitchBtn, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_opa(ui_LoginSwitchBtn, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_offset_x(ui_LoginSwitchBtn, 2, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_offset_y(ui_LoginSwitchBtn, 2, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_width(ui_LoginSwitchBtn, 0, LV_PART_MAIN | LV_STATE_PRESSED);
+    lv_obj_set_style_shadow_spread(ui_LoginSwitchBtn, 0, LV_PART_MAIN | LV_STATE_PRESSED);
+    lv_obj_set_style_shadow_offset_x(ui_LoginSwitchBtn, 0, LV_PART_MAIN | LV_STATE_PRESSED);
+    lv_obj_set_style_shadow_offset_y(ui_LoginSwitchBtn, 0, LV_PART_MAIN | LV_STATE_PRESSED);
 
     ui_LoginSwitchBtnLabel = lv_label_create(ui_LoginSwitchBtn);
     lv_obj_set_width(ui_LoginSwitchBtnLabel, LV_SIZE_CONTENT);   /// 1
@@ -79,9 +83,11 @@ void ui_LoginPage_screen_init(void)
     lv_obj_set_flex_flow(ui_LoginPanel, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(ui_LoginPanel, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
     lv_obj_remove_flag(ui_LoginPanel, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_LoginPanel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_LoginPanel, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_shadow_color(ui_LoginPanel, lv_color_hex(0x3A3A3A), LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_object_set_themeable_style_property(ui_LoginPanel, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
+                                           _ui_theme_color_LightBlack);
+    ui_object_set_themeable_style_property(ui_LoginPanel, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
+                                           _ui_theme_alpha_LightBlack);
+    lv_obj_set_style_shadow_color(ui_LoginPanel, lv_color_hex(0x0742AC), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_shadow_opa(ui_LoginPanel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_shadow_width(ui_LoginPanel, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_shadow_spread(ui_LoginPanel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -165,15 +171,22 @@ void ui_LoginPage_screen_init(void)
     lv_obj_add_flag(ui_LoginConfirmBtn, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
     lv_obj_remove_flag(ui_LoginConfirmBtn, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
     lv_obj_set_style_radius(ui_LoginConfirmBtn, 15, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_color(ui_LoginConfirmBtn, lv_color_hex(0x707AF6), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_LoginConfirmBtn, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_color(ui_LoginConfirmBtn, lv_color_hex(0x447AF4), LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_object_set_themeable_style_property(ui_LoginConfirmBtn, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
+                                           _ui_theme_color_DrakBlue);
+    ui_object_set_themeable_style_property(ui_LoginConfirmBtn, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
+                                           _ui_theme_alpha_DrakBlue);
+    ui_object_set_themeable_style_property(ui_LoginConfirmBtn, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_GRAD_COLOR,
+                                           _ui_theme_color_SkyBlue);
     lv_obj_set_style_bg_main_stop(ui_LoginConfirmBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_grad_stop(ui_LoginConfirmBtn, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_dir(ui_LoginConfirmBtn, LV_GRAD_DIR_VER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_border_color(ui_LoginConfirmBtn, lv_color_hex(0x5131CD), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_border_opa(ui_LoginConfirmBtn, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_grad_dir(ui_LoginConfirmBtn, LV_GRAD_DIR_HOR, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_object_set_themeable_style_property(ui_LoginConfirmBtn, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BORDER_COLOR,
+                                           _ui_theme_color_LightGrey);
+    ui_object_set_themeable_style_property(ui_LoginConfirmBtn, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BORDER_OPA,
+                                           _ui_theme_alpha_LightGrey);
     lv_obj_set_style_border_width(ui_LoginConfirmBtn, 2, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_radius(ui_LoginConfirmBtn, 20, LV_PART_MAIN | LV_STATE_PRESSED);
+    lv_obj_set_style_border_width(ui_LoginConfirmBtn, 0, LV_PART_MAIN | LV_STATE_PRESSED);
 
     ui_LoginConfirmBtnLabel = lv_label_create(ui_LoginConfirmBtn);
     lv_obj_set_width(ui_LoginConfirmBtnLabel, LV_SIZE_CONTENT);   /// 1

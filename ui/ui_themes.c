@@ -10,16 +10,16 @@ const ui_theme_variable_t _ui_theme_color_SkyBlue[2] = {0x0984E3, 0x0984E3};
 const ui_theme_variable_t _ui_theme_alpha_SkyBlue[2] = {255, 255};
 
 const ui_theme_variable_t _ui_theme_color_DrakBlue[2] = {0x0952FF, 0x0952FF};
-const ui_theme_variable_t _ui_theme_alpha_DrakBlue[2] = {255, 255};
+const ui_theme_variable_t _ui_theme_alpha_DrakBlue[2] = {150, 150};
 
 const ui_theme_variable_t _ui_theme_color_LightBlue[2] = {0x74B9FF, 0x74B9FF};
-const ui_theme_variable_t _ui_theme_alpha_LightBlue[2] = {200, 200};
+const ui_theme_variable_t _ui_theme_alpha_LightBlue[2] = {255, 255};
 
-const ui_theme_variable_t _ui_theme_color_White[2] = {0xDFE6E9, 0xDFE6E9};
-const ui_theme_variable_t _ui_theme_alpha_White[2] = {255, 255};
+const ui_theme_variable_t _ui_theme_color_LightGrey[2] = {0xC7D1D5, 0xC7D1D5};
+const ui_theme_variable_t _ui_theme_alpha_LightGrey[2] = {255, 255};
 
-const ui_theme_variable_t _ui_theme_color_LightGrey[2] = {0xB2BEC3, 0xB2BEC3};
-const ui_theme_variable_t _ui_theme_alpha_LightGrey[2] = {100, 100};
+const ui_theme_variable_t _ui_theme_color_LightBlack[2] = {0x000000, 0x000000};
+const ui_theme_variable_t _ui_theme_alpha_LightBlack[2] = {20, 20};
 uint8_t ui_theme_idx = UI_THEME_CLASSICBLUE;
 
 

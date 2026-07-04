@@ -6,6 +6,16 @@
 #include "../ui.h"
 
 
+void ui_event_comp_DevicePanelItem_DeviceGoBtn(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    lv_obj_t ** comp_DevicePanelItem = lv_event_get_user_data(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        _ui_screen_change(&ui_DetailPage, LV_SCR_LOAD_ANIM_MOVE_RIGHT, 300, 0, &ui_DetailPage_screen_init);
+    }
+}
+
 // COMPONENT DevicePanelItem
 
 lv_obj_t * ui_DevicePanelItem_create(lv_obj_t * comp_parent)
@@ -27,50 +37,53 @@ lv_obj_t * ui_DevicePanelItem_create(lv_obj_t * comp_parent)
     lv_obj_set_style_pad_top(cui_DevicePanelItem, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_bottom(cui_DevicePanelItem, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    lv_obj_t * cui_LabelDeviceName1;
-    cui_LabelDeviceName1 = lv_label_create(cui_DevicePanelItem);
-    lv_obj_set_width(cui_LabelDeviceName1, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(cui_LabelDeviceName1, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(cui_LabelDeviceName1, LV_ALIGN_CENTER);
-    lv_label_set_text(cui_LabelDeviceName1, "设备1");
-    lv_obj_set_style_text_color(cui_LabelDeviceName1, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(cui_LabelDeviceName1, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(cui_LabelDeviceName1, &ui_font_SarasaSmall, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_t * cui_DeviceNameLabel;
+    cui_DeviceNameLabel = lv_label_create(cui_DevicePanelItem);
+    lv_obj_set_width(cui_DeviceNameLabel, lv_pct(33));
+    lv_obj_set_height(cui_DeviceNameLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(cui_DeviceNameLabel, LV_ALIGN_CENTER);
+    lv_label_set_long_mode(cui_DeviceNameLabel, LV_LABEL_LONG_CLIP);
+    lv_label_set_text(cui_DeviceNameLabel, "设备1");
+    lv_obj_set_style_text_color(cui_DeviceNameLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(cui_DeviceNameLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(cui_DeviceNameLabel, &ui_font_SarasaSmall, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    lv_obj_t * cui_LabelDeviceStat1;
-    cui_LabelDeviceStat1 = lv_label_create(cui_DevicePanelItem);
-    lv_obj_set_width(cui_LabelDeviceStat1, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(cui_LabelDeviceStat1, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(cui_LabelDeviceStat1, LV_ALIGN_CENTER);
-    lv_label_set_text(cui_LabelDeviceStat1, "离线(999)");
-    lv_obj_set_style_text_color(cui_LabelDeviceStat1, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(cui_LabelDeviceStat1, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(cui_LabelDeviceStat1, &ui_font_SarasaSmall, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_t * cui_DeviceStatLabel;
+    cui_DeviceStatLabel = lv_label_create(cui_DevicePanelItem);
+    lv_obj_set_width(cui_DeviceStatLabel, lv_pct(35));
+    lv_obj_set_height(cui_DeviceStatLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(cui_DeviceStatLabel, LV_ALIGN_CENTER);
+    lv_label_set_long_mode(cui_DeviceStatLabel, LV_LABEL_LONG_CLIP);
+    lv_label_set_text(cui_DeviceStatLabel, "离线(999)");
+    lv_obj_set_style_text_color(cui_DeviceStatLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(cui_DeviceStatLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(cui_DeviceStatLabel, &ui_font_SarasaSmall, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    lv_obj_t * cui_BtnGoDevice1;
-    cui_BtnGoDevice1 = lv_button_create(cui_DevicePanelItem);
-    lv_obj_set_width(cui_BtnGoDevice1, lv_pct(20));
-    lv_obj_set_height(cui_BtnGoDevice1, lv_pct(100));
-    lv_obj_set_align(cui_BtnGoDevice1, LV_ALIGN_CENTER);
-    lv_obj_add_flag(cui_BtnGoDevice1, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
-    lv_obj_remove_flag(cui_BtnGoDevice1, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_t * cui_DeviceGoBtn;
+    cui_DeviceGoBtn = lv_button_create(cui_DevicePanelItem);
+    lv_obj_set_width(cui_DeviceGoBtn, lv_pct(20));
+    lv_obj_set_height(cui_DeviceGoBtn, lv_pct(100));
+    lv_obj_set_align(cui_DeviceGoBtn, LV_ALIGN_CENTER);
+    lv_obj_add_flag(cui_DeviceGoBtn, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
+    lv_obj_remove_flag(cui_DeviceGoBtn, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
 
-    lv_obj_t * cui_LabelGoBtn;
-    cui_LabelGoBtn = lv_label_create(cui_BtnGoDevice1);
-    lv_obj_set_width(cui_LabelGoBtn, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(cui_LabelGoBtn, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(cui_LabelGoBtn, LV_ALIGN_CENTER);
-    lv_label_set_text(cui_LabelGoBtn, "→");
-    lv_obj_set_style_text_font(cui_LabelGoBtn, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_t * cui_DeviceGoLabel;
+    cui_DeviceGoLabel = lv_label_create(cui_DeviceGoBtn);
+    lv_obj_set_width(cui_DeviceGoLabel, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(cui_DeviceGoLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(cui_DeviceGoLabel, LV_ALIGN_CENTER);
+    lv_label_set_text(cui_DeviceGoLabel, "→");
+    lv_obj_set_style_text_font(cui_DeviceGoLabel, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     lv_obj_t ** children = lv_malloc(sizeof(lv_obj_t *) * _UI_COMP_DEVICEPANELITEM_NUM);
     children[UI_COMP_DEVICEPANELITEM_DEVICEPANELITEM] = cui_DevicePanelItem;
-    children[UI_COMP_DEVICEPANELITEM_LABELDEVICENAME1] = cui_LabelDeviceName1;
-    children[UI_COMP_DEVICEPANELITEM_LABELDEVICESTAT1] = cui_LabelDeviceStat1;
-    children[UI_COMP_DEVICEPANELITEM_BTNGODEVICE1] = cui_BtnGoDevice1;
-    children[UI_COMP_DEVICEPANELITEM_BTNGODEVICE1_LABELGOBTN] = cui_LabelGoBtn;
+    children[UI_COMP_DEVICEPANELITEM_DEVICENAMELABEL] = cui_DeviceNameLabel;
+    children[UI_COMP_DEVICEPANELITEM_DEVICESTATLABEL] = cui_DeviceStatLabel;
+    children[UI_COMP_DEVICEPANELITEM_DEVICEGOBTN] = cui_DeviceGoBtn;
+    children[UI_COMP_DEVICEPANELITEM_DEVICEGOBTN_DEVICEGOLABEL] = cui_DeviceGoLabel;
     lv_obj_add_event_cb(cui_DevicePanelItem, get_component_child_event_cb, LV_EVENT_GET_COMP_CHILD, children);
     lv_obj_add_event_cb(cui_DevicePanelItem, del_component_child_event_cb, LV_EVENT_DELETE, children);
+    lv_obj_add_event_cb(cui_DeviceGoBtn, ui_event_comp_DevicePanelItem_DeviceGoBtn, LV_EVENT_ALL, children);
     ui_comp_DevicePanelItem_create_hook(cui_DevicePanelItem);
     return cui_DevicePanelItem;
 }

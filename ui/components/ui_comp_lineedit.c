@@ -36,10 +36,18 @@ lv_obj_t * ui_LineEdit_create(lv_obj_t * comp_parent)
     lv_obj_set_flex_flow(cui_LineEdit, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(cui_LineEdit, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_remove_flag(cui_LineEdit, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(cui_LineEdit, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(cui_LineEdit, 100, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(cui_LineEdit, lv_color_hex(0x5299E9), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(cui_LineEdit, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_color(cui_LineEdit, lv_color_hex(0xD9D9D9), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_opa(cui_LineEdit, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_color(cui_LineEdit, lv_color_hex(0x292AB7), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_opa(cui_LineEdit, 100, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_width(cui_LineEdit, 1, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_spread(cui_LineEdit, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_offset_x(cui_LineEdit, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_offset_y(cui_LineEdit, 2, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_left(cui_LineEdit, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_right(cui_LineEdit, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(cui_LineEdit, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_top(cui_LineEdit, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_bottom(cui_LineEdit, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
 
@@ -59,16 +67,22 @@ lv_obj_t * ui_LineEdit_create(lv_obj_t * comp_parent)
     lv_obj_set_width(cui_TextInput, lv_pct(70));
     lv_obj_set_height(cui_TextInput, LV_SIZE_CONTENT);    /// 100
     lv_obj_set_align(cui_TextInput, LV_ALIGN_CENTER);
-    lv_textarea_set_placeholder_text(cui_TextInput, "ciallo...");
+    lv_textarea_set_placeholder_text(cui_TextInput, "...");
     lv_textarea_set_one_line(cui_TextInput, true);
     lv_obj_remove_flag(cui_TextInput, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
     lv_obj_set_scroll_dir(cui_TextInput, LV_DIR_RIGHT);
+    lv_obj_set_style_text_color(cui_TextInput, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(cui_TextInput, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(cui_TextInput, &lv_font_montserrat_12, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_color(cui_TextInput, lv_color_hex(0xBFBBBB), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(cui_TextInput, 80, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_radius(cui_TextInput, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_object_set_themeable_style_property(cui_TextInput, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
+                                           _ui_theme_color_LightBlack);
+    ui_object_set_themeable_style_property(cui_TextInput, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
+                                           _ui_theme_alpha_LightBlack);
+    lv_obj_set_style_border_side(cui_TextInput, LV_BORDER_SIDE_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    lv_obj_set_style_text_color(cui_TextInput, lv_color_hex(0x808080), LV_PART_TEXTAREA_PLACEHOLDER | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(cui_TextInput, 255, LV_PART_TEXTAREA_PLACEHOLDER | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(cui_TextInput, lv_color_hex(0xDEDCDC), LV_PART_TEXTAREA_PLACEHOLDER | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(cui_TextInput, 150, LV_PART_TEXTAREA_PLACEHOLDER | LV_STATE_DEFAULT);
 
     lv_obj_t ** children = lv_malloc(sizeof(lv_obj_t *) * _UI_COMP_LINEEDIT_NUM);
     children[UI_COMP_LINEEDIT_LINEEDIT] = cui_LineEdit;

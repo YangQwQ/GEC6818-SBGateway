@@ -50,11 +50,13 @@ lv_obj_t * ui_SensorKV_create(lv_obj_t * comp_parent)
                                                                                                 lv_obj_get_style_pad_right(cui_ValueBar, LV_PART_MAIN) + 1, LV_PART_MAIN);
     lv_obj_t * cui_ValueLabel;
     cui_ValueLabel = lv_label_create(cui_SensorKV);
-    lv_obj_set_width(cui_ValueLabel, lv_pct(20));
+    lv_obj_set_width(cui_ValueLabel, lv_pct(15));
     lv_obj_set_height(cui_ValueLabel, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(cui_ValueLabel, LV_ALIGN_CENTER);
     lv_label_set_text(cui_ValueLabel, "25");
     lv_obj_add_flag(cui_ValueLabel, LV_OBJ_FLAG_EVENT_BUBBLE);     /// Flags
+    lv_obj_set_style_text_color(cui_ValueLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(cui_ValueLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_align(cui_ValueLabel, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(cui_ValueLabel, &lv_font_montserrat_12, LV_PART_MAIN | LV_STATE_DEFAULT);
 

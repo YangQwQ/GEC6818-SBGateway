@@ -13,8 +13,8 @@ extern "C" {
 #define UI_THEME_COLOR_SKYBLUE 0
 #define UI_THEME_COLOR_DRAKBLUE 1
 #define UI_THEME_COLOR_LIGHTBLUE 2
-#define UI_THEME_COLOR_WHITE 3
-#define UI_THEME_COLOR_LIGHTGREY 4
+#define UI_THEME_COLOR_LIGHTGREY 3
+#define UI_THEME_COLOR_LIGHTBLACK 4
 
 #define UI_THEME_DEFAULT 0
 
@@ -29,11 +29,11 @@ extern const ui_theme_variable_t _ui_theme_alpha_DrakBlue[2];
 extern const ui_theme_variable_t _ui_theme_color_LightBlue[2];
 extern const ui_theme_variable_t _ui_theme_alpha_LightBlue[2];
 
-extern const ui_theme_variable_t _ui_theme_color_White[2];
-extern const ui_theme_variable_t _ui_theme_alpha_White[2];
-
 extern const ui_theme_variable_t _ui_theme_color_LightGrey[2];
 extern const ui_theme_variable_t _ui_theme_alpha_LightGrey[2];
+
+extern const ui_theme_variable_t _ui_theme_color_LightBlack[2];
+extern const ui_theme_variable_t _ui_theme_alpha_LightBlack[2];
 
 extern const uint32_t * ui_theme_colors[2];
 extern const uint8_t * ui_theme_alphas[2];

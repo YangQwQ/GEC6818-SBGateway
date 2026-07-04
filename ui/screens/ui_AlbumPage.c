@@ -16,13 +16,8 @@ void ui_AlbumPage_screen_init(void)
     lv_obj_set_height(ui_AlbumBackGround, lv_pct(100));
     lv_obj_set_align(ui_AlbumBackGround, LV_ALIGN_CENTER);
     lv_obj_remove_flag(ui_AlbumBackGround, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_AlbumBackGround, lv_color_hex(0x59A2D1), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_AlbumBackGround, lv_color_hex(0x184470), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_opa(ui_AlbumBackGround, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_color(ui_AlbumBackGround, lv_color_hex(0x2581C7), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_main_stop(ui_AlbumBackGround, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_stop(ui_AlbumBackGround, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_dir(ui_AlbumBackGround, LV_GRAD_DIR_VER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_clip_corner(ui_AlbumBackGround, true, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_AlbumTopBar = lv_obj_create(ui_AlbumPage);
     lv_obj_set_width(ui_AlbumTopBar, lv_pct(101));
@@ -66,10 +61,16 @@ void ui_AlbumPage_screen_init(void)
     lv_obj_set_style_bg_grad_stop(ui_DebugBackBtn1, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_grad_dir(ui_DebugBackBtn1, LV_GRAD_DIR_VER, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_clip_corner(ui_DebugBackBtn1, true, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_outline_color(ui_DebugBackBtn1, lv_color_hex(0x586CC8), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_outline_opa(ui_DebugBackBtn1, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_outline_width(ui_DebugBackBtn1, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_outline_pad(ui_DebugBackBtn1, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_color(ui_DebugBackBtn1, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_opa(ui_DebugBackBtn1, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_width(ui_DebugBackBtn1, 2, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_spread(ui_DebugBackBtn1, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_offset_x(ui_DebugBackBtn1, 2, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_offset_y(ui_DebugBackBtn1, 2, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_width(ui_DebugBackBtn1, 0, LV_PART_MAIN | LV_STATE_PRESSED);
+    lv_obj_set_style_shadow_spread(ui_DebugBackBtn1, 0, LV_PART_MAIN | LV_STATE_PRESSED);
+    lv_obj_set_style_shadow_offset_x(ui_DebugBackBtn1, 0, LV_PART_MAIN | LV_STATE_PRESSED);
+    lv_obj_set_style_shadow_offset_y(ui_DebugBackBtn1, 0, LV_PART_MAIN | LV_STATE_PRESSED);
 
     ui_DebugBackBtnLabel1 = lv_label_create(ui_DebugBackBtn1);
     lv_obj_set_width(ui_DebugBackBtnLabel1, LV_SIZE_CONTENT);   /// 1
@@ -105,8 +106,10 @@ void ui_AlbumPage_screen_init(void)
     lv_obj_set_flex_flow(ui_AlbumDataPanel, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(ui_AlbumDataPanel, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
     lv_obj_remove_flag(ui_AlbumDataPanel, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_AlbumDataPanel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_AlbumDataPanel, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_object_set_themeable_style_property(ui_AlbumDataPanel, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
+                                           _ui_theme_color_LightBlack);
+    ui_object_set_themeable_style_property(ui_AlbumDataPanel, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
+                                           _ui_theme_alpha_LightBlack);
     lv_obj_set_style_shadow_color(ui_AlbumDataPanel, lv_color_hex(0x3A3A3A), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_shadow_opa(ui_AlbumDataPanel, 120, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_shadow_width(ui_AlbumDataPanel, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -145,20 +148,22 @@ void ui_AlbumPage_screen_init(void)
     lv_obj_set_height(ui_AlbumProgressSlider, 10);
     lv_obj_set_width(ui_AlbumProgressSlider, lv_pct(100));
     lv_obj_set_align(ui_AlbumProgressSlider, LV_ALIGN_CENTER);
-    lv_obj_set_style_bg_color(ui_AlbumProgressSlider, lv_color_hex(0x606A9A), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_AlbumProgressSlider, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_outline_color(ui_AlbumProgressSlider, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_outline_opa(ui_AlbumProgressSlider, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_outline_width(ui_AlbumProgressSlider, 1, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_outline_pad(ui_AlbumProgressSlider, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    lv_obj_set_style_bg_color(ui_AlbumProgressSlider, lv_color_hex(0x5E78EE), LV_PART_INDICATOR | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_AlbumProgressSlider, 255, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    ui_object_set_themeable_style_property(ui_AlbumProgressSlider, LV_PART_INDICATOR | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
+                                           _ui_theme_color_DrakBlue);
+    ui_object_set_themeable_style_property(ui_AlbumProgressSlider, LV_PART_INDICATOR | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
+                                           _ui_theme_alpha_DrakBlue);
 
-    lv_obj_set_style_bg_color(ui_AlbumProgressSlider, lv_color_hex(0x5461D7), LV_PART_KNOB | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_AlbumProgressSlider, lv_color_hex(0x0952FF), LV_PART_KNOB | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_opa(ui_AlbumProgressSlider, 255, LV_PART_KNOB | LV_STATE_DEFAULT);
-    lv_obj_set_style_outline_color(ui_AlbumProgressSlider, lv_color_hex(0xFFFFFF), LV_PART_KNOB | LV_STATE_DEFAULT);
-    lv_obj_set_style_outline_opa(ui_AlbumProgressSlider, 180, LV_PART_KNOB | LV_STATE_DEFAULT);
+    ui_object_set_themeable_style_property(ui_AlbumProgressSlider, LV_PART_KNOB | LV_STATE_DEFAULT, LV_STYLE_OUTLINE_COLOR,
+                                           _ui_theme_color_DrakBlue);
+    ui_object_set_themeable_style_property(ui_AlbumProgressSlider, LV_PART_KNOB | LV_STATE_DEFAULT, LV_STYLE_OUTLINE_OPA,
+                                           _ui_theme_alpha_DrakBlue);
     lv_obj_set_style_outline_width(ui_AlbumProgressSlider, 5, LV_PART_KNOB | LV_STATE_DEFAULT);
     lv_obj_set_style_outline_pad(ui_AlbumProgressSlider, 0, LV_PART_KNOB | LV_STATE_DEFAULT);
 
@@ -184,12 +189,20 @@ void ui_AlbumPage_screen_init(void)
     lv_obj_set_height(ui_AlbumVideoFilesDropdown, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_AlbumVideoFilesDropdown, LV_ALIGN_CENTER);
     lv_obj_add_flag(ui_AlbumVideoFilesDropdown, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
-    ui_object_set_themeable_style_property(ui_AlbumVideoFilesDropdown, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
-                                           _ui_theme_color_LightGrey);
-    ui_object_set_themeable_style_property(ui_AlbumVideoFilesDropdown, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
-                                           _ui_theme_alpha_LightGrey);
+    lv_obj_set_style_text_color(ui_AlbumVideoFilesDropdown, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_AlbumVideoFilesDropdown, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_AlbumVideoFilesDropdown, lv_color_hex(0x408EF9), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_AlbumVideoFilesDropdown, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_left(ui_AlbumVideoFilesDropdown, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_AlbumVideoFilesDropdown, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_AlbumVideoFilesDropdown, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_AlbumVideoFilesDropdown, 12, LV_PART_MAIN | LV_STATE_DEFAULT);
 
+    lv_obj_set_style_text_font(ui_AlbumVideoFilesDropdown, &lv_font_montserrat_20, LV_PART_INDICATOR | LV_STATE_DEFAULT);
 
+    lv_obj_set_style_bg_color(lv_dropdown_get_list(ui_AlbumVideoFilesDropdown), lv_color_hex(0xFFFFFF),
+                              LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(lv_dropdown_get_list(ui_AlbumVideoFilesDropdown), 150,  LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_AlbumOptCenterBtns = lv_obj_create(ui_AlbumOptBtns);
     lv_obj_remove_style_all(ui_AlbumOptCenterBtns);
@@ -207,15 +220,23 @@ void ui_AlbumPage_screen_init(void)
     lv_obj_add_flag(ui_AlbumOptBackwardBtn, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
     lv_obj_remove_flag(ui_AlbumOptBackwardBtn, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
     lv_obj_set_style_radius(ui_AlbumOptBackwardBtn, 15, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_color(ui_AlbumOptBackwardBtn, lv_color_hex(0x707AF6), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_AlbumOptBackwardBtn, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_color(ui_AlbumOptBackwardBtn, lv_color_hex(0x447AF4), LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_object_set_themeable_style_property(ui_AlbumOptBackwardBtn, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
+                                           _ui_theme_color_DrakBlue);
+    ui_object_set_themeable_style_property(ui_AlbumOptBackwardBtn, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
+                                           _ui_theme_alpha_DrakBlue);
+    ui_object_set_themeable_style_property(ui_AlbumOptBackwardBtn, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_GRAD_COLOR,
+                                           _ui_theme_color_SkyBlue);
     lv_obj_set_style_bg_main_stop(ui_AlbumOptBackwardBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_grad_stop(ui_AlbumOptBackwardBtn, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_grad_dir(ui_AlbumOptBackwardBtn, LV_GRAD_DIR_VER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_border_color(ui_AlbumOptBackwardBtn, lv_color_hex(0x5131CD), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_border_opa(ui_AlbumOptBackwardBtn, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_object_set_themeable_style_property(ui_AlbumOptBackwardBtn, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BORDER_COLOR,
+                                           _ui_theme_color_LightGrey);
+    ui_object_set_themeable_style_property(ui_AlbumOptBackwardBtn, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BORDER_OPA,
+                                           _ui_theme_alpha_LightGrey);
     lv_obj_set_style_border_width(ui_AlbumOptBackwardBtn, 2, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_radius(ui_AlbumOptBackwardBtn, 20, LV_PART_MAIN | LV_STATE_PRESSED);
+    lv_obj_set_style_border_width(ui_AlbumOptBackwardBtn, 0, LV_PART_MAIN | LV_STATE_PRESSED);
+    lv_obj_set_style_transform_scale(ui_AlbumOptBackwardBtn, 256, LV_PART_MAIN | LV_STATE_PRESSED);
 
     ui_BackwardBtnLabel = lv_label_create(ui_AlbumOptBackwardBtn);
     lv_obj_set_width(ui_BackwardBtnLabel, LV_SIZE_CONTENT);   /// 1
@@ -231,15 +252,22 @@ void ui_AlbumPage_screen_init(void)
     lv_obj_add_flag(ui_AlbumOptPlayBtn, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
     lv_obj_remove_flag(ui_AlbumOptPlayBtn, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
     lv_obj_set_style_radius(ui_AlbumOptPlayBtn, 15, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_color(ui_AlbumOptPlayBtn, lv_color_hex(0x707AF6), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_AlbumOptPlayBtn, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_color(ui_AlbumOptPlayBtn, lv_color_hex(0x447AF4), LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_object_set_themeable_style_property(ui_AlbumOptPlayBtn, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
+                                           _ui_theme_color_DrakBlue);
+    ui_object_set_themeable_style_property(ui_AlbumOptPlayBtn, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
+                                           _ui_theme_alpha_DrakBlue);
+    ui_object_set_themeable_style_property(ui_AlbumOptPlayBtn, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_GRAD_COLOR,
+                                           _ui_theme_color_SkyBlue);
     lv_obj_set_style_bg_main_stop(ui_AlbumOptPlayBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_grad_stop(ui_AlbumOptPlayBtn, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_grad_dir(ui_AlbumOptPlayBtn, LV_GRAD_DIR_VER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_border_color(ui_AlbumOptPlayBtn, lv_color_hex(0x5131CD), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_border_opa(ui_AlbumOptPlayBtn, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_object_set_themeable_style_property(ui_AlbumOptPlayBtn, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BORDER_COLOR,
+                                           _ui_theme_color_LightGrey);
+    ui_object_set_themeable_style_property(ui_AlbumOptPlayBtn, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BORDER_OPA,
+                                           _ui_theme_alpha_LightGrey);
     lv_obj_set_style_border_width(ui_AlbumOptPlayBtn, 2, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_radius(ui_AlbumOptPlayBtn, 20, LV_PART_MAIN | LV_STATE_PRESSED);
+    lv_obj_set_style_border_width(ui_AlbumOptPlayBtn, 0, LV_PART_MAIN | LV_STATE_PRESSED);
 
     ui_PlayBtnLabel = lv_label_create(ui_AlbumOptPlayBtn);
     lv_obj_set_width(ui_PlayBtnLabel, LV_SIZE_CONTENT);   /// 1
@@ -255,15 +283,22 @@ void ui_AlbumPage_screen_init(void)
     lv_obj_add_flag(ui_AlbumOptForwardBtn, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
     lv_obj_remove_flag(ui_AlbumOptForwardBtn, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
     lv_obj_set_style_radius(ui_AlbumOptForwardBtn, 15, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_color(ui_AlbumOptForwardBtn, lv_color_hex(0x707AF6), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_AlbumOptForwardBtn, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_color(ui_AlbumOptForwardBtn, lv_color_hex(0x447AF4), LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_object_set_themeable_style_property(ui_AlbumOptForwardBtn, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
+                                           _ui_theme_color_DrakBlue);
+    ui_object_set_themeable_style_property(ui_AlbumOptForwardBtn, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
+                                           _ui_theme_alpha_DrakBlue);
+    ui_object_set_themeable_style_property(ui_AlbumOptForwardBtn, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_GRAD_COLOR,
+                                           _ui_theme_color_SkyBlue);
     lv_obj_set_style_bg_main_stop(ui_AlbumOptForwardBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_grad_stop(ui_AlbumOptForwardBtn, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_grad_dir(ui_AlbumOptForwardBtn, LV_GRAD_DIR_VER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_border_color(ui_AlbumOptForwardBtn, lv_color_hex(0x5131CD), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_border_opa(ui_AlbumOptForwardBtn, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_object_set_themeable_style_property(ui_AlbumOptForwardBtn, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BORDER_COLOR,
+                                           _ui_theme_color_LightGrey);
+    ui_object_set_themeable_style_property(ui_AlbumOptForwardBtn, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BORDER_OPA,
+                                           _ui_theme_alpha_LightGrey);
     lv_obj_set_style_border_width(ui_AlbumOptForwardBtn, 2, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_radius(ui_AlbumOptForwardBtn, 20, LV_PART_MAIN | LV_STATE_PRESSED);
+    lv_obj_set_style_border_width(ui_AlbumOptForwardBtn, 0, LV_PART_MAIN | LV_STATE_PRESSED);
 
     ui_ForwardBtnLabel = lv_label_create(ui_AlbumOptForwardBtn);
     lv_obj_set_width(ui_ForwardBtnLabel, LV_SIZE_CONTENT);   /// 1
@@ -285,7 +320,7 @@ void ui_AlbumPage_screen_init(void)
     lv_obj_set_style_bg_color(ui_AlbumVolumnSlider, lv_color_hex(0x3155FA), LV_PART_INDICATOR | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_opa(ui_AlbumVolumnSlider, 255, LV_PART_INDICATOR | LV_STATE_DEFAULT);
 
-    lv_obj_set_style_bg_color(ui_AlbumVolumnSlider, lv_color_hex(0x4969FB), LV_PART_KNOB | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_AlbumVolumnSlider, lv_color_hex(0x0952FF), LV_PART_KNOB | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_opa(ui_AlbumVolumnSlider, 255, LV_PART_KNOB | LV_STATE_DEFAULT);
 
     //Compensating for LVGL9.1 draw crash with bar/slider max value when top-padding is nonzero and right-padding is 0

@@ -16,13 +16,8 @@ void ui_DebugPage_screen_init(void)
     lv_obj_set_height(ui_DebugBackGround, lv_pct(100));
     lv_obj_set_align(ui_DebugBackGround, LV_ALIGN_CENTER);
     lv_obj_remove_flag(ui_DebugBackGround, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_DebugBackGround, lv_color_hex(0x59A2D1), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_DebugBackGround, lv_color_hex(0x184470), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_opa(ui_DebugBackGround, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_color(ui_DebugBackGround, lv_color_hex(0x2581C7), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_main_stop(ui_DebugBackGround, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_stop(ui_DebugBackGround, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_dir(ui_DebugBackGround, LV_GRAD_DIR_VER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_clip_corner(ui_DebugBackGround, true, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_DebugTopBar = lv_obj_create(ui_DebugPage);
     lv_obj_set_width(ui_DebugTopBar, lv_pct(101));
@@ -66,10 +61,10 @@ void ui_DebugPage_screen_init(void)
     lv_obj_set_style_bg_grad_stop(ui_DebugBackBtn, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_grad_dir(ui_DebugBackBtn, LV_GRAD_DIR_VER, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_clip_corner(ui_DebugBackBtn, true, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_outline_color(ui_DebugBackBtn, lv_color_hex(0x586CC8), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_outline_opa(ui_DebugBackBtn, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_outline_width(ui_DebugBackBtn, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_outline_pad(ui_DebugBackBtn, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_width(ui_DebugBackBtn, 0, LV_PART_MAIN | LV_STATE_PRESSED);
+    lv_obj_set_style_shadow_spread(ui_DebugBackBtn, 0, LV_PART_MAIN | LV_STATE_PRESSED);
+    lv_obj_set_style_shadow_offset_x(ui_DebugBackBtn, 0, LV_PART_MAIN | LV_STATE_PRESSED);
+    lv_obj_set_style_shadow_offset_y(ui_DebugBackBtn, 0, LV_PART_MAIN | LV_STATE_PRESSED);
 
     ui_DebugBackBtnLabel = lv_label_create(ui_DebugBackBtn);
     lv_obj_set_width(ui_DebugBackBtnLabel, LV_SIZE_CONTENT);   /// 1
@@ -106,7 +101,7 @@ void ui_DebugPage_screen_init(void)
     lv_obj_set_flex_align(ui_DebugDataPanel, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
     lv_obj_remove_flag(ui_DebugDataPanel, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
     lv_obj_set_style_bg_color(ui_DebugDataPanel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_DebugDataPanel, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_DebugDataPanel, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_shadow_color(ui_DebugDataPanel, lv_color_hex(0x3A3A3A), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_shadow_opa(ui_DebugDataPanel, 120, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_shadow_width(ui_DebugDataPanel, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -141,7 +136,7 @@ void ui_DebugPage_screen_init(void)
     lv_obj_add_flag(ui_DebugDeviceDropdown, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
     lv_obj_set_style_text_color(ui_DebugDeviceDropdown, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_DebugDeviceDropdown, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_color(ui_DebugDeviceDropdown, lv_color_hex(0x716FA8), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_DebugDeviceDropdown, lv_color_hex(0x408EF9), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_opa(ui_DebugDeviceDropdown, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_left(ui_DebugDeviceDropdown, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_right(ui_DebugDeviceDropdown, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -157,25 +152,27 @@ void ui_DebugPage_screen_init(void)
     lv_obj_set_style_bg_opa(lv_dropdown_get_list(ui_DebugDeviceDropdown), 150,  LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_DebugValuePanel = lv_obj_create(ui_DebugDataPanel);
-    lv_obj_set_height(ui_DebugValuePanel, 50);
     lv_obj_set_width(ui_DebugValuePanel, lv_pct(33));
+    lv_obj_set_height(ui_DebugValuePanel, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_DebugValuePanel, LV_ALIGN_CENTER);
     lv_obj_set_flex_flow(ui_DebugValuePanel, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(ui_DebugValuePanel, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_SPACE_BETWEEN);
     lv_obj_remove_flag(ui_DebugValuePanel, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_DebugValuePanel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_DebugValuePanel, lv_color_hex(0x408EF9), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_opa(ui_DebugValuePanel, 100, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_left(ui_DebugValuePanel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_right(ui_DebugValuePanel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_top(ui_DebugValuePanel, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_bottom(ui_DebugValuePanel, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_DebugValuePanel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_DebugValuePanel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_DebugValuePanel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_ValueLabel = lv_label_create(ui_DebugValuePanel);
     lv_obj_set_width(ui_ValueLabel, LV_SIZE_CONTENT);   /// 1
     lv_obj_set_height(ui_ValueLabel, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_ValueLabel, LV_ALIGN_CENTER);
     lv_label_set_text(ui_ValueLabel, "数值");
+    lv_obj_set_style_text_color(ui_ValueLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_ValueLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(ui_ValueLabel, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_DebugValueTextArea = lv_textarea_create(ui_DebugValuePanel);
@@ -186,14 +183,20 @@ void ui_DebugPage_screen_init(void)
     lv_textarea_set_one_line(ui_DebugValueTextArea, true);
     lv_obj_remove_flag(ui_DebugValueTextArea, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
     lv_obj_set_scroll_dir(ui_DebugValueTextArea, LV_DIR_RIGHT);
+    lv_obj_set_style_text_color(ui_DebugValueTextArea, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_DebugValueTextArea, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(ui_DebugValueTextArea, &lv_font_montserrat_12, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_color(ui_DebugValueTextArea, lv_color_hex(0xBFBBBB), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_DebugValueTextArea, 80, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_radius(ui_DebugValueTextArea, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_object_set_themeable_style_property(ui_DebugValueTextArea, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
+                                           _ui_theme_color_LightBlack);
+    ui_object_set_themeable_style_property(ui_DebugValueTextArea, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
+                                           _ui_theme_alpha_LightBlack);
+    lv_obj_set_style_border_side(ui_DebugValueTextArea, LV_BORDER_SIDE_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
 
 
-    lv_obj_set_style_text_color(ui_DebugValueTextArea, lv_color_hex(0x808080),
+    lv_obj_set_style_text_color(ui_DebugValueTextArea, lv_color_hex(0xFFFFFF),
                                 LV_PART_TEXTAREA_PLACEHOLDER | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_DebugValueTextArea, 255, LV_PART_TEXTAREA_PLACEHOLDER | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_DebugValueTextArea, 150, LV_PART_TEXTAREA_PLACEHOLDER | LV_STATE_DEFAULT);
 
     ui_DebugTimeContainer = lv_obj_create(ui_DebugDataPanel);
     lv_obj_remove_style_all(ui_DebugTimeContainer);
@@ -211,7 +214,11 @@ void ui_DebugPage_screen_init(void)
     lv_obj_set_height(ui_DebugMonthDropdown, 40);
     lv_obj_set_align(ui_DebugMonthDropdown, LV_ALIGN_CENTER);
     lv_obj_add_flag(ui_DebugMonthDropdown, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
+    lv_obj_set_style_text_color(ui_DebugMonthDropdown, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_DebugMonthDropdown, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(ui_DebugMonthDropdown, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_DebugMonthDropdown, lv_color_hex(0x408EF9), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_DebugMonthDropdown, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_left(ui_DebugMonthDropdown, 15, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_right(ui_DebugMonthDropdown, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_top(ui_DebugMonthDropdown, 7, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -221,6 +228,9 @@ void ui_DebugPage_screen_init(void)
 
     lv_obj_set_style_text_font(lv_dropdown_get_list(ui_DebugMonthDropdown), &ui_font_Sarasa,
                                LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(lv_dropdown_get_list(ui_DebugMonthDropdown), lv_color_hex(0xFFFFFF),
+                              LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(lv_dropdown_get_list(ui_DebugMonthDropdown), 150,  LV_PART_MAIN | LV_STATE_DEFAULT);
 
     lv_obj_set_style_text_font(lv_dropdown_get_list(ui_DebugMonthDropdown), &ui_font_Sarasa,
                                LV_PART_SELECTED | LV_STATE_DEFAULT);
@@ -232,7 +242,11 @@ void ui_DebugPage_screen_init(void)
     lv_obj_set_height(ui_DebugDayDropdown1, 40);
     lv_obj_set_align(ui_DebugDayDropdown1, LV_ALIGN_CENTER);
     lv_obj_add_flag(ui_DebugDayDropdown1, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
+    lv_obj_set_style_text_color(ui_DebugDayDropdown1, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_DebugDayDropdown1, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(ui_DebugDayDropdown1, &ui_font_Sarasa, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_DebugDayDropdown1, lv_color_hex(0x408EF9), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_DebugDayDropdown1, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_left(ui_DebugDayDropdown1, 15, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_right(ui_DebugDayDropdown1, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_top(ui_DebugDayDropdown1, 7, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -242,24 +256,31 @@ void ui_DebugPage_screen_init(void)
 
     lv_obj_set_style_text_font(lv_dropdown_get_list(ui_DebugDayDropdown1), &ui_font_Sarasa,
                                LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(lv_dropdown_get_list(ui_DebugDayDropdown1), lv_color_hex(0xFFFFFF),
+                              LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(lv_dropdown_get_list(ui_DebugDayDropdown1), 150,  LV_PART_MAIN | LV_STATE_DEFAULT);
 
     lv_obj_set_style_text_font(lv_dropdown_get_list(ui_DebugDayDropdown1), &ui_font_Sarasa,
                                LV_PART_SELECTED | LV_STATE_DEFAULT);
 
     ui_DebugTimeTextArea = lv_textarea_create(ui_DebugTimeContainer);
     lv_obj_set_width(ui_DebugTimeTextArea, 150);
-    lv_obj_set_height(ui_DebugTimeTextArea, LV_SIZE_CONTENT);    /// 100
+    lv_obj_set_height(ui_DebugTimeTextArea, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_DebugTimeTextArea, LV_ALIGN_CENTER);
-    lv_textarea_set_placeholder_text(ui_DebugTimeTextArea, "HH:MM");
+    lv_textarea_set_placeholder_text(ui_DebugTimeTextArea, "HHMM");
     lv_textarea_set_one_line(ui_DebugTimeTextArea, true);
     lv_obj_remove_flag(ui_DebugTimeTextArea, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
     lv_obj_set_scroll_dir(ui_DebugTimeTextArea, LV_DIR_RIGHT);
-    lv_obj_set_style_text_font(ui_DebugTimeTextArea, &lv_font_montserrat_20, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_DebugTimeTextArea, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_DebugTimeTextArea, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_DebugTimeTextArea, &lv_font_montserrat_14, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_DebugTimeTextArea, lv_color_hex(0x408EF9), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_DebugTimeTextArea, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
 
 
-    lv_obj_set_style_text_color(ui_DebugTimeTextArea, lv_color_hex(0x808080),
+    lv_obj_set_style_text_color(ui_DebugTimeTextArea, lv_color_hex(0xFFFFFF),
                                 LV_PART_TEXTAREA_PLACEHOLDER | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_DebugTimeTextArea, 255, LV_PART_TEXTAREA_PLACEHOLDER | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_DebugTimeTextArea, 150, LV_PART_TEXTAREA_PLACEHOLDER | LV_STATE_DEFAULT);
 
     ui_DebugOptBtns = lv_obj_create(ui_DebugDataPanel);
     lv_obj_remove_style_all(ui_DebugOptBtns);
@@ -277,14 +298,17 @@ void ui_DebugPage_screen_init(void)
     lv_obj_add_flag(ui_UpdateDataBtn, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
     lv_obj_remove_flag(ui_UpdateDataBtn, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
     lv_obj_set_style_radius(ui_UpdateDataBtn, 15, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_color(ui_UpdateDataBtn, lv_color_hex(0x707AF6), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_UpdateDataBtn, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_color(ui_UpdateDataBtn, lv_color_hex(0x447AF4), LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_object_set_themeable_style_property(ui_UpdateDataBtn, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
+                                           _ui_theme_color_DrakBlue);
+    ui_object_set_themeable_style_property(ui_UpdateDataBtn, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
+                                           _ui_theme_alpha_DrakBlue);
+    ui_object_set_themeable_style_property(ui_UpdateDataBtn, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_GRAD_COLOR,
+                                           _ui_theme_color_SkyBlue);
     lv_obj_set_style_bg_main_stop(ui_UpdateDataBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_grad_stop(ui_UpdateDataBtn, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_grad_dir(ui_UpdateDataBtn, LV_GRAD_DIR_VER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_border_color(ui_UpdateDataBtn, lv_color_hex(0x5131CD), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_border_opa(ui_UpdateDataBtn, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_color(ui_UpdateDataBtn, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_opa(ui_UpdateDataBtn, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_border_width(ui_UpdateDataBtn, 2, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_UpdateDataBtnLabel = lv_label_create(ui_UpdateDataBtn);
@@ -301,14 +325,17 @@ void ui_DebugPage_screen_init(void)
     lv_obj_add_flag(ui_FetchDataBtn, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
     lv_obj_remove_flag(ui_FetchDataBtn, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
     lv_obj_set_style_radius(ui_FetchDataBtn, 15, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_color(ui_FetchDataBtn, lv_color_hex(0x707AF6), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_FetchDataBtn, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_color(ui_FetchDataBtn, lv_color_hex(0x447AF4), LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_object_set_themeable_style_property(ui_FetchDataBtn, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
+                                           _ui_theme_color_DrakBlue);
+    ui_object_set_themeable_style_property(ui_FetchDataBtn, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
+                                           _ui_theme_alpha_DrakBlue);
+    ui_object_set_themeable_style_property(ui_FetchDataBtn, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_GRAD_COLOR,
+                                           _ui_theme_color_SkyBlue);
     lv_obj_set_style_bg_main_stop(ui_FetchDataBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_grad_stop(ui_FetchDataBtn, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_grad_dir(ui_FetchDataBtn, LV_GRAD_DIR_VER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_border_color(ui_FetchDataBtn, lv_color_hex(0x5131CD), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_border_opa(ui_FetchDataBtn, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_color(ui_FetchDataBtn, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_opa(ui_FetchDataBtn, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_border_width(ui_FetchDataBtn, 2, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_FetchDataBtnLabel = lv_label_create(ui_FetchDataBtn);

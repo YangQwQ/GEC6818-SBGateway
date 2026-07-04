@@ -16,13 +16,8 @@ void ui_DetailPage_screen_init(void)
     lv_obj_set_height(ui_DetailBackGround, lv_pct(100));
     lv_obj_set_align(ui_DetailBackGround, LV_ALIGN_CENTER);
     lv_obj_remove_flag(ui_DetailBackGround, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_DetailBackGround, lv_color_hex(0x59A2D1), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_DetailBackGround, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_color(ui_DetailBackGround, lv_color_hex(0x2581C7), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_main_stop(ui_DetailBackGround, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_stop(ui_DetailBackGround, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_grad_dir(ui_DetailBackGround, LV_GRAD_DIR_VER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_clip_corner(ui_DetailBackGround, true, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_DetailBackGround, lv_color_hex(0x184470), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_DetailBackGround, 240, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_DetailTopBar = lv_obj_create(ui_DetailPage);
     lv_obj_set_width(ui_DetailTopBar, lv_pct(101));
@@ -68,10 +63,16 @@ void ui_DetailPage_screen_init(void)
     lv_obj_set_style_bg_grad_stop(ui_DetailBackBtn, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_grad_dir(ui_DetailBackBtn, LV_GRAD_DIR_VER, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_clip_corner(ui_DetailBackBtn, true, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_outline_color(ui_DetailBackBtn, lv_color_hex(0x586CC8), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_outline_opa(ui_DetailBackBtn, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_outline_width(ui_DetailBackBtn, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_outline_pad(ui_DetailBackBtn, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_color(ui_DetailBackBtn, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_opa(ui_DetailBackBtn, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_width(ui_DetailBackBtn, 2, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_spread(ui_DetailBackBtn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_offset_x(ui_DetailBackBtn, 2, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_offset_y(ui_DetailBackBtn, 2, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_width(ui_DetailBackBtn, 0, LV_PART_MAIN | LV_STATE_PRESSED);
+    lv_obj_set_style_shadow_spread(ui_DetailBackBtn, 0, LV_PART_MAIN | LV_STATE_PRESSED);
+    lv_obj_set_style_shadow_offset_x(ui_DetailBackBtn, 0, LV_PART_MAIN | LV_STATE_PRESSED);
+    lv_obj_set_style_shadow_offset_y(ui_DetailBackBtn, 0, LV_PART_MAIN | LV_STATE_PRESSED);
 
     ui_DetailBackBtnLabel = lv_label_create(ui_DetailBackBtn);
     lv_obj_set_width(ui_DetailBackBtnLabel, LV_SIZE_CONTENT);   /// 1
@@ -114,10 +115,9 @@ void ui_DetailPage_screen_init(void)
     lv_obj_set_style_pad_top(ui_DetailTabView, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_bottom(ui_DetailTabView, 1, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_object_set_themeable_style_property(lv_tabview_get_tab_bar(ui_DetailTabView),  LV_PART_MAIN | LV_STATE_DEFAULT,
-                                           LV_STYLE_TEXT_COLOR, _ui_theme_color_White);
-    ui_object_set_themeable_style_property(lv_tabview_get_tab_bar(ui_DetailTabView),  LV_PART_MAIN | LV_STATE_DEFAULT,
-                                           LV_STYLE_TEXT_OPA, _ui_theme_alpha_White);
+    lv_obj_set_style_text_color(lv_tabview_get_tab_bar(ui_DetailTabView), lv_color_hex(0xDFE6E9),
+                                LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(lv_tabview_get_tab_bar(ui_DetailTabView), 255,  LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(lv_tabview_get_tab_bar(ui_DetailTabView), &ui_font_Sarasa,  LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_radius(lv_tabview_get_tab_bar(ui_DetailTabView), 10,  LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_color(lv_tabview_get_tab_bar(ui_DetailTabView), lv_color_hex(0x6359FB),
@@ -149,6 +149,10 @@ void ui_DetailPage_screen_init(void)
     lv_chart_set_point_count(ui_TempDetailChart, 25);
     lv_chart_set_range(ui_TempDetailChart, LV_CHART_AXIS_PRIMARY_Y, 0, 50);
     lv_chart_set_range(ui_TempDetailChart, LV_CHART_AXIS_SECONDARY_Y, 0, 0);
+    lv_obj_set_style_bg_color(ui_TempDetailChart, lv_color_hex(0x414141), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_TempDetailChart, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_TempDetailChart, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_TempDetailChart, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_TempDetailChart_Xaxis = lv_scale_create(ui_TempDetailChart);
     lv_scale_set_mode(ui_TempDetailChart_Xaxis, LV_SCALE_MODE_HORIZONTAL_BOTTOM);
@@ -195,6 +199,24 @@ void ui_DetailPage_screen_init(void)
     lv_scale_set_label_show(ui_TempDetailChart_Yaxis2, false);
 
 
+    lv_obj_set_style_line_color(ui_TempDetailChart_Xaxis, lv_color_hex(0xFFFFFF), LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_TempDetailChart_Xaxis, 150, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_TempDetailChart_Yaxis1, lv_color_hex(0xFFFFFF), LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_TempDetailChart_Yaxis1, 150, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_TempDetailChart_Yaxis2, lv_color_hex(0xFFFFFF), LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_TempDetailChart_Yaxis2, 150, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_TempDetailChart_Xaxis, lv_color_hex(0xFFFFFF), LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_TempDetailChart_Xaxis, 150, LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_TempDetailChart_Yaxis1, lv_color_hex(0xFFFFFF), LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_TempDetailChart_Yaxis1, 150, LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_TempDetailChart_Yaxis2, lv_color_hex(0xFFFFFF), LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_TempDetailChart_Yaxis2, 150, LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_TempDetailChart_Xaxis, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_TempDetailChart_Xaxis, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_TempDetailChart_Yaxis1, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_TempDetailChart_Yaxis1, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_TempDetailChart_Yaxis2, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_TempDetailChart_Yaxis2, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     //This workaround (an invisible outline) is needed because without it chart overflow-visible doesn't work in LVGL-9.1
     lv_obj_set_style_outline_pad(ui_TempDetailChart, LV_MAX3(50, 50, 25),
@@ -218,6 +240,10 @@ void ui_DetailPage_screen_init(void)
     lv_chart_set_type(ui_HumiDetailChart, LV_CHART_TYPE_LINE);
     lv_chart_set_point_count(ui_HumiDetailChart, 25);
     lv_chart_set_range(ui_HumiDetailChart, LV_CHART_AXIS_PRIMARY_Y, 20, 90);
+    lv_obj_set_style_bg_color(ui_HumiDetailChart, lv_color_hex(0x414141), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_HumiDetailChart, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_HumiDetailChart, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_HumiDetailChart, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_HumiDetailChart_Xaxis = lv_scale_create(ui_HumiDetailChart);
     lv_scale_set_mode(ui_HumiDetailChart_Xaxis, LV_SCALE_MODE_HORIZONTAL_BOTTOM);
@@ -263,6 +289,24 @@ void ui_DetailPage_screen_init(void)
     lv_scale_set_label_show(ui_HumiDetailChart_Yaxis2, false);
 
 
+    lv_obj_set_style_line_color(ui_HumiDetailChart_Xaxis, lv_color_hex(0xFFFFFF), LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_HumiDetailChart_Xaxis, 150, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_HumiDetailChart_Yaxis1, lv_color_hex(0xFFFFFF), LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_HumiDetailChart_Yaxis1, 150, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_HumiDetailChart_Yaxis2, lv_color_hex(0xFFFFFF), LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_HumiDetailChart_Yaxis2, 150, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_HumiDetailChart_Xaxis, lv_color_hex(0xFFFFFF), LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_HumiDetailChart_Xaxis, 150, LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_HumiDetailChart_Yaxis1, lv_color_hex(0xFFFFFF), LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_HumiDetailChart_Yaxis1, 150, LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_HumiDetailChart_Yaxis2, lv_color_hex(0xFFFFFF), LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_HumiDetailChart_Yaxis2, 150, LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_HumiDetailChart_Xaxis, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_HumiDetailChart_Xaxis, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_HumiDetailChart_Yaxis1, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_HumiDetailChart_Yaxis1, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_HumiDetailChart_Yaxis2, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_HumiDetailChart_Yaxis2, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     //This workaround (an invisible outline) is needed because without it chart overflow-visible doesn't work in LVGL-9.1
     lv_obj_set_style_outline_pad(ui_HumiDetailChart, LV_MAX3(50, 50, 25),
@@ -286,6 +330,10 @@ void ui_DetailPage_screen_init(void)
     lv_chart_set_type(ui_LightDetailChart, LV_CHART_TYPE_LINE);
     lv_chart_set_point_count(ui_LightDetailChart, 25);
     lv_chart_set_range(ui_LightDetailChart, LV_CHART_AXIS_SECONDARY_Y, 0, 0);
+    lv_obj_set_style_bg_color(ui_LightDetailChart, lv_color_hex(0x414141), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_LightDetailChart, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_LightDetailChart, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_LightDetailChart, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_LightDetailChart_Xaxis = lv_scale_create(ui_LightDetailChart);
     lv_scale_set_mode(ui_LightDetailChart_Xaxis, LV_SCALE_MODE_HORIZONTAL_BOTTOM);
@@ -330,6 +378,24 @@ void ui_DetailPage_screen_init(void)
     lv_scale_set_major_tick_every(ui_LightDetailChart_Yaxis2, 2 >= 1 ? 2 : 1);
 
 
+    lv_obj_set_style_line_color(ui_LightDetailChart_Xaxis, lv_color_hex(0xFFFFFF), LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_LightDetailChart_Xaxis, 150, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_LightDetailChart_Yaxis1, lv_color_hex(0xFFFFFF), LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_LightDetailChart_Yaxis1, 150, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_LightDetailChart_Yaxis2, lv_color_hex(0xFFFFFF), LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_LightDetailChart_Yaxis2, 150, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_LightDetailChart_Xaxis, lv_color_hex(0xFFFFFF), LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_LightDetailChart_Xaxis, 150, LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_LightDetailChart_Yaxis1, lv_color_hex(0xFFFFFF), LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_LightDetailChart_Yaxis1, 150, LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_LightDetailChart_Yaxis2, lv_color_hex(0xFFFFFF), LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_LightDetailChart_Yaxis2, 150, LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_LightDetailChart_Xaxis, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_LightDetailChart_Xaxis, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_LightDetailChart_Yaxis1, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_LightDetailChart_Yaxis1, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_LightDetailChart_Yaxis2, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_LightDetailChart_Yaxis2, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     //This workaround (an invisible outline) is needed because without it chart overflow-visible doesn't work in LVGL-9.1
     lv_obj_set_style_outline_pad(ui_LightDetailChart, LV_MAX3(50, 50, 25),
@@ -351,6 +417,10 @@ void ui_DetailPage_screen_init(void)
     lv_chart_set_type(ui_DissolvedOxygenDetailChart, LV_CHART_TYPE_LINE);
     lv_chart_set_point_count(ui_DissolvedOxygenDetailChart, 25);
     lv_chart_set_range(ui_DissolvedOxygenDetailChart, LV_CHART_AXIS_PRIMARY_Y, 0, 50);
+    lv_obj_set_style_bg_color(ui_DissolvedOxygenDetailChart, lv_color_hex(0x414141), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_DissolvedOxygenDetailChart, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_DissolvedOxygenDetailChart, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_DissolvedOxygenDetailChart, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_DissolvedOxygenDetailChart_Xaxis = lv_scale_create(ui_DissolvedOxygenDetailChart);
     lv_scale_set_mode(ui_DissolvedOxygenDetailChart_Xaxis, LV_SCALE_MODE_HORIZONTAL_BOTTOM);
@@ -397,6 +467,33 @@ void ui_DetailPage_screen_init(void)
     lv_scale_set_label_show(ui_DissolvedOxygenDetailChart_Yaxis2, false);
 
 
+    lv_obj_set_style_line_color(ui_DissolvedOxygenDetailChart_Xaxis, lv_color_hex(0xFFFFFF),
+                                LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_DissolvedOxygenDetailChart_Xaxis, 150, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_DissolvedOxygenDetailChart_Yaxis1, lv_color_hex(0xFFFFFF),
+                                LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_DissolvedOxygenDetailChart_Yaxis1, 150, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_DissolvedOxygenDetailChart_Yaxis2, lv_color_hex(0xFFFFFF),
+                                LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_DissolvedOxygenDetailChart_Yaxis2, 150, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_DissolvedOxygenDetailChart_Xaxis, lv_color_hex(0xFFFFFF),
+                                LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_DissolvedOxygenDetailChart_Xaxis, 150, LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_DissolvedOxygenDetailChart_Yaxis1, lv_color_hex(0xFFFFFF),
+                                LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_DissolvedOxygenDetailChart_Yaxis1, 150, LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_DissolvedOxygenDetailChart_Yaxis2, lv_color_hex(0xFFFFFF),
+                                LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_DissolvedOxygenDetailChart_Yaxis2, 150, LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_DissolvedOxygenDetailChart_Xaxis, lv_color_hex(0xFFFFFF),
+                                LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_DissolvedOxygenDetailChart_Xaxis, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_DissolvedOxygenDetailChart_Yaxis1, lv_color_hex(0xFFFFFF),
+                                LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_DissolvedOxygenDetailChart_Yaxis1, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_DissolvedOxygenDetailChart_Yaxis2, lv_color_hex(0xFFFFFF),
+                                LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_DissolvedOxygenDetailChart_Yaxis2, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     //This workaround (an invisible outline) is needed because without it chart overflow-visible doesn't work in LVGL-9.1
     lv_obj_set_style_outline_pad(ui_DissolvedOxygenDetailChart, LV_MAX3(50, 50, 25),
@@ -420,6 +517,10 @@ void ui_DetailPage_screen_init(void)
     lv_chart_set_type(ui_PHDetailChart, LV_CHART_TYPE_LINE);
     lv_chart_set_point_count(ui_PHDetailChart, 25);
     lv_chart_set_range(ui_PHDetailChart, LV_CHART_AXIS_PRIMARY_Y, 0, 14);
+    lv_obj_set_style_bg_color(ui_PHDetailChart, lv_color_hex(0x414141), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_PHDetailChart, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_PHDetailChart, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_PHDetailChart, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_PHDetailChart_Xaxis = lv_scale_create(ui_PHDetailChart);
     lv_scale_set_mode(ui_PHDetailChart_Xaxis, LV_SCALE_MODE_HORIZONTAL_BOTTOM);
@@ -465,6 +566,24 @@ void ui_DetailPage_screen_init(void)
     lv_scale_set_label_show(ui_PHDetailChart_Yaxis2, false);
 
 
+    lv_obj_set_style_line_color(ui_PHDetailChart_Xaxis, lv_color_hex(0xFFFFFF), LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_PHDetailChart_Xaxis, 150, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_PHDetailChart_Yaxis1, lv_color_hex(0xFFFFFF), LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_PHDetailChart_Yaxis1, 150, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_PHDetailChart_Yaxis2, lv_color_hex(0xFFFFFF), LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_PHDetailChart_Yaxis2, 150, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_PHDetailChart_Xaxis, lv_color_hex(0xFFFFFF), LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_PHDetailChart_Xaxis, 150, LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_PHDetailChart_Yaxis1, lv_color_hex(0xFFFFFF), LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_PHDetailChart_Yaxis1, 150, LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_PHDetailChart_Yaxis2, lv_color_hex(0xFFFFFF), LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_PHDetailChart_Yaxis2, 150, LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_PHDetailChart_Xaxis, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_PHDetailChart_Xaxis, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_PHDetailChart_Yaxis1, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_PHDetailChart_Yaxis1, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_PHDetailChart_Yaxis2, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_PHDetailChart_Yaxis2, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     //This workaround (an invisible outline) is needed because without it chart overflow-visible doesn't work in LVGL-9.1
     lv_obj_set_style_outline_pad(ui_PHDetailChart, LV_MAX3(50, 50, 25),
@@ -488,6 +607,10 @@ void ui_DetailPage_screen_init(void)
     lv_chart_set_type(ui_TurbidityDetailChart, LV_CHART_TYPE_LINE);
     lv_chart_set_point_count(ui_TurbidityDetailChart, 25);
     lv_chart_set_range(ui_TurbidityDetailChart, LV_CHART_AXIS_PRIMARY_Y, 0, 1000);
+    lv_obj_set_style_bg_color(ui_TurbidityDetailChart, lv_color_hex(0x414141), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_TurbidityDetailChart, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_TurbidityDetailChart, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_TurbidityDetailChart, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_TurbidityDetailChart_Xaxis = lv_scale_create(ui_TurbidityDetailChart);
     lv_scale_set_mode(ui_TurbidityDetailChart_Xaxis, LV_SCALE_MODE_HORIZONTAL_BOTTOM);
@@ -533,6 +656,27 @@ void ui_DetailPage_screen_init(void)
     lv_scale_set_label_show(ui_TurbidityDetailChart_Yaxis2, false);
 
 
+    lv_obj_set_style_line_color(ui_TurbidityDetailChart_Xaxis, lv_color_hex(0xFFFFFF),
+                                LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_TurbidityDetailChart_Xaxis, 150, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_TurbidityDetailChart_Yaxis1, lv_color_hex(0xFFFFFF),
+                                LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_TurbidityDetailChart_Yaxis1, 150, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_TurbidityDetailChart_Yaxis2, lv_color_hex(0xFFFFFF),
+                                LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_TurbidityDetailChart_Yaxis2, 150, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_TurbidityDetailChart_Xaxis, lv_color_hex(0xFFFFFF), LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_TurbidityDetailChart_Xaxis, 150, LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_TurbidityDetailChart_Yaxis1, lv_color_hex(0xFFFFFF), LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_TurbidityDetailChart_Yaxis1, 150, LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_color(ui_TurbidityDetailChart_Yaxis2, lv_color_hex(0xFFFFFF), LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_line_opa(ui_TurbidityDetailChart_Yaxis2, 150, LV_PART_ITEMS | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_TurbidityDetailChart_Xaxis, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_TurbidityDetailChart_Xaxis, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_TurbidityDetailChart_Yaxis1, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_TurbidityDetailChart_Yaxis1, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_TurbidityDetailChart_Yaxis2, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_TurbidityDetailChart_Yaxis2, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     //This workaround (an invisible outline) is needed because without it chart overflow-visible doesn't work in LVGL-9.1
     lv_obj_set_style_outline_pad(ui_TurbidityDetailChart, LV_MAX3(50, 50, 25),
@@ -571,12 +715,14 @@ void ui_DetailPage_screen_init(void)
     lv_obj_set_height(ui_DetailYearDropdown, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_DetailYearDropdown, LV_ALIGN_CENTER);
     lv_obj_add_flag(ui_DetailYearDropdown, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
-    ui_object_set_themeable_style_property(ui_DetailYearDropdown, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
-                                           _ui_theme_color_LightGrey);
-    ui_object_set_themeable_style_property(ui_DetailYearDropdown, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
-                                           _ui_theme_alpha_LightGrey);
+    lv_obj_set_style_text_color(ui_DetailYearDropdown, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_DetailYearDropdown, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_DetailYearDropdown, lv_color_hex(0x408EF9), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_DetailYearDropdown, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-
+    lv_obj_set_style_bg_color(lv_dropdown_get_list(ui_DetailYearDropdown), lv_color_hex(0xFFFFFF),
+                              LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(lv_dropdown_get_list(ui_DetailYearDropdown), 150,  LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_DetailMonthLabel = lv_label_create(ui_DetailDateContainer);
     lv_obj_set_width(ui_DetailMonthLabel, LV_SIZE_CONTENT);   /// 1
@@ -593,12 +739,14 @@ void ui_DetailPage_screen_init(void)
     lv_obj_set_height(ui_DetailMonthDropdown, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_DetailMonthDropdown, LV_ALIGN_CENTER);
     lv_obj_add_flag(ui_DetailMonthDropdown, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
-    ui_object_set_themeable_style_property(ui_DetailMonthDropdown, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
-                                           _ui_theme_color_LightGrey);
-    ui_object_set_themeable_style_property(ui_DetailMonthDropdown, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
-                                           _ui_theme_alpha_LightGrey);
+    lv_obj_set_style_text_color(ui_DetailMonthDropdown, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_DetailMonthDropdown, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_DetailMonthDropdown, lv_color_hex(0x408EF9), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_DetailMonthDropdown, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-
+    lv_obj_set_style_bg_color(lv_dropdown_get_list(ui_DetailMonthDropdown), lv_color_hex(0xFFFFFF),
+                              LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(lv_dropdown_get_list(ui_DetailMonthDropdown), 150,  LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_DetailDayLabel = lv_label_create(ui_DetailDateContainer);
     lv_obj_set_width(ui_DetailDayLabel, LV_SIZE_CONTENT);   /// 1
@@ -615,12 +763,14 @@ void ui_DetailPage_screen_init(void)
     lv_obj_set_height(ui_DetailDayDropdown, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_DetailDayDropdown, LV_ALIGN_CENTER);
     lv_obj_add_flag(ui_DetailDayDropdown, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
-    ui_object_set_themeable_style_property(ui_DetailDayDropdown, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
-                                           _ui_theme_color_LightGrey);
-    ui_object_set_themeable_style_property(ui_DetailDayDropdown, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
-                                           _ui_theme_alpha_LightGrey);
+    lv_obj_set_style_text_color(ui_DetailDayDropdown, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_DetailDayDropdown, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_DetailDayDropdown, lv_color_hex(0x408EF9), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_DetailDayDropdown, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-
+    lv_obj_set_style_bg_color(lv_dropdown_get_list(ui_DetailDayDropdown), lv_color_hex(0xFFFFFF),
+                              LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(lv_dropdown_get_list(ui_DetailDayDropdown), 150,  LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_DetailChartTitleLabel = lv_label_create(ui_DetailPage);
     lv_obj_set_height(ui_DetailChartTitleLabel, 20);
