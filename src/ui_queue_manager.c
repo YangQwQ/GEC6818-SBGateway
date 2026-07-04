@@ -131,9 +131,13 @@ static void on_new_conversation_click(lv_event_t *e)
     if (ui_AgentChatContainer) {
         lv_obj_clean(ui_AgentChatContainer);
     }
-    if (ui_ChatBubble) {
-        lv_obj_remove_flag(ui_ChatBubble, LV_OBJ_FLAG_HIDDEN);
-    }
+    // lv_obj_clean 会删除 ui_ChatBubble，需要重新创建
+    ui_ChatBubble = lv_label_create(ui_AgentChatContainer);
+    lv_obj_set_width(ui_ChatBubble, lv_pct(100));
+    lv_obj_set_height(ui_ChatBubble, LV_SIZE_CONTENT);
+    lv_obj_set_align(ui_ChatBubble, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_ChatBubble, "请在下方选择合适的操作");
+    if (font) lv_obj_set_style_text_font(ui_ChatBubble, font, 0);
     ai_agent_start_initial();
 }
 

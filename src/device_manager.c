@@ -164,11 +164,11 @@ void device_time_update(void) {
 
   for (int i = 0; i < device_count; i++) {
     if (devices[i].type == None)
-      return;
+      continue;
     else {
       char str[20] = {0};
       devices[i].last_update_time += devices[i].last_update_time < 120 ? 1 : 0;
-      devices[i].last_update_time < 120 ? sprintf(str, "在线(%03d)", devices[i].last_update_time) : sprintf(str, "离线(000)");
+      devices[i].last_update_time < 120 ? sprintf(str, "在线(%03d)", devices[i].last_update_time) : sprintf(str, "离线");
       lv_label_set_text(devices[i].status, str);
     }
   }
@@ -422,6 +422,17 @@ void device_refresh_panels_from_db(void) {
                 }
             }
             sensor_has_data[s] = true;
+
+            // 仅在数据值变化时重置设备在线计时器（与 device_set_value 逻辑一致）
+            for (int j = 0; j < device_count; j++) {
+                if (devices[j].type == type) {
+                    if (lv_subject_get_int(&devices[j].value[0]) != val) {
+                        devices[j].last_update_time = 0;
+                        lv_subject_set_int(&devices[j].value[0], val);
+                    }
+                    break;
+                }
+            }
         }
     }
     update_sensor_visibility();

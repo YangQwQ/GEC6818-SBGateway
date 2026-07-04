@@ -158,6 +158,7 @@ static int build_system_prompt(char *out, size_t out_size) {
     pos += snprintf(out + pos, out_size - pos,
         "你是一个智能水产养殖网关助手。你可以查询传感器数据、历史记录、"
         "开关状态，以及控制开关设备。回答简洁友好。\n\n"
+        "【重要】本系统显示设备不支持 Markdown 渲染，请使用纯文本排版\n"
         "在每次回复的最后，必须附加一个选项 JSON 块，格式如下：\n"
         "<<<OPTIONS>>>\n"
         "[{\"text\":\"选项1\",\"type\":\"affirmative\"},{\"text\":\"不了\",\"type\":\"negative\"}]\n"
@@ -461,7 +462,7 @@ void ai_agent_process_message(const char *user_message) {
         }
 
         ui_update_queue_push(&msg);
-        safe_add_log("AI: %s\n", final_text);
+        safe_add_log("AI: 响应完成 (%d 个选项)\n", opt_count);
 
         cJSON_Delete(root);
         http_response_free(resp);

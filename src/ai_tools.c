@@ -142,25 +142,27 @@ bool ai_tool_get_historical_data(const char *params_json, char *result, size_t r
     }
 
     // 从 sensor_data_manager 获取图表数据
-    float v1[13] = {0}, v2[13] = {0}, v3[13] = {0};
+    float v1[DATA_POINTS_PER_DAY], v2[DATA_POINTS_PER_DAY], v3[DATA_POINTS_PER_DAY];
     get_chart_data_for_date(date_str, (sensor_type_t)sensor_type, v1, v2, v3);
 
-    // 找到有数据的时隙
+    // 收集有效数据点（最多返回 13 个摘要点，避免响应过大）
     int pos = snprintf(result, result_size,
         "{\"sensor\":\"%s\",\"date\":\"%s\",\"data_points\":[",
         sensor_type_names[sensor_type] ? sensor_type_names[sensor_type] : "unknown", date_str);
 
+    int point_count = 0;
     bool first = true;
-    for (int h = 0; h < 13; h++) {
+    for (int h = 0; h < DATA_POINTS_PER_DAY && point_count < 13; h++) {
         if (v1[h] >= 0) {
             pos += snprintf(result + pos, result_size - pos,
                 "%s{\"slot\":%d,\"value\":%.1f}", first ? "" : ",", h, v1[h]);
             first = false;
+            point_count++;
         }
     }
     pos += snprintf(result + pos, result_size - pos, "]}");
 
-    printf("AI工具: get_historical_data → %d data points\n", first ? 0 : 13);
+    printf("AI工具: get_historical_data → %d data points\n", point_count);
     return true;
 }
 
