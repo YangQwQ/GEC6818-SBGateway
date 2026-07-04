@@ -4,25 +4,25 @@
 
 | 库 | 版本 | 路径 | 链接方式 |
 |----|------|------|----------|
-| FFmpeg | 5.1.5 | `./ffmpeg/` | 静态链接 (.a) |
-| ALSA | 1.2.12 | `./alsa/` | 静态链接 (.a) |
+| FFmpeg | 5.1.5 | `prebuilt/ffmpeg/` | 动态链接 (.so) |
+| ALSA | 1.2.12 | `prebuilt/alsa/` | 动态链接 (.so) |
 
 **目标**: ARM 32-bit (arm-none-linux-gnueabi), soft-float, EABI5
 **编译器**: GCC 5.4.0 (Buildroot 2016.11)
-**编译日期**: 2026-06-24
+**编译日期**: 2026-07-04
 
-## FFmpeg 库 (`ffmpeg/lib/`)
+## FFmpeg 库 (`prebuilt/ffmpeg/lib/`)
 
 | 库文件 | 大小 | 用途 |
 |--------|------|------|
-| `libavcodec.a` | 13M | 音视频编解码器 |
-| `libavformat.a` | 3.7M | 容器格式解复用 |
-| `libavutil.a` | 2.0M | 工具函数 |
-| `libswscale.a` | 2.6M | 图像缩放/色彩转换 |
-| `libswresample.a` | 353K | 音频重采样 |
-| `libavfilter.a` | 835K | 音视频滤镜 |
+| `libavcodec.so.59` | 1.6M | 音视频编解码器 |
+| `libavformat.so.59` | 397K | 容器格式解复用 |
+| `libavutil.so.57` | 442K | 工具函数 |
+| `libswscale.so.6` | 341K | 图像缩放/色彩转换 |
+| `libswresample.so.4` | 80K | 音频重采样 |
+| `libavfilter.so.8` | 105K | 音视频滤镜 |
 
-**总大小**: ~22MB（静态库），链接到主程序后只包含实际使用的符号，预计二进制增大约 3-5MB。
+**总大小**: ~3MB（共享库），运行时动态加载，不计入二进制体积。
 
 ## 启用的功能
 
@@ -71,7 +71,7 @@ export PATH="/usr/local/arm/5.4.0/usr/bin:$PATH"
   --arch=armv7-a \
   --cpu=cortex-a15 \
   --enable-cross-compile \
-  --prefix=/home/yang/SBGateway/ffmpeg \
+  --prefix=/home/yang/SBGateway/prebuilt/ffmpeg \
   --enable-small \
   --disable-everything \
   --enable-decoder=h264,hevc,mpeg4,mpeg2video,mpeg1video,mjpeg,aac,mp3,ac3,flac,pcm_s16le \
@@ -88,14 +88,14 @@ export PATH="/usr/local/arm/5.4.0/usr/bin:$PATH"
   --disable-postproc \
   --disable-network \
   --enable-static \
-  --disable-shared
+  --enable-shared
 
 # 4. 编译并安装
 make -j$(nproc)
 make install
 
 # 5. 验证（应显示 ARM ELF32 EABI5）
-file /home/yang/SBGateway/ffmpeg/lib/libavcodec.a
+file /home/yang/SBGateway/prebuilt/ffmpeg/lib/libavcodec.so.59
 ```
 
 ## ALSA 库 (`alsa/lib/`)
@@ -115,9 +115,9 @@ cd alsa-lib-1.2.12
 export PATH="/usr/local/arm/5.4.0/usr/bin:$PATH"
 CC=arm-linux-gcc ./configure \
   --host=arm-none-linux-gnueabi \
-  --prefix=/home/yang/SBGateway/alsa \
-  --enable-static \
-  --disable-shared \
+  --prefix=/home/yang/SBGateway/prebuilt/alsa \
+  --disable-static \
+  --enable-shared \
   --disable-python \
   --disable-alisp \
   --disable-old-symbols
@@ -130,10 +130,28 @@ make install
 
 ### 需要的文件
 
-FFmpeg 和 ALSA 均采用静态链接编译进主程序 `build/bin/main`，**不需要额外部署 .so 文件**。
+FFmpeg 和 ALSA 均采用动态链接。
 
-```
-# 仅需部署编译后的主程序
+```bash
+# 1. 部署 FFmpeg 和 ALSA 共享库到开发板（首次或更新 .so 时需要）
+# FFmpeg
+scp -O prebuilt/ffmpeg/lib/*.so.* root@192.168.137.2:/lib/
+# ALSA
+scp -O prebuilt/alsa/lib/libasound.so.2.0.0 root@192.168.137.2:/lib/
+
+ssh root@192.168.137.2 "
+cd /lib
+# FFmpeg symlinks
+ln -sf libavcodec.so.59.37.100 libavcodec.so.59 && ln -sf libavcodec.so.59 libavcodec.so
+ln -sf libavformat.so.59.27.100 libavformat.so.59 && ln -sf libavformat.so.59 libavformat.so
+ln -sf libavutil.so.57.28.100 libavutil.so.57 && ln -sf libavutil.so.57 libavutil.so
+ln -sf libswscale.so.6.7.100 libswscale.so.6 && ln -sf libswscale.so.6 libswscale.so
+ln -sf libswresample.so.4.7.100 libswresample.so.4 && ln -sf libswresample.so.4 libswresample.so
+# ALSA symlinks
+ln -sf libasound.so.2.0.0 libasound.so.2 && ln -sf libasound.so.2 libasound.so
+"
+
+# 2. 部署主程序
 make send
 
 # 视频文件放在开发板的 video/ 目录

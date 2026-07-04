@@ -2,7 +2,7 @@
 #ifndef SENSOR_DATA_MANAGER_H
 #define SENSOR_DATA_MANAGER_H
 #include "ui_global.h"
-#include "../sqlite3/sqlite3.h"
+#include "sqlite3/sqlite3.h"
 
 #define MAX_SENSORS 6
 #define DATA_POINTS_PER_DAY 25

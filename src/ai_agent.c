@@ -3,7 +3,7 @@
 #include "ai_tools.h"
 #include "http_client.h"
 #include "ui_queue_manager.h"
-#include "../cjson/cJSON.h"
+#include "cjson/cJSON.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

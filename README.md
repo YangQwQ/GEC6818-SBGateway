@@ -6,57 +6,62 @@
 
 ```
 SBGateway/
-├── main.c                    # 程序入口，初始化流程，主循环
-├── Makefile                  # ARM 交叉编译（主力构建）
-├── CMakeLists.txt            # PC 桌面构建（SDL2 模拟，仅开发调试用）
+├── src/                       # 应用源码
+│   ├── main.c                 # 程序入口，初始化流程，主循环
+│   ├── video_player.c/h       # 视频播放器：FFmpeg 解码 + ALSA 音频
+│   ├── ble_controller.c/h     # 蓝牙遥控器：JDY BLE 串口模块驱动
+│   ├── serial_protocol.h      # 统一串口 JSON 数据协议（UART/蓝牙共用）
+│   ├── ai_agent.c/h           # AI 对话：OpenAI 兼容 API + function calling
+│   ├── ai_tools.c/h           # AI 工具定义：传感器查询/开关控制/历史数据
+│   ├── http_client.c/h        # HTTP/HTTPS 客户端（mbedTLS，无 libcurl 依赖）
+│   ├── mqtt_manager.c/h       # MQTT 管理：Paho 封装 + 异步发布队列
+│   ├── rpc_queue_manager.c/h  # RPC 命令队列：ThingsBoard 开关控制
+│   ├── tb_rest_api.c/h        # REST API：ThingsBoard 遥测数据拉取
+│   ├── device_manager.c/h     # 设备管理：传感器面板刷新/可见性
+│   ├── device_registry.c/h    # 设备注册表：统一查询接口（14 个设备）
+│   ├── config_manager.c/h     # 配置管理：SQLite key-value 存储
+│   ├── sensor_data_manager.c/h# 传感器数据：SQLite 历史存储 + 插值
+│   ├── sync_time.c/h          # NTP 时间同步（SNTP 协议）
+│   ├── ui_queue_manager.c/h   # UI 更新队列：后台线程 → LVGL 主线程
+│   ├── ui_global.h            # 全局类型定义与跨模块声明
+│   └── lv_conf.h              # LVGL 配置（32bpp, 1024x600, FreeType）
 │
-├── video_player.c/h          # 视频播放器：FFmpeg 解码 + ALSA 音频
-├── ble_controller.c/h        # 蓝牙遥控器：JDY BLE 串口模块驱动
-├── serial_protocol.h         # 统一串口 JSON 数据协议（UART/蓝牙共用）
-├── ai_agent.c/h              # AI 对话：OpenAI 兼容 API + function calling
-├── ai_tools.c/h              # AI 工具定义：传感器查询/开关控制/历史数据
-├── http_client.c/h           # HTTP/HTTPS 客户端（mbedTLS，无 libcurl 依赖）
-├── mqtt_manager.c/h          # MQTT 管理：Paho 封装 + 异步发布队列
-├── rpc_queue_manager.c/h     # RPC 命令队列：ThingsBoard 开关控制
-├── tb_rest_api.c/h           # REST API：ThingsBoard 遥测数据拉取
-├── device_manager.c/h        # 设备管理：传感器面板刷新/可见性
-├── device_registry.c/h       # 设备注册表：统一查询接口（14 个设备）
-├── config_manager.c/h        # 配置管理：SQLite key-value 存储
-├── sensor_data_manager.c/h   # 传感器数据：SQLite 历史存储 + 插值
-├── sync_time.c/h             # NTP 时间同步（SNTP 协议）
-├── ui_queue_manager.c/h      # UI 更新队列：后台线程 → LVGL 主线程
-├── ui_global.h               # 全局类型定义与跨模块声明
-│
-├── ui/                       # SquareLine Studio v1.4.2 生成的 LVGL 界面
-│   ├── ui.h / ui.c           # UI 对象声明 + 事件分派器
-│   ├── ui_events.c/h         # 业务事件回调实现
-│   ├── screens/              # 6 个页面初始化
+├── ui/                        # SquareLine Studio v1.4.2 生成的 LVGL 界面
+│   ├── ui.h / ui.c            # UI 对象声明 + 事件分派器
+│   ├── ui_events.c/h          # 业务事件回调实现
+│   ├── screens/               # 6 个页面初始化
 │   │   ├── ui_LoginPage.c
-│   │   ├── ui_MainPage.c     # 主界面（4 个 Tab）
-│   │   ├── ui_SettingPage.c  # 配置面板（MQTT/REST/Agent）
-│   │   ├── ui_DetailPage.c   # 历史图表
-│   │   ├── ui_DebugPage.c    # 调试面板
-│   │   └── ui_AlbumPage.c    # 视频播放页
-│   ├── components/           # 自定义复合组件（LineEdit/SensorKV/DevicePanelItem）
-│   ├── images/               # 图片资源
-│   └── fonts/                # 字体资源
+│   │   ├── ui_MainPage.c      # 主界面（4 个 Tab）
+│   │   ├── ui_SettingPage.c   # 配置面板（MQTT/REST/Agent）
+│   │   ├── ui_DetailPage.c    # 历史图表
+│   │   ├── ui_DebugPage.c     # 调试面板
+│   │   └── ui_AlbumPage.c     # 视频播放页
+│   ├── components/            # 自定义复合组件（LineEdit/SensorKV/DevicePanelItem）
+│   ├── images/                # 图片资源
+│   └── fonts/                 # 字体资源
 │
-├── lvgl/                     # LVGL v9.0.1 图形库（284 个源文件）
-├── lv_conf.h                 # LVGL 配置（32bpp, 1024x600, FreeType）
+├── lib/                       # 源码级第三方库
+│   ├── lvgl/                  # LVGL v9.0.1 图形库
+│   ├── MQTT/                  # Eclipse Paho MQTT C 客户端
+│   ├── sqlite3/               # SQLite 3 合并源码
+│   └── cjson/                 # cJSON 轻量 JSON 解析器
 │
-├── MQTT/                     # Eclipse Paho MQTT C 客户端（源码直编）
-├── sqlite3/                  # SQLite 3 合并源码
-├── cjson/                    # cJSON 轻量 JSON 解析器
+├── prebuilt/                  # ARM 交叉编译库
+│   ├── mbedtls/               # mbedTLS 2.28.8（HTTPS）
+│   ├── ffmpeg/                # FFmpeg 5.1.5（视频解码）
+│   ├── alsa/                  # ALSA 1.2.12（音频输出）
+│   └── freetype/              # FreeType（字体渲染）
 │
-├── mbedtls/                  # ARM 交叉编译的 mbedTLS 2.28.8（HTTPS）
-├── ffmpeg/                   # ARM 交叉编译的 FFmpeg 5.1.5（视频解码）
-├── alsa/                     # ARM 交叉编译的 ALSA 1.2.12（音频输出）
-├── freetype_tmp/             # ARM 交叉编译的 FreeType（字体渲染）
+├── assets/                    # 静态资源
+│   └── zhunyuan.ttf           # 中文字体（准圆）
+│
+├── Makefile                   # ARM 交叉编译（主力构建）
+├── CMakeLists.txt             # PC 桌面构建（SDL2 模拟，仅开发调试用）
 │
 └── tools/
-    ├── video_deploy_note.md  # FFmpeg/ALSA 交叉编译与部署说明
-    ├── simulate_sensors.py   # ThingsBoard 传感器数据模拟器
-    └── setup_arm_ssh.sh      # SSH 免密连接一键配置
+    ├── video_deploy_note.md   # FFmpeg/ALSA 交叉编译与部署说明
+    ├── simulate_sensors.py    # ThingsBoard 传感器数据模拟器
+    └── setup_arm_ssh.sh       # SSH 免密连接一键配置
 ```
 
 ### 页面导航
@@ -141,10 +146,10 @@ make clean        # 删除 ./build/
 
 ```bash
 # FreeType 动态库
-scp -O freetype_tmp/lib/libfreetype.so.6 freetype_tmp/lib/libfreetype.so.6.18.3 root@192.168.137.2:/lib/
+scp -O prebuilt/freetype/lib/libfreetype.so.6 prebuilt/freetype/lib/libfreetype.so.6.18.3 root@192.168.137.2:/lib/
 
 # 字体文件
-scp -O zhunyuan.ttf root@192.168.137.2:/root/
+scp -O assets/zhunyuan.ttf root@192.168.137.2:/root/
 
 # 视频测试文件
 ssh root@192.168.137.2 "mkdir -p /root/video"
@@ -157,12 +162,12 @@ scp -O your_video.mp4 root@192.168.137.2:/root/video/
 
 | 库 | 版本 | 路径 | 用途 |
 |----|------|------|------|
-| mbedTLS | 2.28.8 | `mbedtls/` | HTTPS/TLS |
-| FFmpeg | 5.1.5 | `ffmpeg/` | 视频解码 (H.264/H.265/MPEG4/AAC/MP3) |
-| ALSA | 1.2.12 | `alsa/` | 音频输出 |
-| FreeType | — | `freetype_tmp/` | 字体渲染 |
+| mbedTLS | 2.28.8 | `prebuilt/mbedtls/` | HTTPS/TLS |
+| FFmpeg | 5.1.5 | `prebuilt/ffmpeg/` | 视频解码 (H.264/H.265/MPEG4/AAC/MP3) |
+| ALSA | 1.2.12 | `prebuilt/alsa/` | 音频输出 |
+| FreeType | — | `prebuilt/freetype/` | 字体渲染 |
 
-> 这些目录已加入 `.gitignore`。重新编译方法见各库目录下的说明和 `tools/video_deploy_note.md`。
+> `prebuilt/alsa/` 和 `prebuilt/ffmpeg/` 已加入 `.gitignore`（体积较大），`prebuilt/mbedtls/` 和 `prebuilt/freetype/` 保持版本控制。重新编译方法见各库目录下的说明和 `tools/video_deploy_note.md`。
 
 ## 使用说明
 

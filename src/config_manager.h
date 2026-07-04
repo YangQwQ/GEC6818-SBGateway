@@ -2,7 +2,7 @@
 #ifndef CONFIG_MANAGER_H
 #define CONFIG_MANAGER_H
 
-#include "../sqlite3/sqlite3.h"
+#include "sqlite3/sqlite3.h"
 #include <stdbool.h>
 
 typedef struct config_manager_t config_manager_t;

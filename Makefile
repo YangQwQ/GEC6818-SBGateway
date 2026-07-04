@@ -3,12 +3,13 @@
 #
 CC              = /usr/local/arm/5.4.0/usr/bin/arm-linux-gcc
 LVGL_DIR_NAME   ?= lvgl
-LVGL_DIR        ?= .
+LVGL_DIR        ?= ./lib
+LVGL_PATH        = $(CURDIR)/lib/lvgl
 
 # 添加当前目录和设置页面目录到包含路径
-CFLAGS          ?= -O3 -g0 -I$(LVGL_DIR)/ -I./freetype_tmp/include/freetype2 -I. -I./cjson -I./MQTT -I./sqlite3 -I./mbedtls/include -I./ffmpeg/include -I./alsa/include -DUSE_MBEDTLS -DSQLITE_THREADSAFE=0 -DSQLITE_OMIT_LOAD_EXTENSION -D__STDC_CONSTANT_MACROS
+CFLAGS          ?= -O3 -g0 -I. -I./src -I./lib -I./lib/MQTT -I./prebuilt/freetype/include/freetype2 -I./prebuilt/mbedtls/include -I./prebuilt/ffmpeg/include -I./prebuilt/alsa/include -DUSE_MBEDTLS -DSQLITE_THREADSAFE=0 -DSQLITE_OMIT_LOAD_EXTENSION -D__STDC_CONSTANT_MACROS
 
-LDFLAGS         ?= -lm -L./freetype_tmp/lib -lfreetype -L./mbedtls/lib -Wl,--start-group -lmbedtls -lmbedx509 -lmbedcrypto -Wl,--end-group -lpthread -L./ffmpeg/lib -Wl,--start-group -lavcodec -lavformat -lavutil -lswscale -lswresample -Wl,--end-group -L./alsa/lib -lasound -ldl
+LDFLAGS         ?= -lm -L./prebuilt/freetype/lib -lfreetype -L./prebuilt/mbedtls/lib -Wl,--start-group -lmbedtls -lmbedx509 -lmbedcrypto -Wl,--end-group -lpthread -L./prebuilt/ffmpeg/lib -lavcodec -lavformat -lavutil -lswscale -lswresample -L./prebuilt/alsa/lib -lasound -ldl -s
 
 BIN             = main
 BUILD_DIR       = ./build
@@ -19,55 +20,55 @@ prefix          ?= /usr
 bindir          ?= $(prefix)/bin
 
 #Collect the files to compile
-MAINSRC          = ./main.c
+MAINSRC          = ./src/main.c
 
 CSRCS += $(shell find ./ui -type f -name '*.c')
 # 添加cjson、config_manager和mqtt_manager源文件
-CSRCS += ./cjson/cJSON.c
-CSRCS += ./config_manager.c
-CSRCS += ./mqtt_manager.c
-CSRCS += ./sensor_data_manager.c
-CSRCS += ./sqlite3/sqlite3.c
-CSRCS += ./tb_rest_api.c
-CSRCS += ./http_client.c
+CSRCS += ./lib/cjson/cJSON.c
+CSRCS += ./src/config_manager.c
+CSRCS += ./src/mqtt_manager.c
+CSRCS += ./src/sensor_data_manager.c
+CSRCS += ./lib/sqlite3/sqlite3.c
+CSRCS += ./src/tb_rest_api.c
+CSRCS += ./src/http_client.c
 
 # 添加新创建的模块源文件
-CSRCS += ./sync_time.c
-CSRCS += ./device_manager.c
-CSRCS += ./rpc_queue_manager.c
-CSRCS += ./ui_queue_manager.c
-CSRCS += ./device_registry.c
-CSRCS += ./ai_tools.c
-CSRCS += ./ai_agent.c
-CSRCS += ./video_player.c
-CSRCS += ./ble_controller.c
+CSRCS += ./src/sync_time.c
+CSRCS += ./src/device_manager.c
+CSRCS += ./src/rpc_queue_manager.c
+CSRCS += ./src/ui_queue_manager.c
+CSRCS += ./src/device_registry.c
+CSRCS += ./src/ai_tools.c
+CSRCS += ./src/ai_agent.c
+CSRCS += ./src/video_player.c
+CSRCS += ./src/ble_controller.c
 
 # 添加MQTT库源文件
-CSRCS += ./MQTT/MQTTClient.c
-CSRCS += ./MQTT/MQTTProtocolClient.c
-CSRCS += ./MQTT/MQTTProtocolOut.c
-CSRCS += ./MQTT/MQTTPacket.c
-CSRCS += ./MQTT/MQTTPacketOut.c
-CSRCS += ./MQTT/MQTTProperties.c
-CSRCS += ./MQTT/MQTTReasonCodes.c
-CSRCS += ./MQTT/Clients.c
-CSRCS += ./MQTT/Tree.c
-CSRCS += ./MQTT/LinkedList.c
-CSRCS += ./MQTT/Socket.c
-CSRCS += ./MQTT/SocketBuffer.c
-CSRCS += ./MQTT/Thread.c
-CSRCS += ./MQTT/Log.c
-CSRCS += ./MQTT/MQTTTime.c
-CSRCS += ./MQTT/utf-8.c
-CSRCS += ./MQTT/Messages.c
-CSRCS += ./MQTT/Base64.c
-CSRCS += ./MQTT/SHA1.c
-CSRCS += ./MQTT/Proxy.c
-CSRCS += ./MQTT/WebSocket.c
-CSRCS += ./MQTT/StackTrace.c
-CSRCS += ./MQTT/Heap.c
-CSRCS += ./MQTT/MQTTPersistence.c
-CSRCS += ./MQTT/MQTTPersistenceDefault.c
+CSRCS += ./lib/MQTT/MQTTClient.c
+CSRCS += ./lib/MQTT/MQTTProtocolClient.c
+CSRCS += ./lib/MQTT/MQTTProtocolOut.c
+CSRCS += ./lib/MQTT/MQTTPacket.c
+CSRCS += ./lib/MQTT/MQTTPacketOut.c
+CSRCS += ./lib/MQTT/MQTTProperties.c
+CSRCS += ./lib/MQTT/MQTTReasonCodes.c
+CSRCS += ./lib/MQTT/Clients.c
+CSRCS += ./lib/MQTT/Tree.c
+CSRCS += ./lib/MQTT/LinkedList.c
+CSRCS += ./lib/MQTT/Socket.c
+CSRCS += ./lib/MQTT/SocketBuffer.c
+CSRCS += ./lib/MQTT/Thread.c
+CSRCS += ./lib/MQTT/Log.c
+CSRCS += ./lib/MQTT/MQTTTime.c
+CSRCS += ./lib/MQTT/utf-8.c
+CSRCS += ./lib/MQTT/Messages.c
+CSRCS += ./lib/MQTT/Base64.c
+CSRCS += ./lib/MQTT/SHA1.c
+CSRCS += ./lib/MQTT/Proxy.c
+CSRCS += ./lib/MQTT/WebSocket.c
+CSRCS += ./lib/MQTT/StackTrace.c
+CSRCS += ./lib/MQTT/Heap.c
+CSRCS += ./lib/MQTT/MQTTPersistence.c
+CSRCS += ./lib/MQTT/MQTTPersistenceDefault.c
 
 # 如果有其他自定义源文件，也可以在这里添加
 # CSRCS += ./ui_shared.c     # 如果需要编译ui_shared.c的话

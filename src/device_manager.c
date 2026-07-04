@@ -73,9 +73,9 @@ void add_device(sensor_type_t deviceType) {
 
   // 创建设备面板（使用新版 DevicePanelItem 组件）
   lv_obj_t *device_panel = ui_DevicePanelItem_create(ui_DeviceList);
-  devices[index].name = ui_comp_get_child(device_panel, UI_COMP_DEVICEPANELITEM_LABELDEVICENAME1);
-  devices[index].status = ui_comp_get_child(device_panel, UI_COMP_DEVICEPANELITEM_LABELDEVICESTAT1);
-  devices[index].goBtn = ui_comp_get_child(device_panel, UI_COMP_DEVICEPANELITEM_BTNGODEVICE1);
+  devices[index].name = ui_comp_get_child(device_panel, UI_COMP_DEVICEPANELITEM_DEVICENAMELABEL);
+  devices[index].status = ui_comp_get_child(device_panel, UI_COMP_DEVICEPANELITEM_DEVICESTATLABEL);
+  devices[index].goBtn = ui_comp_get_child(device_panel, UI_COMP_DEVICEPANELITEM_DEVICEGOBTN);
 
   devices[index].type = deviceType;
   devices[index].last_update_time = 0;

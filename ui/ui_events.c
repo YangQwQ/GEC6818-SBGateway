@@ -1,11 +1,11 @@
 // ui_events.c - UI事件处理模块
-#include "../ai_agent.h"
-#include "../config_manager.h"
-#include "../device_manager.h"
-#include "../mqtt_manager.h"
-#include "../sensor_data_manager.h"
-#include "../tb_rest_api.h"
-#include "../ui_global.h"
+#include "ai_agent.h"
+#include "config_manager.h"
+#include "device_manager.h"
+#include "mqtt_manager.h"
+#include "sensor_data_manager.h"
+#include "tb_rest_api.h"
+#include "ui_global.h"
 #include "ui.h"
 #include <ctype.h>
 #include <pthread.h>
@@ -1833,7 +1833,7 @@ void OnCameraCaptureBtnClick(lv_event_t *e) {
 }
 
 /*********************************** 视频播放事件 ***********************************/
-#include "../video_player.h"
+#include "video_player.h"
 
 // 最大视频文件数
 #define MAX_VIDEO_FILES 100

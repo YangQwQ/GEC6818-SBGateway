@@ -1,7 +1,7 @@
 // ui_queue_manager.c - UI更新队列管理器
 #include "ui_global.h"
 #include "./ui/ui.h"
-#include "../ai_agent.h"
+#include "ai_agent.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

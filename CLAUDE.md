@@ -21,11 +21,11 @@ make run          # 编译、发送、杀掉旧进程并在开发板上启动程
 
 `make send` 前需先配置 SSH 免密连接（`./tools/setup_arm_ssh.sh`），否则需要手动输入密码。
 
-**mbedTLS 库**: `mbedtls/` 目录下是交叉编译好的 ARM 静态库（libmbedtls.a, libmbedcrypto.a, libmbedx509.a）和头文件，用于 HTTPS 支持。重新编译需下载 mbedtls-2.28.8 源码，用 cmake 交叉编译安装到 `./mbedtls/`。
+**mbedTLS 库**: `prebuilt/mbedtls/` 目录下是交叉编译好的 ARM 静态库（libmbedtls.a, libmbedcrypto.a, libmbedx509.a）和头文件，用于 HTTPS 支持。重新编译需下载 mbedtls-2.28.8 源码，用 cmake 交叉编译安装到 `./prebuilt/mbedtls/`。
 
-**FFmpeg 库**: `ffmpeg/` 目录下是交叉编译好的 ARM 静态库（libavcodec.a, libavformat.a, libavutil.a, libswscale.a, libswresample.a），用于视频解码。版本 5.1.5，精简编译（仅 H.264/H.265/MPEG4/AAC/MP3）。重新编译参考 `tools/video_deploy_note.md`。
+**FFmpeg 库**: `prebuilt/ffmpeg/` 目录下是交叉编译好的 ARM 动态库（libavcodec.so.59, libavformat.so.59, libavutil.so.57, libswscale.so.6, libswresample.so.4），用于视频解码。版本 5.1.5，精简编译（仅 H.264/H.265/MPEG4/AAC/MP3）。编译时同时生成 .a 和 .so，Makefile 中使用动态链接。重新编译参考 `tools/video_deploy_note.md`。
 
-**ALSA 库**: `alsa/` 目录下是交叉编译好的 ARM 静态库（libasound.a），用于音频输出。版本 1.2.12。链接时需额外加 `-ldl`。
+**ALSA 库**: `prebuilt/alsa/` 目录下是交叉编译好的 ARM 动态库（libasound.so.2），用于音频输出。版本 1.2.12。链接时需额外加 `-ldl`。Makefile 中使用动态链接。
 
 ### PC 桌面构建（CMake + SDL2，用于开发调试）
 
@@ -66,26 +66,26 @@ lv_init() → lv_io_init() → 加载字体 → ui_init() → ex_custom_style()
 | 模块 | 文件 | 职责 |
 |------|------|------|
 | **UI** | `ui/` | SquareLine Studio v1.4.2 生成的 LVGL 界面代码 |
-| **MQTT 管理** | `mqtt_manager.c/h` | 封装 Eclipse Paho MQTT 客户端，异步后台连接，异步发布队列（后台线程 + 链表队列），发布/订阅 ThingsBoard |
-| **RPC 队列** | `rpc_queue_manager.c/h` | 线程安全的 RPC 命令队列，承接 ThingsBoard 下发的开关控制指令。含内部开关状态跟踪 |
-| **设备管理** | `device_manager.c/h` | 传感器设备管理，SensorKV 组件更新（手动进度条+标签+着色），面板可见性控制，`device_refresh_panels_from_db()` 统一从本地 DB 刷新面板 |
-| **设备注册表** | `device_registry.c/h` | 统一设备注册表，管理全部 14 个设备（6 传感器 + 7 开关 + 1 摄像头），提供 JSON 查询接口 |
-| **AI Agent** | `ai_agent.c/h` | OpenAI 兼容 API 客户端，对话历史管理，function calling 循环，选项解析 |
-| **AI 工具** | `ai_tools.c/h` | AI function calling 工具定义（传感器查询/历史数据/开关控制/摄像头状态/设备列表） |
-| **REST API** | `tb_rest_api.c/h` | ThingsBoard REST API 客户端，后台拉取传感器遥测数据，保留 ThingsBoard 返回的真实时间戳写入 SQLite |
-| **HTTP 客户端** | `http_client.c/h` | 支持 HTTP 和 HTTPS（mbedTLS），原生 socket 实现的轻量客户端（无 libcurl 依赖） |
-| **配置管理** | `config_manager.c/h` | 基于 SQLite 的配置读写（config 表 key-value 存储），支持 MQTT/REST API/Agent/功能开关四类配置 |
-| **传感器数据** | `sensor_data_manager.c/h` | 传感器历史数据 SQLite 存储（25 点/天，每小时一个槽位），线性插值填充缺失数据。`update_sensor_data_at_time()` 支持指定日期时间的写入 |
-| **时间同步** | `sync_time.c/h` | SNTP 协议的 NTP 时间同步 |
-| **UI 更新队列** | `ui_queue_manager.c/h` | 线程安全的 UI 更新消息队列（后台线程 → LVGL 主线程），支持传感器数据/日志/AI响应/摄像头状态/刷新面板 |
-| **全局类型/声明** | `ui_global.h` | 跨模块共享的类型定义、全局变量和函数声明 |
-| **SQLite** | `sqlite3/sqlite3.c/h` | SQLite 3 合并源码（嵌入式数据库，ARM 交叉编译） |
-| **视频播放器** | `video_player.c/h` | FFmpeg 解码 + ALSA 音频输出，后台解码线程，支持播放/暂停/变速/倒放/音量/帧获取 |
-| **mbedTLS** | `mbedtls/` | ARM 交叉编译的 mbedTLS 2.28.8 静态库和头文件（HTTPS 支持） |
-| **FFmpeg** | `ffmpeg/` | ARM 交叉编译的 FFmpeg 5.1.5 静态库和头文件（视频解码） |
-| **ALSA** | `alsa/` | ARM 交叉编译的 ALSA 1.2.12 静态库和头文件（音频输出） |
-| **蓝牙控制器** | `ble_controller.c/h` | 蓝牙串口遥控器（JDY BLE 模块），后台接收线程 + 主线程命令队列。支持 JSON 和纯文本两种指令格式，控制视频播放/暂停/变速/切歌/音量 |
-| **串口协议** | `serial_protocol.h` | 统一的串口数据 JSON 协议定义（UART/蓝牙共用）。4 种消息类型：传感器数据上报、视频/开关控制指令、状态心跳、响应。含 inline cJSON 解析/构建函数 |
+| **MQTT 管理** | `src/mqtt_manager.c/h` | 封装 Eclipse Paho MQTT 客户端，异步后台连接，异步发布队列（后台线程 + 链表队列），发布/订阅 ThingsBoard |
+| **RPC 队列** | `src/rpc_queue_manager.c/h` | 线程安全的 RPC 命令队列，承接 ThingsBoard 下发的开关控制指令。含内部开关状态跟踪 |
+| **设备管理** | `src/device_manager.c/h` | 传感器设备管理，SensorKV 组件更新（手动进度条+标签+着色），面板可见性控制，`device_refresh_panels_from_db()` 统一从本地 DB 刷新面板 |
+| **设备注册表** | `src/device_registry.c/h` | 统一设备注册表，管理全部 14 个设备（6 传感器 + 7 开关 + 1 摄像头），提供 JSON 查询接口 |
+| **AI Agent** | `src/ai_agent.c/h` | OpenAI 兼容 API 客户端，对话历史管理，function calling 循环，选项解析 |
+| **AI 工具** | `src/ai_tools.c/h` | AI function calling 工具定义（传感器查询/历史数据/开关控制/摄像头状态/设备列表） |
+| **REST API** | `src/tb_rest_api.c/h` | ThingsBoard REST API 客户端，后台拉取传感器遥测数据，保留 ThingsBoard 返回的真实时间戳写入 SQLite |
+| **HTTP 客户端** | `src/http_client.c/h` | 支持 HTTP 和 HTTPS（mbedTLS），原生 socket 实现的轻量客户端（无 libcurl 依赖） |
+| **配置管理** | `src/config_manager.c/h` | 基于 SQLite 的配置读写（config 表 key-value 存储），支持 MQTT/REST API/Agent/功能开关四类配置 |
+| **传感器数据** | `src/sensor_data_manager.c/h` | 传感器历史数据 SQLite 存储（25 点/天，每小时一个槽位），线性插值填充缺失数据。`update_sensor_data_at_time()` 支持指定日期时间的写入 |
+| **时间同步** | `src/sync_time.c/h` | SNTP 协议的 NTP 时间同步 |
+| **UI 更新队列** | `src/ui_queue_manager.c/h` | 线程安全的 UI 更新消息队列（后台线程 → LVGL 主线程），支持传感器数据/日志/AI响应/摄像头状态/刷新面板 |
+| **全局类型/声明** | `src/ui_global.h` | 跨模块共享的类型定义、全局变量和函数声明 |
+| **SQLite** | `lib/sqlite3/sqlite3.c/h` | SQLite 3 合并源码（嵌入式数据库，ARM 交叉编译） |
+| **视频播放器** | `src/video_player.c/h` | FFmpeg 解码 + ALSA 音频输出，后台解码线程，支持播放/暂停/变速/倒放/音量/帧获取 |
+| **mbedTLS** | `prebuilt/mbedtls/` | ARM 交叉编译的 mbedTLS 2.28.8 静态库和头文件（HTTPS 支持） |
+| **FFmpeg** | `prebuilt/ffmpeg/` | ARM 交叉编译的 FFmpeg 5.1.5 静态库和头文件（视频解码） |
+| **ALSA** | `prebuilt/alsa/` | ARM 交叉编译的 ALSA 1.2.12 静态库和头文件（音频输出） |
+| **蓝牙控制器** | `src/ble_controller.c/h` | 蓝牙串口遥控器（JDY BLE 模块），后台接收线程 + 主线程命令队列。支持 JSON 和纯文本两种指令格式，控制视频播放/暂停/变速/切歌/音量 |
+| **串口协议** | `src/serial_protocol.h` | 统一的串口数据 JSON 协议定义（UART/蓝牙共用）。4 种消息类型：传感器数据上报、视频/开关控制指令、状态心跳、响应。含 inline cJSON 解析/构建函数 |
 
 ### 页面导航
 
@@ -297,15 +297,15 @@ AI 回复末尾必须包含选项 JSON 块：
 - **头文件保护**: `#ifndef MODULE_H` 模式
 - **错误处理**: 函数返回 `bool` 表示成功/失败
 - **内存**: 几乎不使用动态内存分配，全局变量为主
-- **SQLite**: 配置管理器（`config_manager.c`）和传感器数据管理器（`sensor_data_manager.c`）均使用 SQLite 存储。SQLite 合并源码位于 `sqlite3/` 目录，编译参数 `-DSQLITE_THREADSAFE=0 -DSQLITE_OMIT_LOAD_EXTENSION`。数据库文件：`./config.db`（配置）、`./sensor_data.db`（传感器历史数据）。
+- **SQLite**: 配置管理器（`config_manager.c`）和传感器数据管理器（`sensor_data_manager.c`）均使用 SQLite 存储。SQLite 合并源码位于 `lib/sqlite3/` 目录，编译参数 `-DSQLITE_THREADSAFE=0 -DSQLITE_OMIT_LOAD_EXTENSION`。数据库文件：`./config.db`（配置）、`./sensor_data.db`（传感器历史数据）。
 - **cJSON**: 用于 JSON 解析/构建（tb_rest_api.c、rpc_queue_manager.c、ai_agent.c、ai_tools.c）
-- **MQTT 库**: Eclipse Paho MQTT C 客户端位于 `MQTT/` 目录，非子模块，直接源码编译。使用同步 API + 后台连接线程。
+- **MQTT 库**: Eclipse Paho MQTT C 客户端位于 `lib/MQTT/` 目录，非子模块，直接源码编译。使用同步 API + 后台连接线程。
 - **MQTT 认证**: 使用网关 Token 认证（Token 作为 MQTT username，密码留空），配置键为 `mqtt_gateway_token`
 - **MQTT 连接**: 异步后台线程连接，连接回调由主线程 `monitor_mqtt_connection` 定时器安全触发
-- **FreeType**: 交叉编译好的库位于 `freetype_tmp/`，开发板需部署 `libfreetype.so.6` 到 `/lib/`
-- **FFmpeg**: ARM 静态库位于 `ffmpeg/lib/`，头文件位于 `ffmpeg/include/`。编译标志 `-I./ffmpeg/include -D__STDC_CONSTANT_MACROS`，链接标志 `-lavcodec -lavformat -lavutil -lswscale -lswresample`（`--start-group` 包裹）。启用解码器：h264/hevc/mpeg4/mpeg2video/mpeg1video/mjpeg/aac/mp3/ac3/flac/pcm_s16le
-- **ALSA**: ARM 静态库位于 `alsa/lib/`，头文件位于 `alsa/include/`。链接标志 `-lasound -ldl`。开发板内核需有 ALSA 驱动（`/dev/snd/` 设备节点）
-- **mbedTLS**: ARM 静态库位于 `mbedtls/lib/`，头文件位于 `mbedtls/include/`。编译参数 `-DUSE_MBEDTLS`。证书验证当前为 `MBEDTLS_SSL_VERIFY_NONE`（生产环境应启用）。
+- **FreeType**: 交叉编译好的库位于 `prebuilt/freetype/`，开发板需部署 `libfreetype.so.6` 到 `/lib/`
+- **FFmpeg**: ARM 静态库位于 `prebuilt/ffmpeg/lib/`，头文件位于 `prebuilt/ffmpeg/include/`。编译标志 `-I./prebuilt/ffmpeg/include -D__STDC_CONSTANT_MACROS`，链接标志 `-lavcodec -lavformat -lavutil -lswscale -lswresample`（`--start-group` 包裹）。启用解码器：h264/hevc/mpeg4/mpeg2video/mpeg1video/mjpeg/aac/mp3/ac3/flac/pcm_s16le
+- **ALSA**: ARM 静态库位于 `prebuilt/alsa/lib/`，头文件位于 `prebuilt/alsa/include/`。链接标志 `-lasound -ldl`。开发板内核需有 ALSA 驱动（`/dev/snd/` 设备节点）
+- **mbedTLS**: ARM 静态库位于 `prebuilt/mbedtls/lib/`，头文件位于 `prebuilt/mbedtls/include/`。编译参数 `-DUSE_MBEDTLS`。证书验证当前为 `MBEDTLS_SSL_VERIFY_NONE`（生产环境应启用）。
 - **UI 字体**: 中文渲染依赖 FreeType + `/root/zhunyuan.ttf`。所有动态创建的标签（聊天气泡、选项按钮等）需在代码中手动设置字体。
 - **传感器类型** (sensor_type_t): 从 `None=0` 开始，SENSOR_TEMPERATURE(1)/HUMIDITY(2)/LIGHT(3)/DISSOLVED_OXYGEN(4)/PH(5)/TURBIDITY(6)，对应 ThingsBoard 设备 Sensor1-Sensor6。DebugPage 设备下拉框索引+1 直接映射 sensor_type_t
 - **`update_all_charts()`** 同时更新 Tab2 的 6 个 TodayChart 和 DetailPage 的 6 个 DetailChart。DetailPage 日期变更时通过 `OnDetailDayChange` → `update_all_charts()` 联动刷新
@@ -335,5 +335,5 @@ AI 回复末尾必须包含选项 JSON 块：
   - **JSON 传感器数据**: `{"type":"data","ts":...,"values":{"temperature":25.5,...}}` — 直接调用 `update_sensor_data()` 写入 DB 并 `safe_refresh_panels()` + `safe_update_charts()`
   - **纯文本指令**（兼容）: PLAY/PAUSE/STOP/NEXT/PREV/FORWARD/BACKWARD/SEEK_FWD/SEEK_BACK/VOL_UP/VOL_DOWN/VOL <num>
 - **串口协议** (`serial_protocol.h`): 统一的 JSON 数据协议头文件，定义 4 种消息类型（`SP_MSG_DATA`/`SP_MSG_CTRL`/`SP_MSG_STATUS`/`SP_MSG_RESP`）和全部 inline 解析/构建函数。`ble_controller.c` 和未来的 UART 直读模块共用此协议。依赖 cJSON。
-- **cJSON include 路径**: 项目中混用 `"cjson/cJSON.h"`、`<cjson/cJSON.h>`、`"../cjson/cJSON.h"` 三种写法。Makefile 同时设置了 `-I.` 和 `-I./cjson`，均可正常解析。新文件统一使用 `"cjson/cJSON.h"`。
+- **cJSON include 路径**: 项目中混用 `"cjson/cJSON.h"`、`<cjson/cJSON.h>`、`"cjson/cJSON.h"` 三种写法。Makefile 同时设置了 `-I.` 和 `-I./lib` 和 `-I./lib/cjson`，均可正常解析。新文件统一使用 `"cjson/cJSON.h"`。
 - 此项目没有自动化测试框架

@@ -3,7 +3,7 @@
 #include "device_registry.h"
 #include "sensor_data_manager.h"
 #include "rpc_queue_manager.h"
-#include "../cjson/cJSON.h"
+#include "cjson/cJSON.h"
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
