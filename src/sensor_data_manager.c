@@ -469,7 +469,7 @@ void update_date_dropdowns()
         }
     }
 
-    lv_dropdown_set_options(ui_DetailYearDropdown, "");
+    lv_dropdown_clear_options(ui_DetailYearDropdown);
     for (int i = 0; i < year_count; i++)
         lv_dropdown_add_option(ui_DetailYearDropdown, years[i], LV_DROPDOWN_POS_LAST);
 

@@ -1371,7 +1371,7 @@ void OnDetailYearChange(lv_event_t *e) {
   int month_count = get_months_for_year(year_buf, &months_list);
 
   // 更新月份下拉框
-  lv_dropdown_set_options(ui_DetailMonthDropdown, "");
+  lv_dropdown_clear_options(ui_DetailMonthDropdown);
   for (int i = 0; i < month_count; i++) {
     lv_dropdown_add_option(ui_DetailMonthDropdown, months_list[i], LV_DROPDOWN_POS_LAST);
   }
@@ -1395,8 +1395,8 @@ void OnDetailYearChange(lv_event_t *e) {
     // 立即更新日期下拉框
     OnDetailMonthChange(NULL);
   } else {
-    lv_dropdown_set_options(ui_DetailMonthDropdown, "");
-    lv_dropdown_set_options(ui_DetailDayDropdown, "");
+    lv_dropdown_clear_options(ui_DetailMonthDropdown);
+    lv_dropdown_clear_options(ui_DetailDayDropdown);
   }
 
   // 释放内存
@@ -1421,7 +1421,7 @@ void OnDetailMonthChange(lv_event_t *e) {
   int day_count = get_days_for_year_month(year_buf, month_buf, &days_list);
 
   // 更新日期下拉框
-  lv_dropdown_set_options(ui_DetailDayDropdown, "");
+  lv_dropdown_clear_options(ui_DetailDayDropdown);
   for (int i = 0; i < day_count; i++) {
     lv_dropdown_add_option(ui_DetailDayDropdown, days_list[i], LV_DROPDOWN_POS_LAST);
   }
@@ -1445,7 +1445,7 @@ void OnDetailMonthChange(lv_event_t *e) {
     // 更新图表
     update_all_charts();
   } else {
-    lv_dropdown_set_options(ui_DetailDayDropdown, "");
+    lv_dropdown_clear_options(ui_DetailDayDropdown);
     clear_all_charts();
   }
 
@@ -1467,7 +1467,14 @@ void update_all_charts() {
   if (!data_loaded)
     return;
 
-  // 获取选中的日期
+  // 主页 TodayChart 始终使用当前日期
+  time_t now = time(NULL);
+  struct tm *tm_info = localtime(&now);
+  char today_str[11];
+  snprintf(today_str, sizeof(today_str), "%04d-%02d-%02d",
+           tm_info->tm_year + 1900, tm_info->tm_mon + 1, tm_info->tm_mday);
+
+  // DetailPage DetailChart 使用下拉框选中的日期
   char year_buf[16];
   lv_dropdown_get_selected_str(ui_DetailYearDropdown, year_buf, sizeof(year_buf));
 
@@ -1477,25 +1484,24 @@ void update_all_charts() {
   char day_buf[16];
   lv_dropdown_get_selected_str(ui_DetailDayDropdown, day_buf, sizeof(day_buf));
 
-  // 组合成日期字符串
-  char date_str[11];
-  snprintf(date_str, sizeof(date_str), "%s-%s-%s", year_buf, month_buf, day_buf);
+  char selected_str[11];
+  snprintf(selected_str, sizeof(selected_str), "%s-%s-%s", year_buf, month_buf, day_buf);
 
-  // 更新 MainPage Tab2 的 6 个 TodayChart
-  update_chart_data(ui_TempTodayChart,            SENSOR_TEMPERATURE,      date_str);
-  update_chart_data(ui_HumiTodayChart,            SENSOR_HUMIDITY,         date_str);
-  update_chart_data(ui_LightTodayChart,           SENSOR_LIGHT,            date_str);
-  update_chart_data(ui_DissolvedOxygenTodayChart, SENSOR_DISSOLVED_OXYGEN, date_str);
-  update_chart_data(ui_PHTodayChart,              SENSOR_PH,               date_str);
-  update_chart_data(ui_TurbidityTodayChart,       SENSOR_TURBIDITY,        date_str);
+  // 更新 MainPage Tab2 的 6 个 TodayChart（当前日期）
+  update_chart_data(ui_TempTodayChart,            SENSOR_TEMPERATURE,      today_str);
+  update_chart_data(ui_HumiTodayChart,            SENSOR_HUMIDITY,         today_str);
+  update_chart_data(ui_LightTodayChart,           SENSOR_LIGHT,            today_str);
+  update_chart_data(ui_DissolvedOxygenTodayChart, SENSOR_DISSOLVED_OXYGEN, today_str);
+  update_chart_data(ui_PHTodayChart,              SENSOR_PH,               today_str);
+  update_chart_data(ui_TurbidityTodayChart,       SENSOR_TURBIDITY,        today_str);
 
-  // 同时更新 DetailPage 的 6 个 DetailChart
-  update_chart_data(ui_TempDetailChart,            SENSOR_TEMPERATURE,      date_str);
-  update_chart_data(ui_HumiDetailChart,            SENSOR_HUMIDITY,         date_str);
-  update_chart_data(ui_LightDetailChart,           SENSOR_LIGHT,            date_str);
-  update_chart_data(ui_DissolvedOxygenDetailChart, SENSOR_DISSOLVED_OXYGEN, date_str);
-  update_chart_data(ui_PHDetailChart,              SENSOR_PH,               date_str);
-  update_chart_data(ui_TurbidityDetailChart,       SENSOR_TURBIDITY,        date_str);
+  // 更新 DetailPage 的 6 个 DetailChart（选中日期）
+  update_chart_data(ui_TempDetailChart,            SENSOR_TEMPERATURE,      selected_str);
+  update_chart_data(ui_HumiDetailChart,            SENSOR_HUMIDITY,         selected_str);
+  update_chart_data(ui_LightDetailChart,           SENSOR_LIGHT,            selected_str);
+  update_chart_data(ui_DissolvedOxygenDetailChart, SENSOR_DISSOLVED_OXYGEN, selected_str);
+  update_chart_data(ui_PHDetailChart,              SENSOR_PH,               selected_str);
+  update_chart_data(ui_TurbidityDetailChart,       SENSOR_TURBIDITY,        selected_str);
 }
 
 static void remove_all_chart_series(lv_obj_t *chart) {
