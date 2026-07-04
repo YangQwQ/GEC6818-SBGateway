@@ -42,6 +42,7 @@ CSRCS += ./src/ai_tools.c
 CSRCS += ./src/ai_agent.c
 CSRCS += ./src/video_player.c
 CSRCS += ./src/ble_controller.c
+CSRCS += ./src/task_scheduler.c
 
 # 添加MQTT库源文件
 CSRCS += ./lib/MQTT/MQTTClient.c

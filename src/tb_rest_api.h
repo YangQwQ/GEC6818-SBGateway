@@ -74,6 +74,9 @@ rest_api_state_t tb_rest_get_state(void);
 // 获取状态字符串
 const char *tb_rest_get_state_string(void);
 
+// 获取最后成功获取数据的时间戳（0=从未获取）
+time_t tb_rest_get_last_fetch_time(void);
+
 // 清理资源
 void tb_rest_cleanup(void);
 

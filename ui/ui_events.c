@@ -4,6 +4,7 @@
 #include "device_manager.h"
 #include "mqtt_manager.h"
 #include "sensor_data_manager.h"
+#include "task_scheduler.h"
 #include "tb_rest_api.h"
 #include "ui_global.h"
 #include "ui.h"
@@ -177,28 +178,20 @@ static void setMessage(char *str) {
 
 /*********************************** CfgMsgTextArea 日志辅助 ***********************************/
 static void cfg_msg_clear(void) {
-  if (ui_CfgMsgTextArea) {
-    lv_textarea_set_text(ui_CfgMsgTextArea, "");
-  }
+  // no-op: 消息由 task_scheduler 统一管理，5s 后自动清除
 }
 
 static void cfg_msg_append(const char *format, ...) {
-  if (!ui_CfgMsgTextArea) return;
-
   char buffer[512];
   va_list args;
   va_start(args, format);
   vsnprintf(buffer, sizeof(buffer), format, args);
   va_end(args);
-
-  // 获取当前文本，追加新内容
-  const char *old = lv_textarea_get_text(ui_CfgMsgTextArea);
-  char new_text[4096];
-  snprintf(new_text, sizeof(new_text), "%s%s", old ? old : "", buffer);
-  lv_textarea_set_text(ui_CfgMsgTextArea, new_text);
-
-  // 滚动到底部（设置光标到末尾）
-  lv_textarea_set_cursor_pos(ui_CfgMsgTextArea, (int32_t)strlen(new_text));
+  // 去掉末尾换行，走消息队列（5s 后自动消失）
+  int len = (int)strlen(buffer);
+  while (len > 0 && (buffer[len-1] == '\n' || buffer[len-1] == '\r'))
+    buffer[--len] = '\0';
+  if (len > 0) cs_show_save_msg(buffer);
 }
 
 /*********************************** UI事件回调 ***********************************/
@@ -1086,53 +1079,34 @@ static void test_agent_connection_async(void) {
 
 void OnSaveCfgBtnClick(lv_event_t *e) {
   (void)e;
-
-  if (!config) {
-    cfg_msg_append("错误: 配置管理器未初始化\n");
-    return;
-  }
-
-  cfg_msg_clear();
-  cfg_msg_append("=== 检测配置变更 ===\n");
+  if (!config) return;
 
   uint32_t changes = detect_config_changes();
-
   if (changes == 0) {
-    cfg_msg_append("没有检测到配置变更\n");
+    cs_show_save_msg("无配置变更");
     return;
   }
 
-  cfg_msg_append("\n--- 开始保存 ---\n");
-
-  // 1. MQTT 配置
+  // 保存各模块配置（内部仍用 cfg_msg_append 写详细日志）
   if (changes & CFG_CHANGED_MQTT) {
-    cfg_msg_append("\n[MQTT] 配置已变更:\n");
     save_mqtt_config();
     test_mqtt_connection_async();
   }
-
-  // 2. REST API 配置
   if (changes & CFG_CHANGED_REST) {
-    cfg_msg_append("\n[REST API] 配置已变更:\n");
     save_rest_config();
     test_rest_connection_async();
   }
-
-  // 3. Agent 配置
   if (changes & CFG_CHANGED_AGENT) {
-    cfg_msg_append("\n[Agent] 配置已变更:\n");
     save_agent_config();
     test_agent_connection_async();
     ai_agent_start_initial();
   }
-
-  // 4. 功能开关
   if (changes & CFG_CHANGED_FEAT) {
-    cfg_msg_append("\n[功能开关] 变更:\n");
     save_feature_toggles();
   }
 
-  cfg_msg_append("\n--- 保存完成 ---\n");
+  // 推送摘要消息（5s 后自动消失）
+  cs_show_save_msg("配置已保存，正在重连...");
 }
 
 /*********************************** 调试相关事件 ***********************************/

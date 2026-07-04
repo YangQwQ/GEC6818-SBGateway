@@ -21,6 +21,7 @@ static pthread_t g_rest_api_thread = 0;
 static pthread_mutex_t g_rest_api_mutex = PTHREAD_MUTEX_INITIALIZER;
 static volatile bool g_rest_api_running = false;
 static volatile rest_api_state_t g_rest_api_state = REST_API_DISCONNECTED;
+static volatile time_t g_last_fetch_time = 0;
 static volatile int g_fetch_interval = 300; // 默认5分钟
 
 // 传感器到字段名的映射
@@ -344,11 +345,12 @@ static void* rest_api_worker_thread(void* arg) {
             }
             safe_refresh_panels();
             safe_update_charts();
+            g_last_fetch_time = time(NULL);
             printf("REST API线程: 传感器数据获取并处理成功\n");
         } else {
             printf("REST API线程: 传感器数据获取失败或无数据\n");
         }
-        
+
         pthread_mutex_lock(&g_rest_api_mutex);
         g_rest_api_state = REST_API_IDLE;
         pthread_mutex_unlock(&g_rest_api_mutex);
@@ -745,6 +747,10 @@ const char* tb_rest_get_state_string(void) {
         case REST_API_DISCONNECTED: return "断开连接";
         default: return "未知";
     }
+}
+
+time_t tb_rest_get_last_fetch_time(void) {
+    return g_last_fetch_time;
 }
 
 void tb_rest_cleanup(void) {

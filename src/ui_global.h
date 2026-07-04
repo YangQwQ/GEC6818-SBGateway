@@ -154,4 +154,7 @@ extern void update_all_charts(void);
 extern void update_chart_data(lv_obj_t *chart, sensor_type_t sensor_type, const char *date_str);
 extern void clear_all_charts(void);
 
+// 设置页连接状态摘要（由 task_scheduler 统一管理，每秒刷新）
+extern void show_connection_status(void);
+
 #endif // UI_GLOBAL_H

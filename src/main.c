@@ -18,6 +18,7 @@
 #include "rpc_queue_manager.h"
 #include "sensor_data_manager.h"
 #include "sync_time.h"
+#include "task_scheduler.h"
 #include "tb_rest_api.h"
 #include "video_player.h"
 #include "ble_controller.h"
@@ -517,8 +518,6 @@ int main(void) {
   // 初始化时间同步
   printf("初始化时间同步...\n");
   init_time_sync();
-  time_timer = lv_timer_create((lv_timer_cb_t)update_time_display, 1000, NULL);
-  sync_status_timer = lv_timer_create((lv_timer_cb_t)update_sync_status_display, 500, NULL);
 
   // 初始化传感器数据管理器
   printf("初始化传感器数据管理器...\n");
@@ -581,9 +580,7 @@ int main(void) {
     add_log("MQTT管理器初始化成功\n");
   }
 
-  // 设置回调
-  mqtt_set_connection_callback(on_mqtt_connected);
-  // 初始化UI更新队列
+  // 初始化UI更新队列（MQTT 状态变化由 scheduler 统一监控）
   printf("初始化UI更新队列...\n");
   ui_update_queue_init();
 
@@ -595,12 +592,8 @@ int main(void) {
     add_log("MQTT连接线程启动失败\n");
   }
 
-  // 创建定时器
-  lv_timer_t *mqtt_status_timer = lv_timer_create((lv_timer_cb_t)monitor_mqtt_connection, 1500, NULL);
-  lv_timer_t *heartbeat_timer = lv_timer_create(mqtt_heartbeat_callback, 1000, NULL);
+  // 定时器（RPC 队列需 100ms 快速响应，单独保留；其余交由 scheduler）
   lv_timer_t *rpc_queue_timer = lv_timer_create(process_rpc_queue, 100, NULL);
-  // 定时器
-  // lv_timer_t *rest_api_status_timer = lv_timer_create((lv_timer_cb_t)update_rest_api_status_display, 2000, NULL);
 
   // 添加测试设备
   device_init();
@@ -631,6 +624,8 @@ int main(void) {
   } else {
     add_log("蓝牙遥控器: 功能开关已关闭，跳过初始化\n");
   }
+
+  scheduler_init();  // 全局秒级调度器
 
   printf("进入主循环...\n");
   add_log("系统启动完成，进入主循环\n");
