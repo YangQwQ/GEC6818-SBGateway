@@ -97,7 +97,7 @@ void ui_AlbumPage_screen_init(void)
     lv_obj_set_style_pad_bottom(ui_AlbumContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_AlbumDataPanel = lv_obj_create(ui_AlbumContainer);
-    lv_obj_set_width(ui_AlbumDataPanel, lv_pct(90));
+    lv_obj_set_width(ui_AlbumDataPanel, lv_pct(97));
     lv_obj_set_height(ui_AlbumDataPanel, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_x(ui_AlbumDataPanel, 0);
     lv_obj_set_y(ui_AlbumDataPanel, -50);

@@ -11,6 +11,8 @@ SBGateway/
 ├── CMakeLists.txt            # PC 桌面构建（SDL2 模拟，仅开发调试用）
 │
 ├── video_player.c/h          # 视频播放器：FFmpeg 解码 + ALSA 音频
+├── ble_controller.c/h        # 蓝牙遥控器：JDY BLE 串口模块驱动
+├── serial_protocol.h         # 统一串口 JSON 数据协议（UART/蓝牙共用）
 ├── ai_agent.c/h              # AI 对话：OpenAI 兼容 API + function calling
 ├── ai_tools.c/h              # AI 工具定义：传感器查询/开关控制/历史数据
 ├── http_client.c/h           # HTTP/HTTPS 客户端（mbedTLS，无 libcurl 依赖）
@@ -71,7 +73,7 @@ LoginPage → MainPage ─┬→ SettingPage
 |------|------|
 | **LoginPage** | 用户名/密码登录和注册 |
 | **MainPage** | 4 Tab：监测（传感器面板）/ 数据（6 图表）/ 分析（AI 对话）/ 控制（摄像头+视频入口） |
-| **SettingPage** | MQTT / REST API / Agent 三组配置面板 |
+| **SettingPage** | MQTT / REST API / Agent / 功能开关 四组配置面板（TabView），统一保存按钮自动检测变更并执行连接测试 |
 | **DetailPage** | 6 类传感器按年月日选择的历史折线图 |
 | **DebugPage** | 模拟传感器数据写入，灵活的时间格式解析 |
 | **AlbumPage** | 视频文件选择、播放/暂停、速度控制、进度/音量调节 |
@@ -99,6 +101,8 @@ AI Agent  ──→ UI_UPDATE_AGENT ──→ 消息队列 ──────→
 | **ai_agent** | OpenAI 兼容 API，6 供应商，对话历史，function calling 循环（最多 5 轮） |
 | **mqtt_manager** | Paho 封装，异步后台连接，发布队列（mutex+cond 链表），ThingsBoard 遥测上报 |
 | **tb_rest_api** | ThingsBoard REST 客户端，JWT 认证，后台定时拉取传感器遥测数据 |
+| **ble_controller** | JDY BLE 模块，AT 配置 + 串口接收线程，JSON/纯文本双模指令，控制视频播放 |
+| **serial_protocol** | 统一串口 JSON 协议（inline 函数），传感器数据/视频控制/开关控制/心跳 4 种消息类型 |
 | **sensor_data_manager** | SQLite 历史存储，25 点/天（每小时槽位），线性插值填充 |
 | **config_manager** | SQLite key-value 配置（MQTT/REST/Agent 三类） |
 | **http_client** | 原生 socket + mbedTLS，HTTP/HTTPS 轻量客户端 |
@@ -224,7 +228,7 @@ ffmpeg -i input.mp4 \
 | 端口 | `1883` |
 | Token | `SBController` 的访问令牌 |
 
-**REST API 配置面板**（点"换页"切换）：
+**REST API 配置面板**（切换到 REST Tab）：
 
 | 字段 | 值 |
 |------|-----|
@@ -233,14 +237,25 @@ ffmpeg -i input.mp4 \
 | 密码 | 对应密码 |
 | 获取间隔 | `300` |
 
-**Agent 配置面板**：
+**Agent 配置面板**（切换到 Agent Tab）：
 
 | 字段 | 值 |
 |------|-----|
 | 供应商 | DeepSeek / DouBao / ChatGPT / Moonshot / Zhipu / Qwen |
 | API Key | 对应供应商的 API Key |
 
-保存后点"连接"。
+**功能开关面板**（切换到"功能" Tab）：
+
+| 开关 | 作用 |
+|------|------|
+| 串口 | 串口直读传感器数据（预留） |
+| 蓝牙 | 蓝牙串口遥控器 |
+| REST API | ThingsBoard 定时数据获取 |
+| 远程控制 | MainPage 控制标签页 + 开关同步 |
+| 数据上传 | MQTT 传感器数据上传（预留） |
+| AI功能 | AI 分析标签页 |
+
+点击底部**"保存配置"按钮**自动检测变更并保存，同时对变更的配置项执行连接测试，结果输出到右侧日志区域。
 
 #### 步骤 4：启动传感器模拟器
 
@@ -250,6 +265,49 @@ uv run python tools/simulate_sensors.py
 ```
 
 每 10 秒通过 `v1/devices/me/telemetry` 推送一批带真实时间戳的传感器数据到 GateWay 设备。C 程序的 REST API 定期拉取并写入本地数据库。按 `Ctrl+C` 停止。
+
+### 蓝牙遥控器
+
+通过 JDY 系列 BLE 串口模块接收手机指令，控制视频播放：
+
+| 功能 | JSON 指令 | 纯文本（兼容） |
+|------|-----------|----------------|
+| 播放/暂停 | `{"type":"ctrl","target":"video","cmd":"play"}` | `PLAY` |
+| 暂停 | `{"type":"ctrl","target":"video","cmd":"pause"}` | `PAUSE` |
+| 停止 | `{"type":"ctrl","target":"video","cmd":"stop"}` | `STOP` |
+| 下一个视频 | `{"type":"ctrl","target":"video","cmd":"next"}` | `NEXT` |
+| 上一个视频 | `{"type":"ctrl","target":"video","cmd":"prev"}` | `PREV` |
+| 升速一档 | `{"type":"ctrl","target":"video","cmd":"forward"}` | `FORWARD` |
+| 降速一档 | `{"type":"ctrl","target":"video","cmd":"backward"}` | `BACKWARD` |
+| 快进 5s | `{"type":"ctrl","target":"video","cmd":"seek_fwd"}` | `SEEK_FWD` |
+| 快退 5s | `{"type":"ctrl","target":"video","cmd":"seek_back"}` | `SEEK_BACK` |
+| 音量 +/- | `{"type":"ctrl","target":"video","cmd":"vol_up"}` | `VOL_UP` |
+| 设置音量 | `{"type":"ctrl","target":"video","cmd":"vol","value":80}` | `VOL 80` |
+
+模块名称 `AC-Ciallo`，配对码 `0721`。速度档位：-1x / 0.5x / 1x / 2x / 4x。
+
+蓝牙功能受"功能开关"面板的"蓝牙"开关控制，关闭后 `ble_controller_init()` 将跳过初始化。`/dev/ttySAC1` 不存在也不影响主程序运行。
+
+### 串口直读传感器（预留）
+
+通过板子直连串口 `/dev/ttySAC0` 接收传感器 JSON 数据：
+
+```json
+{
+  "type": "data",
+  "ts": 1751571234,
+  "values": {
+    "temperature": 25.5,
+    "humidity": 68.0,
+    "light_intensity": 850.0,
+    "dissolved_oxygen": 7.2,
+    "ph": 7.0,
+    "turbidity": 12.5
+  }
+}
+```
+
+`ts` 字段可选（Unix 秒级时间戳），省略则使用数据到达时间。`values` 中只需包含有效的传感器字段。收到后自动调用 `update_sensor_data()` 写入 DB 并刷新面板和图表。此功能受"串口"开关控制。
 
 ## PC 桌面构建（开发调试用）
 

@@ -31,6 +31,8 @@
 #include "lvgl/lvgl.h"
 #include "ui_global.h"
 #include "video_player.h"
+#include "sensor_data_manager.h"
+#include "serial_protocol.h"
 
 /*********************************** 内部常量 ***********************************/
 
@@ -601,11 +603,110 @@ static void ble_cmd_vol_set(const char *cmd) {
     safe_add_log("BLE: 音量 %d\n", vol);
 }
 
-// 分发指令到对应的处理函数
+// 分发 JSON 格式的 ctrl 指令
+static void ble_dispatch_json_ctrl(const sp_ctrl_msg_t *ctrl) {
+    if (strcmp(ctrl->target, "video") == 0) {
+        // 视频控制指令
+        if (strcmp(ctrl->cmd, "play") == 0) {
+            ble_cmd_play();
+        } else if (strcmp(ctrl->cmd, "pause") == 0) {
+            ble_cmd_pause();
+        } else if (strcmp(ctrl->cmd, "stop") == 0) {
+            ble_cmd_stop();
+        } else if (strcmp(ctrl->cmd, "next") == 0) {
+            ble_cmd_next();
+        } else if (strcmp(ctrl->cmd, "prev") == 0) {
+            ble_cmd_prev();
+        } else if (strcmp(ctrl->cmd, "forward") == 0) {
+            ble_cmd_forward();
+        } else if (strcmp(ctrl->cmd, "backward") == 0) {
+            ble_cmd_backward();
+        } else if (strcmp(ctrl->cmd, "seek_fwd") == 0) {
+            ble_cmd_seek_fwd();
+        } else if (strcmp(ctrl->cmd, "seek_back") == 0) {
+            ble_cmd_seek_back();
+        } else if (strcmp(ctrl->cmd, "vol_up") == 0) {
+            ble_cmd_vol_up();
+        } else if (strcmp(ctrl->cmd, "vol_down") == 0) {
+            ble_cmd_vol_down();
+        } else if (strcmp(ctrl->cmd, "vol") == 0) {
+            int v = ctrl->value;
+            if (v < 0) v = 0;
+            if (v > 100) v = 100;
+            video_set_volume(v);
+            safe_add_log("BLE: 音量 %d\n", v);
+        } else if (strcmp(ctrl->cmd, "seek") == 0) {
+            float sec = (float)ctrl->value;
+            if (video_seek_relative(sec)) {
+                safe_add_log("BLE: 跳转 %.0fs\n", sec);
+            }
+        } else {
+            printf("[BLE] Unknown JSON video cmd: %s\n", ctrl->cmd);
+            safe_add_log("BLE: 未知视频指令 '%s'\n", ctrl->cmd);
+        }
+    } else if (strcmp(ctrl->target, "switch") == 0) {
+        // 开关控制（预留，由 RPC 模块处理）
+        printf("[BLE] Switch ctrl: id=%d state=%d\n", ctrl->id, ctrl->state);
+        safe_add_log("BLE: 开关 %d → %s\n", ctrl->id, ctrl->state ? "开" : "关");
+    } else {
+        printf("[BLE] Unknown JSON target: %s\n", ctrl->target);
+        safe_add_log("BLE: 未知目标 '%s'\n", ctrl->target);
+    }
+}
+
+// 处理 JSON 格式的传感器数据
+static void ble_handle_json_sensor_data(const char *json_str) {
+    sp_sensor_data_t data;
+    if (sp_parse_sensor_data(json_str, &data)) {
+        if (data.ts == 0) data.ts = time(NULL);
+
+        // 写入各传感器数据
+        for (int i = 0; i < data.value_count; i++) {
+            update_sensor_data(data.values[i].type,
+                               data.values[i].value, 0, 0);
+        }
+
+        // 刷新面板和图表
+        safe_refresh_panels();
+        safe_update_charts();
+
+        safe_add_log("串口: 收到 %d 个传感器数据\n", data.value_count);
+    }
+}
+
+// 分发指令到对应的处理函数（支持 JSON 和纯文本）
 static void ble_dispatch_command(const char *cmd) {
     if (!cmd || strlen(cmd) == 0) return;
 
-    // 精确匹配指令
+    // ─── 尝试 JSON 解析 ───
+    if (sp_is_json(cmd)) {
+        sp_msg_type_t msg_type = sp_parse_type(cmd);
+
+        switch (msg_type) {
+        case SP_MSG_CTRL: {
+            sp_ctrl_msg_t ctrl;
+            if (sp_parse_ctrl(cmd, &ctrl)) {
+                ble_dispatch_json_ctrl(&ctrl);
+            } else {
+                printf("[BLE] Failed to parse JSON ctrl: %s\n", cmd);
+            }
+            break;
+        }
+        case SP_MSG_DATA:
+            ble_handle_json_sensor_data(cmd);
+            break;
+        case SP_MSG_STATUS:
+            // 心跳消息，更新 last_data_time 即可（已在接收线程中更新）
+            printf("[BLE] Status message received\n");
+            break;
+        default:
+            printf("[BLE] Unknown JSON message type: %s\n", cmd);
+            break;
+        }
+        return;
+    }
+
+    // ─── 纯文本指令（兼容旧格式） ───
     if (strcmp(cmd, "PLAY") == 0) {
         ble_cmd_play();
     } else if (strcmp(cmd, "PAUSE") == 0) {

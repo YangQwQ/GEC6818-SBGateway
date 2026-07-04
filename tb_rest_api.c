@@ -370,17 +370,15 @@ static void* rest_api_worker_thread(void* arg) {
 }
 
 bool tb_rest_start_thread(int fetch_interval_sec) {
-    if (g_rest_api_thread != 0) {
-        // 检查线程是否还在运行
-        int kill_rc = pthread_kill(g_rest_api_thread, 0);
-        if (kill_rc == 0) {
-            printf("REST API线程已经在运行\n");
-            return true;
-        } else {
-            printf("REST API线程已结束，重置状态\n");
-            g_rest_api_thread = 0;
-        }
+    // 使用 g_rest_api_running 标志检查线程状态，
+    // 避免 pthread_kill（非 POSIX 标准，ARM 工具链上可能导致段错误）
+    if (g_rest_api_running) {
+        printf("REST API线程已经在运行\n");
+        return true;
     }
+
+    // 清理可能残留的旧线程句柄
+    g_rest_api_thread = 0;
     
     if (fetch_interval_sec > 0) {
         g_fetch_interval = fetch_interval_sec;

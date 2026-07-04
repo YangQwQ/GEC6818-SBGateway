@@ -45,10 +45,11 @@ PC 构建使用 SDL2 模拟 framebuffer 和触摸输入，需要 `libsdl2-dev`�
 ```
 lv_init() → lv_io_init() → 加载字体 → ui_init() → ex_custom_style()
 → config_manager_create() → init_time_sync() → sensor_data_init()
-→ http_client_global_init() → tb_rest_init() + tb_rest_start_thread()
+→ http_client_global_init() → tb_rest_init() + tb_rest_start_thread() (检查 feat_rest 开关)
 → mqtt_manager_init() → ui_update_queue_init() → mqtt_start_connection()
 → device_init() → device_refresh_panels_from_db()
 → dev_reg_init() → ai_agent_init() → video_player_init()
+→ ble_controller_init() (检查 feat_bt 开关)
 → while(1) { lv_timer_handler(); ui_update_queue_process(); check_system_resources(); }
 ```
 
@@ -73,7 +74,7 @@ lv_init() → lv_io_init() → 加载字体 → ui_init() → ex_custom_style()
 | **AI 工具** | `ai_tools.c/h` | AI function calling 工具定义（传感器查询/历史数据/开关控制/摄像头状态/设备列表） |
 | **REST API** | `tb_rest_api.c/h` | ThingsBoard REST API 客户端，后台拉取传感器遥测数据，保留 ThingsBoard 返回的真实时间戳写入 SQLite |
 | **HTTP 客户端** | `http_client.c/h` | 支持 HTTP 和 HTTPS（mbedTLS），原生 socket 实现的轻量客户端（无 libcurl 依赖） |
-| **配置管理** | `config_manager.c/h` | 基于 SQLite 的配置读写（config 表 key-value 存储），支持 MQTT/REST API/Agent 三类配置 |
+| **配置管理** | `config_manager.c/h` | 基于 SQLite 的配置读写（config 表 key-value 存储），支持 MQTT/REST API/Agent/功能开关四类配置 |
 | **传感器数据** | `sensor_data_manager.c/h` | 传感器历史数据 SQLite 存储（25 点/天，每小时一个槽位），线性插值填充缺失数据。`update_sensor_data_at_time()` 支持指定日期时间的写入 |
 | **时间同步** | `sync_time.c/h` | SNTP 协议的 NTP 时间同步 |
 | **UI 更新队列** | `ui_queue_manager.c/h` | 线程安全的 UI 更新消息队列（后台线程 → LVGL 主线程），支持传感器数据/日志/AI响应/摄像头状态/刷新面板 |
@@ -83,6 +84,8 @@ lv_init() → lv_io_init() → 加载字体 → ui_init() → ex_custom_style()
 | **mbedTLS** | `mbedtls/` | ARM 交叉编译的 mbedTLS 2.28.8 静态库和头文件（HTTPS 支持） |
 | **FFmpeg** | `ffmpeg/` | ARM 交叉编译的 FFmpeg 5.1.5 静态库和头文件（视频解码） |
 | **ALSA** | `alsa/` | ARM 交叉编译的 ALSA 1.2.12 静态库和头文件（音频输出） |
+| **蓝牙控制器** | `ble_controller.c/h` | 蓝牙串口遥控器（JDY BLE 模块），后台接收线程 + 主线程命令队列。支持 JSON 和纯文本两种指令格式，控制视频播放/暂停/变速/切歌/音量 |
+| **串口协议** | `serial_protocol.h` | 统一的串口数据 JSON 协议定义（UART/蓝牙共用）。4 种消息类型：传感器数据上报、视频/开关控制指令、状态心跳、响应。含 inline cJSON 解析/构建函数 |
 
 ### 页面导航
 
@@ -102,7 +105,7 @@ LoginPage → MainPage → SettingPage
   - Tab4 控制：摄像头预览面板 + 控制按钮（History/Power/Capture）。点击视频预览区 `ui_CamVideoSourceImg` 跳转到 AlbumPage
   - 左侧设备列表和日志
 - **AlbumPage**: 视频播放页面——文件下拉选择（自动扫描 `./video/` 目录）、534x300 视频显示区 `ui_AlbumVideoSourceImg`、播放进度条、速度控制按钮（Forward 升速/Backward 降速）、播放/暂停按钮（"▶"/"||"）、音量滑块
-- **SettingPage**: 3 个配置面板——MQTT 配置、REST API 配置（通过"换页"按钮 `ui_CfgSwBtn` 切换显示）、Agent 配置（LLM 供应商选择 + API Key + Ping 测试）。面板内 LineEdit 共享"保存配置"和"连接"按钮，点击连接同时尝试 MQTT 和 REST API 连接
+- **SettingPage**: `ui_CfgTabView` 4 个 Tab——MQTT 配置、REST API 配置、Agent 配置（供应商选择 + API Key）、功能开关。右侧为统一的日志输出区 `ui_CfgMsgTextArea`（需在 `ex_custom_style()` 中手动设置字体）。底部统一的"保存配置"按钮 `ui_CfgSaveBtn` 自动检测有变更的部分并执行对应连接测试，结果输出到日志区
 - **DetailPage**: 6 类传感器按年月日选择的历史数据折线图（`update_all_charts()` 同时更新 TodayChart 和 DetailChart）
 - **DebugPage**: 选择传感器类型（6 种独立：温度/湿度/光照/溶解氧/PH/浊度）、输入模拟值、选择月/日/时间（灵活解析：支持 `1200`/`12:00`/`12;00` 等格式）、本地写入指定时间槽位并刷新图表
 
@@ -193,6 +196,19 @@ REST API 每次只查询 GateWay 一个设备，一次响应中包含全部 6 �
 | `rest_username` | 空 | 租户登录用户名（邮箱） |
 | `rest_password` | 空 | 租户登录密码 |
 | `data_fetch_interval` | `300` | 数据获取间隔（秒） |
+
+**功能开关配置**（存储在 config.db，bool 类型，默认全部为 true）：
+
+| 配置键 | UI Switch | 控制作用 |
+|--------|-----------|----------|
+| `feat_uart` | `ui_FetchUartSwitch` | 串口直读传感器数据（预留，未实现） |
+| `feat_bt` | `ui_FetchBTSwitch` | 蓝牙串口数据收发（控制 `ble_controller_init()` 是否启动） |
+| `feat_rest` | `ui_FetchRestSwitch` | REST API 定时获取传感器数据（控制 `tb_rest_start_thread()` 是否启动） |
+| `feat_rpc` | `ui_FetchRPCSwitch` | 远程控制——MainPage Tab4（控制）标签页可见性 + 开关属性 MQTT 同步 |
+| `feat_upload` | `ui_FetchUploadSwitch` | MQTT 直接上传传感器数据（预留，未实现） |
+| `feat_agent` | `ui_FetchAgentSwitch` | AI 功能——MainPage Tab3（分析）标签页可见性 |
+
+功能开关在 `LoginConfirmBtnClick()` 登录成功后通过 `load_feature_toggles()` 加载并设置 UI switch 状态，同时调用 `apply_feature_toggles()` 控制标签页可见性。保存配置时通过 `save_feature_toggles()` 写入并根据开关状态启停对应模块（如 REST API 的 `tb_rest_start_thread()` / `tb_rest_stop_thread()`）。
 
 ### UI 代码（SquareLine Studio 生成）
 
@@ -303,10 +319,21 @@ AI 回复末尾必须包含选项 JSON 块：
 - **Agent 配置**: 供应商选择、API Key 存储在 config.db（键：`agent_api_key`、`agent_supplier`、`agent_model`），由 `ai_agent_load_config()` 读取
 - **REST API 配置**: 服务器地址、用户名、密码、获取间隔存储在 config.db（键：`rest_server_url`、`rest_username`、`rest_password`、`data_fetch_interval`）
 - **MQTT 配置**: 服务器、端口、网关ID、Token、Topic 存储在 config.db（键：`mqtt_server`、`mqtt_port`、`mqtt_gateway_id`、`mqtt_gateway_token`、`mqtt_topic`）
-- **SettingPage 配置面板切换**: `ui_CfgSwBtn` 按钮在 `ui_MqttCfgContainer`（MQTT 配置）和 `ui_RestCfgContainer`（REST API 配置）之间切换显示，同时切换标题文字（"MQTT 配置"/"REST 配置"）和连接按钮文字（"连接MQTT"/"连接REST"）。保存和连接按钮根据当前可见面板分发操作
+- **SettingPage 配置面板**: 使用 `ui_CfgTabView`（lv_tabview），包含 4 个 Tab：MQTT、REST、Agent、功能。底部统一的"保存配置"按钮 `ui_CfgSaveBtn` 触发 `OnSaveCfgBtnClick()`：
+  - `detect_config_changes()` 逐字段比较 UI 输入值与 config.db 存储值，返回位掩码（`CFG_CHANGED_MQTT | CFG_CHANGED_REST | CFG_CHANGED_AGENT | CFG_CHANGED_FEAT`）
+  - 仅保存有变更的部分，未变更的部分跳过
+  - 保存后自动对变更部分执行连接测试（后台线程，结果异步输出到 `ui_CfgMsgTextArea`）
+  - 日志辅助函数 `cfg_msg_append()` / `cfg_msg_clear()` 操作 `ui_CfgMsgTextArea`
 - **摄像头功能**: 目前为本地 UI 交互（Power 切换、Capture 时间戳更新、History 占位），不涉及远程画面获取
 - **视频播放功能**: 通过 `video_player.c/h` 模块实现。FFmpeg 软解 + ALSA 音频。支持播放/暂停、速度控制（0.5x/1x/2x/4x 正向，-1x 正常速度倒放）、拖动 seek、音量调节。输出格式 BGR24 → LVGL `LV_COLOR_FORMAT_RGB888`（ARM 上避免使用 `AV_PIX_FMT_BGRA`，其 C 回退路径有对齐 bug）。两个 LVGL 定时器：帧刷新（30ms）和进度条更新（200ms）。速度 ≠ 1x 时自动静音。ALSA 使用 `plughw:0,0` 直接指定 I2S 声卡。倒放使用 seek-back + 重解码方式，有 300 包搜索上限 + fallback 防止死循环。`av_read_frame` 阻塞通过 `interrupt_callback` 中断。
 - **开关 UI 对象**: `ui_Tab4Switch1-7` 在 UI 重构中已移除。开关状态跟踪通过 `rpc_queue_manager.c` 的内部 `g_switch_states` 数组实现。获取开关状态使用 `rpc_get_switch_state(id)`。
 - **视频播放 UI 对象**: `ui_CamVideoSourceImg`（Tab4 视频预览区，点击进入 AlbumPage）、`ui_AlbumVideoSourceImg`（播放画面，534x300）、`ui_AlbumProgressSlider`（进度条）、`ui_AlbumVolumnSlider`（音量条）、`ui_AlbumVideoFilesDropdown`（文件选择下拉框）、`ui_AlbumOptPlayBtn`（播放/暂停，"▶"/"||"）、`ui_AlbumOptBackwardBtn`（降速）、`ui_AlbumOptForwardBtn`（升速）。视频事件处理在 `ui_events.c` 末尾 `视频播放事件` 区域。
 - **FFmpeg/ALSA 交叉编译**: 详见 `tools/video_deploy_note.md`
+- **蓝牙遥控器** (`ble_controller.c/h`): JDY 系列 BLE 串口模块，设备路径 `BLE_SERIAL_DEVICE` (`/dev/ttySAC1`)，波特率 9600。初始化时发送 AT 指令配置模块名称 `AC-Ciallo` 和配对码 `0721`。后台接收线程阻塞读取串口，按行分割后推入命令队列（mutex 保护），LVGL 定时器（100ms）在主线程消费队列并调用视频 API。连接状态判定：10 秒内收到数据视为已连接（`BLE_CONN_TIMEOUT_SEC`）。
+  - **指令格式**：优先尝试 JSON 解析（`sp_is_json()` 检测 `{` 开头），否则回退到纯文本（兼容旧手机 App）
+  - **JSON 视频指令**: `{"type":"ctrl","target":"video","cmd":"play"}` — cmd 支持 play/pause/stop/next/prev/forward/backward/seek_fwd/seek_back/vol_up/vol_down/vol/seek
+  - **JSON 传感器数据**: `{"type":"data","ts":...,"values":{"temperature":25.5,...}}` — 直接调用 `update_sensor_data()` 写入 DB 并 `safe_refresh_panels()` + `safe_update_charts()`
+  - **纯文本指令**（兼容）: PLAY/PAUSE/STOP/NEXT/PREV/FORWARD/BACKWARD/SEEK_FWD/SEEK_BACK/VOL_UP/VOL_DOWN/VOL <num>
+- **串口协议** (`serial_protocol.h`): 统一的 JSON 数据协议头文件，定义 4 种消息类型（`SP_MSG_DATA`/`SP_MSG_CTRL`/`SP_MSG_STATUS`/`SP_MSG_RESP`）和全部 inline 解析/构建函数。`ble_controller.c` 和未来的 UART 直读模块共用此协议。依赖 cJSON。
+- **cJSON include 路径**: 项目中混用 `"cjson/cJSON.h"`、`<cjson/cJSON.h>`、`"../cjson/cJSON.h"` 三种写法。Makefile 同时设置了 `-I.` 和 `-I./cjson`，均可正常解析。新文件统一使用 `"cjson/cJSON.h"`。
 - 此项目没有自动化测试框架

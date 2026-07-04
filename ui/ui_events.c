@@ -24,30 +24,22 @@
 #define LINEEDIT_TEXT(c)     lv_textarea_get_text(ui_comp_get_child((c), UI_COMP_LINEEDIT_TEXTINPUT))
 #define LINEEDIT_SET_TEXT(c, t) lv_textarea_set_text(ui_comp_get_child((c), UI_COMP_LINEEDIT_TEXTINPUT), (t))
 
+// 配置变更检测标记
+#define CFG_CHANGED_MQTT    (1 << 0)
+#define CFG_CHANGED_REST    (1 << 1)
+#define CFG_CHANGED_AGENT   (1 << 2)
+#define CFG_CHANGED_FEAT    (1 << 3)
+
 /*********************************** 静态变量 ***********************************/
 static bool Login = true; // true时表示在登录，否则在注册
 extern config_manager_t *config;
 
-static pthread_t g_ping_thread = 0;
-static volatile bool g_ping_running = false;
-static char g_ping_target[128] = "";
-
-static lv_timer_t *mqtt_status_timer = NULL;
-static lv_timer_t *fade_timer = NULL;
-
 // 调试消息自动清除定时器
 static lv_timer_t *g_debug_msg_timer = NULL;
-static lv_timer_t *g_agent_msg_timer = NULL;
 
 static void clear_debug_msg_cb(lv_timer_t *timer) {
   lv_label_set_text(ui_DebugMsgLabel, "");
   g_debug_msg_timer = NULL;
-  lv_timer_del(timer);
-}
-
-static void clear_agent_msg_cb(lv_timer_t *timer) {
-  lv_label_set_text(ui_AgentMsgLabel, "");
-  g_agent_msg_timer = NULL;
   lv_timer_del(timer);
 }
 
@@ -62,43 +54,40 @@ static void setMessage(char *str);
 // MQTT配置
 static void load_mqtt_config(void);
 static void save_mqtt_config(void);
-static void start_mqtt_status_timer(void);
-static void stop_mqtt_status_timer(void);
-static void mqtt_status_check_timer_cb(lv_timer_t *timer);
 
 // AI配置
 static void load_agent_config_to_ui(void);
+static void save_agent_config(void);
+
+// REST配置
 static void load_rest_config_to_ui(void);
 static void save_rest_config(void);
 
-// Ping功能
-static void wait_for_ping_thread(void);
-static void *ping_thread_func(void *arg);
-static int str_contains(const char *str, const char *substr);
-static char *extract_time_from_ping(const char *ping_output);
-static void update_ui_after_ping(lv_timer_t *timer);
-static void reset_ping_button_color(lv_timer_t *timer);
+// 功能开关配置
+static void load_feature_toggles(void);
+static void save_feature_toggles(void);
+static void apply_feature_toggles(void);
+
+// 配置日志输出
+static void cfg_msg_clear(void);
+static void cfg_msg_append(const char *format, ...) __attribute__((format(printf, 1, 2)));
+
+// 配置变更检测
+static uint32_t detect_config_changes(void);
+
+// 连接测试（后台线程）
+static void test_mqtt_connection_async(void);
+static void test_rest_connection_async(void);
+static void test_agent_connection_async(void);
 
 // 动画处理
-static void cleanup_fade_timer(void);
 static void fade_out_complete_cb(lv_timer_t *timer);
 static void fade_in_start_cb(lv_timer_t *timer);
 static void fade_in_switch_cb(lv_timer_t *timer);
 static void fade_out_switch_cb(lv_timer_t *timer);
 
 /*********************************** 动画处理函数 ***********************************/
-static void cleanup_fade_timer(void) {
-  if (fade_timer) {
-    lv_timer_del(fade_timer);
-    fade_timer = NULL;
-  }
-}
-
 static void fade_out_complete_cb(lv_timer_t *timer) {
-  if (fade_timer == timer) {
-    fade_timer = NULL;
-  }
-
   lv_obj_add_flag(ui_PasswordConfirm, LV_OBJ_FLAG_HIDDEN);
   lv_timer_del(timer);
 }
@@ -186,6 +175,32 @@ static void setMessage(char *str) {
   lv_obj_remove_flag(ui_MsgWIndowShade, LV_OBJ_FLAG_HIDDEN);
 }
 
+/*********************************** CfgMsgTextArea 日志辅助 ***********************************/
+static void cfg_msg_clear(void) {
+  if (ui_CfgMsgTextArea) {
+    lv_textarea_set_text(ui_CfgMsgTextArea, "");
+  }
+}
+
+static void cfg_msg_append(const char *format, ...) {
+  if (!ui_CfgMsgTextArea) return;
+
+  char buffer[512];
+  va_list args;
+  va_start(args, format);
+  vsnprintf(buffer, sizeof(buffer), format, args);
+  va_end(args);
+
+  // 获取当前文本，追加新内容
+  const char *old = lv_textarea_get_text(ui_CfgMsgTextArea);
+  char new_text[4096];
+  snprintf(new_text, sizeof(new_text), "%s%s", old ? old : "", buffer);
+  lv_textarea_set_text(ui_CfgMsgTextArea, new_text);
+
+  // 滚动到底部（设置光标到末尾）
+  lv_textarea_set_cursor_pos(ui_CfgMsgTextArea, (int32_t)strlen(new_text));
+}
+
 /*********************************** UI事件回调 ***********************************/
 void LoginSwitchBtnClick(lv_event_t *e) {
   Login = !Login;
@@ -229,6 +244,7 @@ void LoginConfirmBtnClick(lv_event_t *e) {
       load_mqtt_config();
       load_agent_config_to_ui();
       load_rest_config_to_ui();
+      load_feature_toggles();
     } else {
       if (find_user_index(InputUserName) == -1) {
         setMessage("帐户不存在");
@@ -280,18 +296,7 @@ void LoginConfirmBtnClick(lv_event_t *e) {
 void OnReturnToLoginClick(lv_event_t *e) {
   add_log("用户登出，停止MQTT连接...\n");
 
-  // 停止状态检查定时器
-  //   stop_mqtt_status_timer();
-
-  // 停止ping线程
-  //   wait_for_ping_thread();
-
-  // 重置连接按钮状态
-  lv_obj_set_style_bg_color(ui_MqttConnectBtn, lv_color_hex(0x0000FF), LV_PART_MAIN);
-
-  // 清除ping状态
-  lv_label_set_text(ui_PingMsgLabel, "");
-
+  // 清除日志显示
   lv_textarea_set_text(ui_LogDisplayer, "");
   add_log("已退出登录\n");
 }
@@ -407,501 +412,751 @@ static void load_rest_config_to_ui(void) {
 
 static void save_mqtt_config(void) {
   if (!config) {
-    add_log("配置管理器未初始化\n");
+    cfg_msg_append("配置管理器未初始化\n");
     return;
   }
 
-  const char *server = LINEEDIT_TEXT(ui_MqttServer);
-  config_write_string(config, "mqtt_server", server);
+  char old_buf[256];
+  int  old_int;
 
-  const char *port = LINEEDIT_TEXT(ui_MqttPort);
-  int port_int = atoi(port);
-  config_write_int(config, "mqtt_port", port_int);
-
+  const char *server     = LINEEDIT_TEXT(ui_MqttServer);
+  const char *port       = LINEEDIT_TEXT(ui_MqttPort);
   const char *gateway_id = LINEEDIT_TEXT(ui_MqttGatewayID);
+  const char *token      = LINEEDIT_TEXT(ui_MqttGatewayToken);
+  const char *topic      = LINEEDIT_TEXT(ui_MqttGatewayTopic);
+
+  // 逐字段对比并报告
+  if (config_read_string(config, "mqtt_server", old_buf, sizeof(old_buf))) {
+    if (strcmp(old_buf, server) != 0)
+      cfg_msg_append("  服务器: %s → %s\n", old_buf, server);
+  } else if (strlen(server) > 0) {
+    cfg_msg_append("  服务器: (空) → %s\n", server);
+  }
+
+  if (config_read_int(config, "mqtt_port", &old_int)) {
+    if (old_int != atoi(port))
+      cfg_msg_append("  端口: %d → %s\n", old_int, port);
+  }
+
+  if (config_read_string(config, "mqtt_gateway_id", old_buf, sizeof(old_buf))) {
+    if (strcmp(old_buf, gateway_id) != 0)
+      cfg_msg_append("  网关ID: %s → %s\n", old_buf, gateway_id);
+  } else if (strlen(gateway_id) > 0) {
+    cfg_msg_append("  网关ID: (空) → %s\n", gateway_id);
+  }
+
+  if (config_read_string(config, "mqtt_gateway_token", old_buf, sizeof(old_buf))) {
+    if (strcmp(old_buf, token) != 0)
+      cfg_msg_append("  Token: 已更新\n");
+  } else if (strlen(token) > 0) {
+    cfg_msg_append("  Token: (空) → 已设置\n");
+  }
+
+  if (config_read_string(config, "mqtt_topic", old_buf, sizeof(old_buf))) {
+    if (strcmp(old_buf, topic) != 0)
+      cfg_msg_append("  Topic: %s → %s\n", old_buf, topic);
+  } else if (strlen(topic) > 0) {
+    cfg_msg_append("  Topic: (空) → %s\n", topic);
+  }
+
+  config_write_string(config, "mqtt_server", server);
+  config_write_int(config, "mqtt_port", atoi(port));
   config_write_string(config, "mqtt_gateway_id", gateway_id);
-
-  const char *gateway_token = LINEEDIT_TEXT(ui_MqttGatewayToken);
-  config_write_string(config, "mqtt_gateway_token", gateway_token);
-
-  const char *topic = LINEEDIT_TEXT(ui_MqttGatewayTopic);
+  config_write_string(config, "mqtt_gateway_token", token);
   config_write_string(config, "mqtt_topic", topic);
 
   if (config_save(config)) {
-    add_log("MQTT配置保存成功\n");
+    safe_add_log("MQTT配置保存成功\n");
   } else {
-    add_log("MQTT配置保存失败\n");
+    cfg_msg_append("  MQTT配置保存失败\n");
   }
 }
 
 static void save_rest_config(void) {
   if (!config) {
-    add_log("配置管理器未初始化\n");
+    cfg_msg_append("配置管理器未初始化\n");
     return;
   }
 
-  config_write_string(config, "rest_server_url", LINEEDIT_TEXT(ui_RestServer));
-  config_write_string(config, "rest_username", LINEEDIT_TEXT(ui_RestUsername));
-  config_write_string(config, "rest_password", LINEEDIT_TEXT(ui_RestPassword));
+  char old_buf[256];
+  int  old_int;
 
-  const char *interval_str = LINEEDIT_TEXT(ui_RestFetchInterval);
-  int interval = atoi(interval_str);
+  const char *url      = LINEEDIT_TEXT(ui_RestServer);
+  const char *username = LINEEDIT_TEXT(ui_RestUsername);
+  const char *password = LINEEDIT_TEXT(ui_RestPassword);
+  int interval = atoi(LINEEDIT_TEXT(ui_RestFetchInterval));
   if (interval < 10) interval = 10;
+
+  if (config_read_string(config, "rest_server_url", old_buf, sizeof(old_buf))) {
+    if (strcmp(old_buf, url) != 0)
+      cfg_msg_append("  服务器: %s → %s\n", old_buf, url);
+  } else if (strlen(url) > 0) {
+    cfg_msg_append("  服务器: (空) → %s\n", url);
+  }
+
+  if (config_read_string(config, "rest_username", old_buf, sizeof(old_buf))) {
+    if (strcmp(old_buf, username) != 0)
+      cfg_msg_append("  用户名: %s → %s\n", old_buf, username);
+  } else if (strlen(username) > 0) {
+    cfg_msg_append("  用户名: (空) → %s\n", username);
+  }
+
+  if (config_read_string(config, "rest_password", old_buf, sizeof(old_buf))) {
+    if (strcmp(old_buf, password) != 0)
+      cfg_msg_append("  密码: 已更新\n");
+  } else if (strlen(password) > 0) {
+    cfg_msg_append("  密码: (空) → 已设置\n");
+  }
+
+  if (config_read_int(config, "data_fetch_interval", &old_int)) {
+    if (old_int != interval)
+      cfg_msg_append("  获取间隔: %ds → %ds\n", old_int, interval);
+  }
+
+  config_write_string(config, "rest_server_url", url);
+  config_write_string(config, "rest_username", username);
+  config_write_string(config, "rest_password", password);
   config_write_int(config, "data_fetch_interval", interval);
 
   if (config_save(config)) {
-    add_log("REST API 配置保存成功\n");
+    safe_add_log("REST API 配置保存成功\n");
   } else {
-    add_log("REST API 配置保存失败\n");
+    cfg_msg_append("  REST API 配置保存失败\n");
   }
 }
 
-/*********************************** MQTT状态定时器 ***********************************/
-static void mqtt_status_check_timer_cb(lv_timer_t *timer) {
-  mqtt_state_t state = mqtt_get_connection_state();
-  lv_obj_t *btn = ui_MqttConnectBtn;
-
-  switch (state) {
-  case MQTT_STATE_CONNECTED:
-    lv_obj_set_style_bg_color(btn, lv_color_hex(0x00FF00), LV_PART_MAIN);
-    break;
-  case MQTT_STATE_CONNECTING:
-    lv_obj_set_style_bg_color(btn, lv_color_hex(0x0000FF), LV_PART_MAIN);
-    break;
-  case MQTT_STATE_ERROR:
-  case MQTT_STATE_DISCONNECTED:
-    lv_obj_set_style_bg_color(btn, lv_color_hex(0x0000FF), LV_PART_MAIN);
-    break;
+static void save_agent_config(void) {
+  if (!config) {
+    cfg_msg_append("配置管理器未初始化\n");
+    return;
   }
-}
 
-static void start_mqtt_status_timer(void) {
-  if (mqtt_status_timer == NULL) {
-    mqtt_status_timer = lv_timer_create(mqtt_status_check_timer_cb, 1000, NULL);
+  char old_buf[256];
+
+  const char *api_key = LINEEDIT_TEXT(ui_ApiKey);
+  char supplier_buf[32] = {0};
+  lv_dropdown_get_selected_str(ui_SupplierDropdown, supplier_buf, sizeof(supplier_buf));
+  const char *model = ai_agent_get_model_for_supplier(supplier_buf);
+
+  if (config_read_string(config, "agent_supplier", old_buf, sizeof(old_buf))) {
+    if (strcmp(old_buf, supplier_buf) != 0)
+      cfg_msg_append("  供应商: %s → %s\n", old_buf, supplier_buf);
+  } else if (strlen(supplier_buf) > 0) {
+    cfg_msg_append("  供应商: (空) → %s\n", supplier_buf);
   }
-}
 
-static void stop_mqtt_status_timer(void) {
-  if (mqtt_status_timer) {
-    lv_timer_del(mqtt_status_timer);
-    mqtt_status_timer = NULL;
+  if (config_read_string(config, "agent_api_key", old_buf, sizeof(old_buf))) {
+    if (strcmp(old_buf, api_key) != 0)
+      cfg_msg_append("  API Key: 已更新\n");
+  } else if (strlen(api_key) > 0) {
+    cfg_msg_append("  API Key: (空) → 已设置\n");
   }
-}
 
-/*********************************** MQTT相关事件 ***********************************/
-void OnCfgSwBtnClick(lv_event_t *e) {
-  (void)e;
-  // 面板可见性已由 ui_event_CfgSwBtn 切换，这里只更新标签文字
-  if (!lv_obj_has_flag(ui_RestCfgContainer, LV_OBJ_FLAG_HIDDEN)) {
-    lv_label_set_text(ui_MqttCfgLabel, "REST 配置");
-    lv_label_set_text(ui_MqttConnectBtnLabel, "连接REST");
+  cfg_msg_append("  模型: %s\n", model);
+
+  config_write_string(config, "agent_api_key", api_key);
+  config_write_string(config, "agent_supplier", supplier_buf);
+  config_write_string(config, "agent_model", model);
+
+  if (config_save(config)) {
+    safe_add_log("AI配置已保存: %s / %s\n", supplier_buf, model);
+    ai_agent_load_config(config);
+    load_agent_config_to_ui();
   } else {
-    lv_label_set_text(ui_MqttCfgLabel, "MQTT 配置");
-    lv_label_set_text(ui_MqttConnectBtnLabel, "连接MQTT");
+    cfg_msg_append("  AI配置保存失败\n");
   }
 }
 
-void OnSaveMqttConfigBtnClick(lv_event_t *e) {
-  // 根据当前可见的配置面板决定保存哪个
-  if (!lv_obj_has_flag(ui_RestCfgContainer, LV_OBJ_FLAG_HIDDEN)) {
-    save_rest_config();
+/*********************************** 功能开关配置 ***********************************/
+
+// 功能开关 config 键名
+#define FEAT_KEY_UART    "feat_uart"
+#define FEAT_KEY_BT      "feat_bt"
+#define FEAT_KEY_REST    "feat_rest"
+#define FEAT_KEY_RPC     "feat_rpc"
+#define FEAT_KEY_UPLOAD  "feat_upload"
+#define FEAT_KEY_AGENT   "feat_agent"
+
+static void load_feature_toggles(void) {
+  if (!config) return;
+
+  // SettingPage 可能尚未加载，switch 对象为 NULL 时跳过 UI 更新
+  if (!ui_FetchUartSwitch) return;
+
+  bool val;
+
+  if (config_read_bool(config, FEAT_KEY_UART, &val)) {
+    if (val) lv_obj_add_state(ui_FetchUartSwitch, LV_STATE_CHECKED);
+    else     lv_obj_remove_state(ui_FetchUartSwitch, LV_STATE_CHECKED);
   } else {
-    save_mqtt_config();
+    lv_obj_add_state(ui_FetchUartSwitch, LV_STATE_CHECKED);
   }
+
+  if (config_read_bool(config, FEAT_KEY_BT, &val)) {
+    if (val) lv_obj_add_state(ui_FetchBTSwitch, LV_STATE_CHECKED);
+    else     lv_obj_remove_state(ui_FetchBTSwitch, LV_STATE_CHECKED);
+  } else {
+    lv_obj_add_state(ui_FetchBTSwitch, LV_STATE_CHECKED);
+  }
+
+  if (config_read_bool(config, FEAT_KEY_REST, &val)) {
+    if (val) lv_obj_add_state(ui_FetchRestSwitch, LV_STATE_CHECKED);
+    else     lv_obj_remove_state(ui_FetchRestSwitch, LV_STATE_CHECKED);
+  } else {
+    lv_obj_add_state(ui_FetchRestSwitch, LV_STATE_CHECKED);
+  }
+
+  if (config_read_bool(config, FEAT_KEY_RPC, &val)) {
+    if (val) lv_obj_add_state(ui_FetchRPCSwitch, LV_STATE_CHECKED);
+    else     lv_obj_remove_state(ui_FetchRPCSwitch, LV_STATE_CHECKED);
+  } else {
+    lv_obj_add_state(ui_FetchRPCSwitch, LV_STATE_CHECKED);
+  }
+
+  if (config_read_bool(config, FEAT_KEY_UPLOAD, &val)) {
+    if (val) lv_obj_add_state(ui_FetchUploadSwitch, LV_STATE_CHECKED);
+    else     lv_obj_remove_state(ui_FetchUploadSwitch, LV_STATE_CHECKED);
+  } else {
+    lv_obj_add_state(ui_FetchUploadSwitch, LV_STATE_CHECKED);
+  }
+
+  if (config_read_bool(config, FEAT_KEY_AGENT, &val)) {
+    if (val) lv_obj_add_state(ui_FetchAgentSwitch, LV_STATE_CHECKED);
+    else     lv_obj_remove_state(ui_FetchAgentSwitch, LV_STATE_CHECKED);
+  } else {
+    lv_obj_add_state(ui_FetchAgentSwitch, LV_STATE_CHECKED);
+  }
+
+  apply_feature_toggles();
 }
 
-void OnConnectMqttBtnClick(lv_event_t *e) {
-  // === 尝试 MQTT 连接 ===
-  mqtt_state_t state = mqtt_get_connection_state();
+static const char *feat_on_off(bool v) { return v ? "开" : "关"; }
 
-  if (state == MQTT_STATE_CONNECTED) {
-    lv_obj_set_style_bg_color(ui_MqttConnectBtn, lv_color_hex(0x00FF00), LV_PART_MAIN);
-  } else if (state != MQTT_STATE_CONNECTING) {
-    load_mqtt_config();
+static void save_feature_toggles(void) {
+  if (!config) return;
 
-    if (mqtt_start_connection()) {
-      lv_obj_set_style_bg_color(ui_MqttConnectBtn, lv_color_hex(0x0000FF), LV_PART_MAIN);
-      add_log("正在连接MQTT...\n");
-      start_mqtt_status_timer();
-    } else {
-      lv_obj_set_style_bg_color(ui_MqttConnectBtn, lv_color_hex(0xFF0000), LV_PART_MAIN);
-      add_log("MQTT连接启动失败\n");
+  // 读取旧值（写入前），用于比较变化和判断 REST 是否需启停
+  // 若配置中尚无这些键（首次存储），默认全部为 true
+  bool old_u = true, old_bt = true, old_rest = true;
+  bool old_rpc = true, old_upload = true, old_agent = true;
+  config_read_bool(config, FEAT_KEY_UART,   &old_u);
+  config_read_bool(config, FEAT_KEY_BT,     &old_bt);
+  config_read_bool(config, FEAT_KEY_REST,   &old_rest);
+  config_read_bool(config, FEAT_KEY_RPC,    &old_rpc);
+  config_read_bool(config, FEAT_KEY_UPLOAD, &old_upload);
+  config_read_bool(config, FEAT_KEY_AGENT,  &old_agent);
+
+  // 读取新值
+  bool new_u = lv_obj_has_state(ui_FetchUartSwitch, LV_STATE_CHECKED);
+  bool new_bt = lv_obj_has_state(ui_FetchBTSwitch, LV_STATE_CHECKED);
+  bool new_rest = lv_obj_has_state(ui_FetchRestSwitch, LV_STATE_CHECKED);
+  bool new_rpc = lv_obj_has_state(ui_FetchRPCSwitch, LV_STATE_CHECKED);
+  bool new_upload = lv_obj_has_state(ui_FetchUploadSwitch, LV_STATE_CHECKED);
+  bool new_agent = lv_obj_has_state(ui_FetchAgentSwitch, LV_STATE_CHECKED);
+
+  // 保存
+  config_write_bool(config, FEAT_KEY_UART,   new_u);
+  config_write_bool(config, FEAT_KEY_BT,     new_bt);
+  config_write_bool(config, FEAT_KEY_REST,   new_rest);
+  config_write_bool(config, FEAT_KEY_RPC,    new_rpc);
+  config_write_bool(config, FEAT_KEY_UPLOAD, new_upload);
+  config_write_bool(config, FEAT_KEY_AGENT,  new_agent);
+  config_save(config);
+
+  // 逐项列出变更
+  const struct { const char *name; bool old_v; bool new_v; } feats[] = {
+    {"串口",      old_u,    new_u},
+    {"蓝牙",      old_bt,   new_bt},
+    {"REST API",  old_rest, new_rest},
+    {"远程控制",  old_rpc,  new_rpc},
+    {"数据上传",  old_upload, new_upload},
+    {"AI功能",    old_agent, new_agent},
+  };
+  bool has_change = false;
+  for (int i = 0; i < 6; i++) {
+    if (feats[i].old_v != feats[i].new_v) {
+      cfg_msg_append("  %s: %s → %s\n",
+                     feats[i].name,
+                     feat_on_off(feats[i].old_v),
+                     feat_on_off(feats[i].new_v));
+      has_change = true;
     }
   }
+  if (!has_change) {
+    cfg_msg_append("  (无变化)\n");
+  }
 
-  // === 尝试 REST API 连接 ===
-  tb_rest_stop_thread();
+  apply_feature_toggles();
 
-  const char *url = LINEEDIT_TEXT(ui_RestServer);
-  const char *user = LINEEDIT_TEXT(ui_RestUsername);
-  const char *pass = LINEEDIT_TEXT(ui_RestPassword);
-
-  if (strlen(url) == 0 || strlen(user) == 0 || strlen(pass) == 0) {
-    add_log("REST API: 配置不完整，跳过\n");
-  } else if (tb_rest_init(url, user, pass)) {
-    if (tb_rest_login()) {
-      add_log("REST API 连接成功\n");
-
-      const char *interval_str = LINEEDIT_TEXT(ui_RestFetchInterval);
-      int interval = atoi(interval_str);
+  // REST API 启停（仅在开关真正变化时操作）
+  if (new_rest && !old_rest) {
+    const char *url = LINEEDIT_TEXT(ui_RestServer);
+    const char *user = LINEEDIT_TEXT(ui_RestUsername);
+    const char *pass = LINEEDIT_TEXT(ui_RestPassword);
+    if (url && user && pass && strlen(url) > 0 && strlen(user) > 0 && strlen(pass) > 0) {
+      tb_rest_init(url, user, pass);
+      int interval = atoi(LINEEDIT_TEXT(ui_RestFetchInterval));
       if (interval < 10) interval = 10;
-
-      if (tb_rest_start_thread(interval)) {
-        add_log("REST API 数据获取已启动\n");
-      }
-    } else {
-      add_log("REST API 登录失败，请检查服务器地址和凭据\n");
+      tb_rest_start_thread(interval);
+      cfg_msg_append("  → REST API 数据获取已启动\n");
     }
-  } else {
-    add_log("REST API 初始化失败\n");
+  } else if (!new_rest && old_rest) {
+    tb_rest_stop_thread();
+    cfg_msg_append("  → REST API 数据获取已停止\n");
   }
 }
 
-/*********************************** Agent配置事件 ***********************************/
-// Agent 连接测试 —— 后台 ping 供应商 API 主机，通过 timer 更新 ui_AgentMsgLabel
+// 根据功能开关控制页面标签可见性
+// 如果当前激活的标签页被隐藏，自动切回 Tab0（监测）
+static void apply_feature_toggles(void) {
+  if (!ui_MainTabView) return;
+
+  lv_obj_t *tab_bar = lv_tabview_get_tab_bar(ui_MainTabView);
+  if (!tab_bar) return;
+
+  uint32_t tab_count = lv_obj_get_child_cnt(tab_bar);
+
+  // Tab 索引: 0=监测, 1=数据, 2=分析(AI), 3=控制(RPC)
+  bool agent_on = lv_obj_has_state(ui_FetchAgentSwitch, LV_STATE_CHECKED);
+  bool rpc_on   = lv_obj_has_state(ui_FetchRPCSwitch, LV_STATE_CHECKED);
+
+  bool need_switch_back = false;
+
+  // 隐藏/显示 Tab2 (分析/AI) 按钮
+  if (tab_count > 2) {
+    lv_obj_t *tab2_btn = lv_obj_get_child(tab_bar, 2);
+    if (tab2_btn) {
+      if (agent_on) {
+        lv_obj_remove_flag(tab2_btn, LV_OBJ_FLAG_HIDDEN);
+      } else {
+        lv_obj_add_flag(tab2_btn, LV_OBJ_FLAG_HIDDEN);
+        if (lv_tabview_get_tab_active(ui_MainTabView) == 2)
+          need_switch_back = true;
+      }
+    }
+  }
+
+  // 隐藏/显示 Tab3 (控制/RPC) 按钮
+  if (tab_count > 3) {
+    lv_obj_t *tab3_btn = lv_obj_get_child(tab_bar, 3);
+    if (tab3_btn) {
+      if (rpc_on) {
+        lv_obj_remove_flag(tab3_btn, LV_OBJ_FLAG_HIDDEN);
+      } else {
+        lv_obj_add_flag(tab3_btn, LV_OBJ_FLAG_HIDDEN);
+        if (lv_tabview_get_tab_active(ui_MainTabView) == 3)
+          need_switch_back = true;
+      }
+    }
+  }
+
+  // 如果当前标签页被隐藏了，切回第一页（监测）
+  if (need_switch_back) {
+    lv_tabview_set_active(ui_MainTabView, 0, LV_ANIM_OFF);
+  }
+}
+
+/*********************************** 配置变更检测 ***********************************/
+
+// 比较 UI 输入值与 config 存储值，返回变更标记位掩码
+static uint32_t detect_config_changes(void) {
+  if (!config) return 0;
+
+  uint32_t changes = 0;
+  char old_buf[256];
+  int old_int;
+
+  // --- MQTT 配置检测 ---
+  const char *ui_server     = LINEEDIT_TEXT(ui_MqttServer);
+  const char *ui_port       = LINEEDIT_TEXT(ui_MqttPort);
+  const char *ui_gw_id      = LINEEDIT_TEXT(ui_MqttGatewayID);
+  const char *ui_gw_token   = LINEEDIT_TEXT(ui_MqttGatewayToken);
+  const char *ui_topic      = LINEEDIT_TEXT(ui_MqttGatewayTopic);
+
+  if (config_read_string(config, "mqtt_server", old_buf, sizeof(old_buf))) {
+    if (strcmp(old_buf, ui_server) != 0) changes |= CFG_CHANGED_MQTT;
+  } else if (strlen(ui_server) > 0) {
+    changes |= CFG_CHANGED_MQTT;
+  }
+
+  if (!(changes & CFG_CHANGED_MQTT)) {
+    if (config_read_int(config, "mqtt_port", &old_int)) {
+      if (old_int != atoi(ui_port)) changes |= CFG_CHANGED_MQTT;
+    } else if (strlen(ui_port) > 0) {
+      changes |= CFG_CHANGED_MQTT;
+    }
+  }
+
+  if (!(changes & CFG_CHANGED_MQTT)) {
+    if (config_read_string(config, "mqtt_gateway_id", old_buf, sizeof(old_buf))) {
+      if (strcmp(old_buf, ui_gw_id) != 0) changes |= CFG_CHANGED_MQTT;
+    } else if (strlen(ui_gw_id) > 0) {
+      changes |= CFG_CHANGED_MQTT;
+    }
+  }
+
+  if (!(changes & CFG_CHANGED_MQTT)) {
+    if (config_read_string(config, "mqtt_gateway_token", old_buf, sizeof(old_buf))) {
+      if (strcmp(old_buf, ui_gw_token) != 0) changes |= CFG_CHANGED_MQTT;
+    } else if (strlen(ui_gw_token) > 0) {
+      changes |= CFG_CHANGED_MQTT;
+    }
+  }
+
+  if (!(changes & CFG_CHANGED_MQTT)) {
+    if (config_read_string(config, "mqtt_topic", old_buf, sizeof(old_buf))) {
+      if (strcmp(old_buf, ui_topic) != 0) changes |= CFG_CHANGED_MQTT;
+    } else if (strlen(ui_topic) > 0) {
+      changes |= CFG_CHANGED_MQTT;
+    }
+  }
+
+  // --- REST API 配置检测 ---
+  const char *ui_rest_url  = LINEEDIT_TEXT(ui_RestServer);
+  const char *ui_rest_user = LINEEDIT_TEXT(ui_RestUsername);
+  const char *ui_rest_pass = LINEEDIT_TEXT(ui_RestPassword);
+  const char *ui_interval  = LINEEDIT_TEXT(ui_RestFetchInterval);
+
+  if (config_read_string(config, "rest_server_url", old_buf, sizeof(old_buf))) {
+    if (strcmp(old_buf, ui_rest_url) != 0) changes |= CFG_CHANGED_REST;
+  } else if (strlen(ui_rest_url) > 0) {
+    changes |= CFG_CHANGED_REST;
+  }
+
+  if (!(changes & CFG_CHANGED_REST)) {
+    if (config_read_string(config, "rest_username", old_buf, sizeof(old_buf))) {
+      if (strcmp(old_buf, ui_rest_user) != 0) changes |= CFG_CHANGED_REST;
+    } else if (strlen(ui_rest_user) > 0) {
+      changes |= CFG_CHANGED_REST;
+    }
+  }
+
+  if (!(changes & CFG_CHANGED_REST)) {
+    if (config_read_string(config, "rest_password", old_buf, sizeof(old_buf))) {
+      if (strcmp(old_buf, ui_rest_pass) != 0) changes |= CFG_CHANGED_REST;
+    } else if (strlen(ui_rest_pass) > 0) {
+      changes |= CFG_CHANGED_REST;
+    }
+  }
+
+  if (!(changes & CFG_CHANGED_REST)) {
+    if (config_read_int(config, "data_fetch_interval", &old_int)) {
+      if (old_int != atoi(ui_interval)) changes |= CFG_CHANGED_REST;
+    }
+  }
+
+  // --- Agent 配置检测 ---
+  const char *ui_api_key = LINEEDIT_TEXT(ui_ApiKey);
+  char ui_supplier[32] = {0};
+  lv_dropdown_get_selected_str(ui_SupplierDropdown, ui_supplier, sizeof(ui_supplier));
+
+  if (config_read_string(config, "agent_api_key", old_buf, sizeof(old_buf))) {
+    if (strcmp(old_buf, ui_api_key) != 0) changes |= CFG_CHANGED_AGENT;
+  } else if (strlen(ui_api_key) > 0) {
+    changes |= CFG_CHANGED_AGENT;
+  }
+
+  if (!(changes & CFG_CHANGED_AGENT)) {
+    if (config_read_string(config, "agent_supplier", old_buf, sizeof(old_buf))) {
+      if (strcmp(old_buf, ui_supplier) != 0) changes |= CFG_CHANGED_AGENT;
+    } else if (strlen(ui_supplier) > 0) {
+      changes |= CFG_CHANGED_AGENT;
+    }
+  }
+
+  // --- 功能开关检测 ---
+  bool old_feat;
+  bool ui_feat;
+
+  ui_feat = lv_obj_has_state(ui_FetchUartSwitch, LV_STATE_CHECKED);
+  if (config_read_bool(config, FEAT_KEY_UART, &old_feat)) {
+    if (old_feat != ui_feat) changes |= CFG_CHANGED_FEAT;
+  } else if (!ui_feat) {
+    changes |= CFG_CHANGED_FEAT; // 默认是开，用户关了
+  }
+
+  if (!(changes & CFG_CHANGED_FEAT)) {
+    ui_feat = lv_obj_has_state(ui_FetchBTSwitch, LV_STATE_CHECKED);
+    if (config_read_bool(config, FEAT_KEY_BT, &old_feat)) {
+      if (old_feat != ui_feat) changes |= CFG_CHANGED_FEAT;
+    } else if (!ui_feat) {
+      changes |= CFG_CHANGED_FEAT;
+    }
+  }
+
+  if (!(changes & CFG_CHANGED_FEAT)) {
+    ui_feat = lv_obj_has_state(ui_FetchRestSwitch, LV_STATE_CHECKED);
+    if (config_read_bool(config, FEAT_KEY_REST, &old_feat)) {
+      if (old_feat != ui_feat) changes |= CFG_CHANGED_FEAT;
+    } else if (!ui_feat) {
+      changes |= CFG_CHANGED_FEAT;
+    }
+  }
+
+  if (!(changes & CFG_CHANGED_FEAT)) {
+    ui_feat = lv_obj_has_state(ui_FetchRPCSwitch, LV_STATE_CHECKED);
+    if (config_read_bool(config, FEAT_KEY_RPC, &old_feat)) {
+      if (old_feat != ui_feat) changes |= CFG_CHANGED_FEAT;
+    } else if (!ui_feat) {
+      changes |= CFG_CHANGED_FEAT;
+    }
+  }
+
+  if (!(changes & CFG_CHANGED_FEAT)) {
+    ui_feat = lv_obj_has_state(ui_FetchUploadSwitch, LV_STATE_CHECKED);
+    if (config_read_bool(config, FEAT_KEY_UPLOAD, &old_feat)) {
+      if (old_feat != ui_feat) changes |= CFG_CHANGED_FEAT;
+    } else if (!ui_feat) {
+      changes |= CFG_CHANGED_FEAT;
+    }
+  }
+
+  if (!(changes & CFG_CHANGED_FEAT)) {
+    ui_feat = lv_obj_has_state(ui_FetchAgentSwitch, LV_STATE_CHECKED);
+    if (config_read_bool(config, FEAT_KEY_AGENT, &old_feat)) {
+      if (old_feat != ui_feat) changes |= CFG_CHANGED_FEAT;
+    } else if (!ui_feat) {
+      changes |= CFG_CHANGED_FEAT;
+    }
+  }
+
+  return changes;
+}
+
+/*********************************** 连接测试（后台线程） ***********************************/
+
+// MQTT 连接测试结果
 typedef struct {
   bool success;
-  char message[64];
-} agent_test_result_t;
+  char message[128];
+} conn_test_result_t;
 
-static void agent_test_update_ui(lv_timer_t *timer)
-{
-  agent_test_result_t *r = (agent_test_result_t *)timer->user_data;
+static void mqtt_test_update_ui(lv_timer_t *timer) {
+  conn_test_result_t *r = (conn_test_result_t *)timer->user_data;
   if (r) {
-    lv_label_set_text(ui_AgentMsgLabel, r->message);
-    if (font) lv_obj_set_style_text_font(ui_AgentMsgLabel, font, 0);
-    // 3 秒后清除
-    if (g_agent_msg_timer) lv_timer_del(g_agent_msg_timer);
-    g_agent_msg_timer = lv_timer_create(clear_agent_msg_cb, 3000, NULL);
-    lv_timer_set_repeat_count(g_agent_msg_timer, 1);
+    cfg_msg_append("  MQTT: %s\n", r->message);
     free(r);
   }
   lv_timer_del(timer);
 }
 
-static void *agent_test_thread_func(void *arg)
-{
-  char *host = (char *)arg;
-  agent_test_result_t *result = (agent_test_result_t *)malloc(sizeof(agent_test_result_t));
+static void *mqtt_test_thread_func(void *arg) {
+  (void)arg;
+  conn_test_result_t *result = (conn_test_result_t *)malloc(sizeof(conn_test_result_t));
   if (!result) return NULL;
 
-  char cmd[256];
-  snprintf(cmd, sizeof(cmd), "ping -c 1 -W 2 %s 2>&1", host);
-  FILE *fp = popen(cmd, "r");
-  bool ok = false;
+  // 重新加载MQTT配置并尝试连接
+  mqtt_state_t state = mqtt_get_connection_state();
 
-  if (fp) {
-    char buf[512];
-    char output[1024] = {0};
-    while (fgets(buf, sizeof(buf), fp)) {
-      strncat(output, buf, sizeof(output) - strlen(output) - 1);
+  if (state == MQTT_STATE_CONNECTED) {
+    snprintf(result->message, sizeof(result->message), "已连接 (无需重连)");
+    result->success = true;
+  } else if (state == MQTT_STATE_CONNECTING) {
+    snprintf(result->message, sizeof(result->message), "正在连接中...");
+    result->success = false;
+  } else {
+    // 尝试启动连接
+    if (mqtt_start_connection()) {
+      snprintf(result->message, sizeof(result->message), "连接请求已发送，等待连接...");
+      result->success = true;
+    } else {
+      snprintf(result->message, sizeof(result->message), "连接启动失败");
+      result->success = false;
     }
-    pclose(fp);
-    if (strstr(output, "bytes from") || strstr(output, "ttl=") || strstr(output, "time="))
-      ok = true;
   }
 
-  result->success = ok;
-  if (ok)
-    snprintf(result->message, sizeof(result->message), "已连接");
-  else
-    snprintf(result->message, sizeof(result->message), "连接失败");
-
-  lv_timer_create(agent_test_update_ui, 0, result);
-  free(host);
+  lv_timer_create(mqtt_test_update_ui, 0, result);
   return NULL;
 }
 
-void OnAgentCfgSaveBtnClick(lv_event_t *e) {
-  (void)e;
-  if (!config) {
-    add_log("AI配置: 配置管理器未初始化\n");
-    return;
+static void test_mqtt_connection_async(void) {
+  cfg_msg_append("  正在测试MQTT连接...\n");
+  pthread_t tid;
+  if (pthread_create(&tid, NULL, mqtt_test_thread_func, NULL) == 0) {
+    pthread_detach(tid);
+  } else {
+    cfg_msg_append("  MQTT: 无法创建测试线程\n");
+  }
+}
+
+static void rest_test_update_ui(lv_timer_t *timer) {
+  conn_test_result_t *r = (conn_test_result_t *)timer->user_data;
+  if (r) {
+    cfg_msg_append("  REST API: %s\n", r->message);
+    free(r);
+  }
+  lv_timer_del(timer);
+}
+
+static void *rest_test_thread_func(void *arg) {
+  (void)arg;
+  conn_test_result_t *result = (conn_test_result_t *)malloc(sizeof(conn_test_result_t));
+  if (!result) return NULL;
+
+  // 使用当前 UI 中的配置进行登录测试
+  const char *url = LINEEDIT_TEXT(ui_RestServer);
+  const char *user = LINEEDIT_TEXT(ui_RestUsername);
+  const char *pass = LINEEDIT_TEXT(ui_RestPassword);
+
+  if (strlen(url) == 0 || strlen(user) == 0 || strlen(pass) == 0) {
+    snprintf(result->message, sizeof(result->message), "配置不完整，跳过测试");
+    result->success = false;
+  } else if (tb_rest_init(url, user, pass)) {
+    if (tb_rest_login()) {
+      snprintf(result->message, sizeof(result->message), "登录成功");
+
+      // 启动数据获取
+      int interval = atoi(LINEEDIT_TEXT(ui_RestFetchInterval));
+      if (interval < 10) interval = 10;
+      if (tb_rest_start_thread(interval)) {
+        safe_add_log("REST API 数据获取已启动\n");
+      }
+      result->success = true;
+    } else {
+      snprintf(result->message, sizeof(result->message), "登录失败，请检查地址和凭据");
+      result->success = false;
+    }
+  } else {
+    snprintf(result->message, sizeof(result->message), "初始化失败");
+    result->success = false;
   }
 
-  // 保存 API Key
-  const char *api_key = LINEEDIT_TEXT(ui_ApiKey);
-  config_write_string(config, "agent_api_key", api_key);
+  lv_timer_create(rest_test_update_ui, 0, result);
+  return NULL;
+}
 
-  // 保存供应商
+static void test_rest_connection_async(void) {
+  cfg_msg_append("  正在测试REST API连接...\n");
+  pthread_t tid;
+  if (pthread_create(&tid, NULL, rest_test_thread_func, NULL) == 0) {
+    pthread_detach(tid);
+  } else {
+    cfg_msg_append("  REST API: 无法创建测试线程\n");
+  }
+}
+
+static void agent_test_update_ui(lv_timer_t *timer) {
+  conn_test_result_t *r = (conn_test_result_t *)timer->user_data;
+  if (r) {
+    cfg_msg_append("  Agent: %s\n", r->message);
+    free(r);
+  }
+  lv_timer_del(timer);
+}
+
+static void *agent_test_thread_func(void *arg) {
+  (void)arg;
+  conn_test_result_t *result = (conn_test_result_t *)malloc(sizeof(conn_test_result_t));
+  if (!result) return NULL;
+
+  // 获取当前供应商的 API 主机名进行 ping 测试
   char supplier_buf[32] = {0};
   lv_dropdown_get_selected_str(ui_SupplierDropdown, supplier_buf, sizeof(supplier_buf));
-  config_write_string(config, "agent_supplier", supplier_buf);
 
-  // 根据供应商确定默认模型并保存
-  const char *model = ai_agent_get_model_for_supplier(supplier_buf);
-  config_write_string(config, "agent_model", model);
-
-  if (config_save(config)) {
-    safe_add_log("AI配置已保存: %s / %s\n", supplier_buf, model);
-    // 重新加载 AI Agent 配置
-    ai_agent_load_config(config);
-    // 确认 UI 已同步
-    load_agent_config_to_ui();
-
-    // 显示测试状态
-    lv_label_set_text(ui_AgentMsgLabel, "测试中...");
-    if (font) lv_obj_set_style_text_font(ui_AgentMsgLabel, font, 0);
-
-    // 后台 ping 供应商主机
-    const ai_supplier_mapping_t *sup = ai_agent_find_supplier(supplier_buf);
-    if (sup && sup->base_url) {
-      // 从 URL 中提取主机名（https://host/path → host）
-      const char *start = strstr(sup->base_url, "://");
-      start = start ? start + 3 : sup->base_url;
-      char host[128] = {0};
-      int i = 0;
-      while (start[i] && start[i] != '/' && start[i] != ':' && i < 127) {
-        host[i] = start[i];
-        i++;
-      }
-      host[i] = '\0';
-
-      char *host_copy = strdup(host);
-      if (host_copy) {
-        pthread_t tid;
-        if (pthread_create(&tid, NULL, agent_test_thread_func, host_copy) == 0)
-          pthread_detach(tid);
-        else
-          free(host_copy);
-      }
-    } else {
-      lv_label_set_text(ui_AgentMsgLabel, "未知供应商");
-      if (font) lv_obj_set_style_text_font(ui_AgentMsgLabel, font, 0);
-      if (g_agent_msg_timer) lv_timer_del(g_agent_msg_timer);
-      g_agent_msg_timer = lv_timer_create(clear_agent_msg_cb, 3000, NULL);
-      lv_timer_set_repeat_count(g_agent_msg_timer, 1);
-    }
-
-    // 自动连接 AI 生成初始操作选项
-    ai_agent_start_initial();
+  const ai_supplier_mapping_t *sup = ai_agent_find_supplier(supplier_buf);
+  if (!sup || !sup->base_url) {
+    snprintf(result->message, sizeof(result->message), "未知供应商，跳过测试");
+    result->success = false;
   } else {
-    lv_label_set_text(ui_AgentMsgLabel, "保存失败");
-    if (font) lv_obj_set_style_text_font(ui_AgentMsgLabel, font, 0);
-    if (g_agent_msg_timer) lv_timer_del(g_agent_msg_timer);
-    g_agent_msg_timer = lv_timer_create(clear_agent_msg_cb, 3000, NULL);
-    lv_timer_set_repeat_count(g_agent_msg_timer, 1);
-    safe_add_log("AI配置保存失败\n");
-  }
-}
-
-/*********************************** Ping相关函数 ***********************************/
-static void wait_for_ping_thread(void) {
-  if (g_ping_thread != 0) {
-    pthread_cancel(g_ping_thread);
-
-    struct timespec timeout;
-    clock_gettime(CLOCK_REALTIME, &timeout);
-    timeout.tv_sec += 1;
-
-    pthread_timedjoin_np(g_ping_thread, NULL, &timeout);
-
-    g_ping_thread = 0;
-    g_ping_running = false;
-  }
-}
-
-static int str_contains(const char *str, const char *substr) {
-  if (!str || !substr)
-    return 0;
-
-  char str_lower[1024];
-  char substr_lower[256];
-
-  strncpy(str_lower, str, sizeof(str_lower) - 1);
-  str_lower[sizeof(str_lower) - 1] = '\0';
-
-  strncpy(substr_lower, substr, sizeof(substr_lower) - 1);
-  substr_lower[sizeof(substr_lower) - 1] = '\0';
-
-  for (int i = 0; str_lower[i]; i++) {
-    str_lower[i] = tolower(str_lower[i]);
-  }
-
-  for (int i = 0; substr_lower[i]; i++) {
-    substr_lower[i] = tolower(substr_lower[i]);
-  }
-
-  return strstr(str_lower, substr_lower) != NULL;
-}
-
-static char *extract_time_from_ping(const char *ping_output) {
-  static char time_str[32] = {0};
-  time_str[0] = '\0';
-
-  if (!ping_output)
-    return time_str;
-
-  const char *time_marker = strstr(ping_output, "time=");
-  if (!time_marker)
-    time_marker = strstr(ping_output, "time =");
-  if (!time_marker)
-    time_marker = strstr(ping_output, "Time=");
-  if (!time_marker)
-    time_marker = strstr(ping_output, "Time =");
-
-  if (time_marker) {
-    time_marker += 5;
+    // 从 URL 中提取主机名
+    const char *start = strstr(sup->base_url, "://");
+    start = start ? start + 3 : sup->base_url;
+    char host[128] = {0};
     int i = 0;
-    while (*time_marker && (*time_marker == ' ' || *time_marker == '=')) {
-      time_marker++;
+    while (start[i] && start[i] != '/' && start[i] != ':' && i < 127) {
+      host[i] = start[i];
+      i++;
     }
+    host[i] = '\0';
 
-    while (*time_marker && *time_marker != ' ' && *time_marker != '\n' && *time_marker != '\r' && i < 30) {
-      if (*time_marker == 'm' && *(time_marker + 1) == 's') {
-        time_str[i++] = 'm';
-        time_str[i++] = 's';
-        break;
+    char cmd[256];
+    snprintf(cmd, sizeof(cmd), "ping -c 1 -W 2 %s 2>&1", host);
+    FILE *fp = popen(cmd, "r");
+    bool ok = false;
+
+    if (fp) {
+      char buf[512];
+      char output[1024] = {0};
+      while (fgets(buf, sizeof(buf), fp)) {
+        strncat(output, buf, sizeof(output) - strlen(output) - 1);
       }
-      time_str[i++] = *time_marker;
-      time_marker++;
+      pclose(fp);
+      if (strstr(output, "bytes from") || strstr(output, "ttl=") || strstr(output, "time="))
+        ok = true;
     }
-    time_str[i] = '\0';
+
+    result->success = ok;
+    if (ok)
+      snprintf(result->message, sizeof(result->message), "连接 %s 成功", host);
+    else
+      snprintf(result->message, sizeof(result->message), "连接 %s 失败", host);
   }
 
-  return time_str;
-}
-
-typedef struct {
-  bool success;
-  char target[128];
-  char message[64];
-} ping_result_t;
-
-static void *ping_thread_func(void *arg) {
-  g_ping_running = true;
-
-  char target[128];
-  strncpy(target, g_ping_target, sizeof(target) - 1);
-  target[sizeof(target) - 1] = '\0';
-
-  char command[256];
-  snprintf(command, sizeof(command), "ping -c 1 -W 1 %s 2>&1", target);
-
-  FILE *fp = popen(command, "r");
-  bool ping_success = false;
-  char ping_output[1024] = {0};
-
-  if (fp == NULL) {
-    strncpy(ping_output, "Command failed", sizeof(ping_output) - 1);
-  } else {
-    char buffer[512];
-    int total_read = 0;
-
-    time_t start_time = time(NULL);
-    while (time(NULL) - start_time < 2) {
-      if (fgets(buffer, sizeof(buffer), fp) != NULL) {
-        strncat(ping_output, buffer, sizeof(ping_output) - strlen(ping_output) - 1);
-        total_read += strlen(buffer);
-      } else {
-        break;
-      }
-    }
-
-    pclose(fp);
-
-    if (str_contains(ping_output, "bytes from") || str_contains(ping_output, "ttl=") || str_contains(ping_output, "time=") || str_contains(ping_output, "ttl =") || str_contains(ping_output, "time =")) {
-      ping_success = true;
-    } else if (total_read == 0) {
-      strncpy(ping_output, "Timeout (2s)", sizeof(ping_output) - 1);
-    }
-  }
-
-  ping_result_t *result = (ping_result_t *)malloc(sizeof(ping_result_t));
-  if (result == NULL) {
-    g_ping_running = false;
-    g_ping_thread = 0;
-    return NULL;
-  }
-
-  result->success = ping_success;
-  strncpy(result->target, target, sizeof(result->target) - 1);
-  result->target[sizeof(result->target) - 1] = '\0';
-
-  if (ping_success) {
-    char *time_str = extract_time_from_ping(ping_output);
-    if (time_str && time_str[0] != '\0') {
-      snprintf(result->message, sizeof(result->message), "OK: %s", time_str);
-    } else {
-      snprintf(result->message, sizeof(result->message), "Success");
-    }
-  } else {
-    if (str_contains(ping_output, "unknown host") || str_contains(ping_output, "name or service not known") || str_contains(ping_output, "cannot resolve")) {
-      snprintf(result->message, sizeof(result->message), "Unknown host");
-    } else if (str_contains(ping_output, "network is unreachable") || str_contains(ping_output, "is unreachable")) {
-      snprintf(result->message, sizeof(result->message), "Unreachable");
-    } else if (str_contains(ping_output, "100% packet loss") || str_contains(ping_output, "0 received")) {
-      snprintf(result->message, sizeof(result->message), "100% loss");
-    } else if (str_contains(ping_output, "destination host unreachable") || str_contains(ping_output, "host unreachable")) {
-      snprintf(result->message, sizeof(result->message), "Host down");
-    } else if (str_contains(ping_output, "request timed out") || str_contains(ping_output, "no answer")) {
-      snprintf(result->message, sizeof(result->message), "Timeout");
-    } else if (strstr(ping_output, "Timeout (2s)")) {
-      snprintf(result->message, sizeof(result->message), "Timeout (2s)");
-    } else {
-      snprintf(result->message, sizeof(result->message), "Failed");
-    }
-  }
-
-  lv_timer_create(update_ui_after_ping, 0, result);
-
-  g_ping_running = false;
-  g_ping_thread = 0;
-
+  lv_timer_create(agent_test_update_ui, 0, result);
   return NULL;
 }
 
-static void update_ui_after_ping(lv_timer_t *timer) {
-  ping_result_t *result = (ping_result_t *)timer->user_data;
-
-  if (result == NULL) {
-    lv_timer_del(timer);
-    return;
-  }
-
-  lv_label_set_text(ui_PingMsgLabel, result->message);
-
-  if (result->success) {
-    lv_obj_set_style_bg_color(ui_NetTestPingBtn, lv_color_hex(0x00FF00), LV_PART_MAIN);
+static void test_agent_connection_async(void) {
+  cfg_msg_append("  正在测试Agent连接...\n");
+  pthread_t tid;
+  if (pthread_create(&tid, NULL, agent_test_thread_func, NULL) == 0) {
+    pthread_detach(tid);
   } else {
-    lv_obj_set_style_bg_color(ui_NetTestPingBtn, lv_color_hex(0xFF0000), LV_PART_MAIN);
+    cfg_msg_append("  Agent: 无法创建测试线程\n");
   }
-
-  lv_timer_create(reset_ping_button_color, 3000, NULL);
-
-  free(result);
-  lv_timer_del(timer);
 }
 
-static void reset_ping_button_color(lv_timer_t *timer) {
-  lv_obj_set_style_bg_color(ui_NetTestPingBtn, lv_color_hex(0x0000FF), LV_PART_MAIN);
-  lv_timer_del(timer);
-}
+/*********************************** 统一保存配置按钮 ***********************************/
 
-void OnPingBtnClick(lv_event_t *e) {
-  wait_for_ping_thread();
+void OnSaveCfgBtnClick(lv_event_t *e) {
+  (void)e;
 
-  const char *target = lv_textarea_get_text(ui_NetTestUrlTextArea);
-
-  if (target == NULL || strlen(target) == 0) {
-    lv_label_set_text(ui_PingMsgLabel, "Enter target first");
+  if (!config) {
+    cfg_msg_append("错误: 配置管理器未初始化\n");
     return;
   }
 
-  strncpy(g_ping_target, target, sizeof(g_ping_target) - 1);
-  g_ping_target[sizeof(g_ping_target) - 1] = '\0';
+  cfg_msg_clear();
+  cfg_msg_append("=== 检测配置变更 ===\n");
 
-  lv_obj_set_style_bg_color(ui_NetTestPingBtn, lv_color_hex(0x808080), LV_PART_MAIN);
-  lv_label_set_text(ui_PingMsgLabel, "Pinging...");
+  uint32_t changes = detect_config_changes();
 
-  int result = pthread_create(&g_ping_thread, NULL, ping_thread_func, NULL);
-  if (result != 0) {
-    lv_obj_set_style_bg_color(ui_NetTestPingBtn, lv_color_hex(0x0000FF), LV_PART_MAIN);
-    lv_label_set_text(ui_PingMsgLabel, "Thread create failed");
+  if (changes == 0) {
+    cfg_msg_append("没有检测到配置变更\n");
     return;
   }
 
-  pthread_detach(g_ping_thread);
+  cfg_msg_append("\n--- 开始保存 ---\n");
+
+  // 1. MQTT 配置
+  if (changes & CFG_CHANGED_MQTT) {
+    cfg_msg_append("\n[MQTT] 配置已变更:\n");
+    save_mqtt_config();
+    test_mqtt_connection_async();
+  }
+
+  // 2. REST API 配置
+  if (changes & CFG_CHANGED_REST) {
+    cfg_msg_append("\n[REST API] 配置已变更:\n");
+    save_rest_config();
+    test_rest_connection_async();
+  }
+
+  // 3. Agent 配置
+  if (changes & CFG_CHANGED_AGENT) {
+    cfg_msg_append("\n[Agent] 配置已变更:\n");
+    save_agent_config();
+    test_agent_connection_async();
+    ai_agent_start_initial();
+  }
+
+  // 4. 功能开关
+  if (changes & CFG_CHANGED_FEAT) {
+    cfg_msg_append("\n[功能开关] 变更:\n");
+    save_feature_toggles();
+  }
+
+  cfg_msg_append("\n--- 保存完成 ---\n");
 }
 
 /*********************************** 调试相关事件 ***********************************/
@@ -1111,8 +1366,6 @@ void OnFetchSensorDataBtnClick(lv_event_t *e) {
   }
   pthread_detach(tid);
 }
-
-void PingTargetChange(lv_event_t *e) {}
 
 void calendar_event_handler(lv_event_t *e) {
   lv_event_code_t code = lv_event_get_code(e);

@@ -313,6 +313,11 @@ static void ex_custom_style() {
     lv_obj_add_event_cb(ui_AlbumPage, on_album_page_load, LV_EVENT_SCREEN_LOADED, NULL);
     lv_obj_add_event_cb(ui_AlbumPage, on_album_page_unload, LV_EVENT_SCREEN_UNLOADED, NULL);
   }
+
+  // === 设置页面 CfgMsgTextArea 日志区域字体 ===
+  if (ui_CfgMsgTextArea) {
+    lv_obj_set_style_text_font(ui_CfgMsgTextArea, font, 0);
+  }
 }
 
 /*********************************** MQTT连接管理 ***********************************/
@@ -542,35 +547,42 @@ int main(void) {
   // 初始化 HTTPS 支持 (mbedTLS) — 必须在 REST API 之前
   http_client_global_init();
 
-  // 初始化REST API（不立即获取数据）
+  // 初始化REST API（检查功能开关）
   printf("初始化REST API...\n");
-  char server_url[256];
-  char username[128];
-  char password[128];
+  bool feat_rest_enabled = true;
+  config_read_bool(config, "feat_rest", &feat_rest_enabled);
 
-  // 从配置读取REST API参数（默认指向 ThingsBoard Cloud）
-  if (!config_read_string(config, "rest_server_url", server_url, sizeof(server_url)))
-    strcpy(server_url, "https://thingsboard.cloud");
-  if (!config_read_string(config, "rest_username", username, sizeof(username)))
-    strcpy(username, "");
-  if (!config_read_string(config, "rest_password", password, sizeof(password)))
-    strcpy(password, "");
-  printf("REST: %s %s\n", server_url, username);
-  if (tb_rest_init(server_url, username, password)) {
-    add_log("REST API初始化成功\n");
+  if (feat_rest_enabled) {
+    char server_url[256];
+    char username[128];
+    char password[128];
 
-    // 从配置读取获取间隔
-    int fetch_interval = 300; // 默认 300 秒
-    config_read_int(config, "data_fetch_interval", &fetch_interval);
+    // 从配置读取REST API参数（默认指向 ThingsBoard Cloud）
+    if (!config_read_string(config, "rest_server_url", server_url, sizeof(server_url)))
+      strcpy(server_url, "https://thingsboard.cloud");
+    if (!config_read_string(config, "rest_username", username, sizeof(username)))
+      strcpy(username, "");
+    if (!config_read_string(config, "rest_password", password, sizeof(password)))
+      strcpy(password, "");
+    printf("REST: %s %s\n", server_url, username);
+    if (tb_rest_init(server_url, username, password)) {
+      add_log("REST API初始化成功\n");
 
-    // 启动REST API线程（在后台获取数据）
-    if (tb_rest_start_thread(fetch_interval)) {
-      add_log("REST API线程启动，数据获取间隔: %d秒\n", fetch_interval);
+      // 从配置读取获取间隔
+      int fetch_interval = 300; // 默认 300 秒
+      config_read_int(config, "data_fetch_interval", &fetch_interval);
+
+      // 启动REST API线程（在后台获取数据）
+      if (tb_rest_start_thread(fetch_interval)) {
+        add_log("REST API线程启动，数据获取间隔: %d秒\n", fetch_interval);
+      } else {
+        add_log("REST API线程启动失败\n");
+      }
     } else {
-      add_log("REST API线程启动失败\n");
+      add_log("REST API初始化失败\n");
     }
   } else {
-    add_log("REST API初始化失败\n");
+    add_log("REST API: 功能开关已关闭，跳过初始化\n");
   }
 
   // 初始化MQTT
@@ -619,11 +631,17 @@ int main(void) {
     add_log("视频播放器初始化失败\n");
   }
 
-  // 初始化蓝牙遥控器（在视频播放器之后，因为需要调用视频 API）
-  if (ble_controller_init()) {
-    add_log("蓝牙遥控器初始化成功\n");
+  // 初始化蓝牙遥控器（检查功能开关，在视频播放器之后）
+  bool feat_bt_enabled = true;
+  config_read_bool(config, "feat_bt", &feat_bt_enabled);
+  if (feat_bt_enabled) {
+    if (ble_controller_init()) {
+      add_log("蓝牙遥控器初始化成功\n");
+    } else {
+      add_log("蓝牙遥控器初始化失败（蓝牙模块可能未连接）\n");
+    }
   } else {
-    add_log("蓝牙遥控器初始化失败（蓝牙模块可能未连接）\n");
+    add_log("蓝牙遥控器: 功能开关已关闭，跳过初始化\n");
   }
 
   printf("进入主循环...\n");

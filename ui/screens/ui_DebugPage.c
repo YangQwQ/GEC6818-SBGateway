@@ -97,7 +97,7 @@ void ui_DebugPage_screen_init(void)
     lv_obj_set_style_pad_bottom(ui_DebugContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_DebugDataPanel = lv_obj_create(ui_DebugContainer);
-    lv_obj_set_width(ui_DebugDataPanel, lv_pct(90));
+    lv_obj_set_width(ui_DebugDataPanel, lv_pct(97));
     lv_obj_set_height(ui_DebugDataPanel, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_x(ui_DebugDataPanel, 0);
     lv_obj_set_y(ui_DebugDataPanel, -50);

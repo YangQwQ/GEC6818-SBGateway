@@ -182,48 +182,52 @@ void ui_event_SettingBackBtn(lv_event_t * e);
 lv_obj_t * ui_SettingBackBtn;
 lv_obj_t * ui_SettingBackLabel;
 lv_obj_t * ui_SettingContainer;
-lv_obj_t * ui_MqttCfgPanel;
-lv_obj_t * ui_MqttCfgLabel;
-void ui_event_CfgSwBtn(lv_event_t * e);
-lv_obj_t * ui_CfgSwBtn;
-lv_obj_t * ui_CfgSwBtnLabel;
-lv_obj_t * ui_MqttCfgContainer;
+lv_obj_t * ui_CfgTabView;
+lv_obj_t * ui_MqttCfgTab;
 lv_obj_t * ui_MqttServer;
 lv_obj_t * ui_MqttPort;
 lv_obj_t * ui_MqttGatewayID;
 lv_obj_t * ui_MqttGatewayToken;
 lv_obj_t * ui_MqttGatewayTopic;
-lv_obj_t * ui_RestCfgContainer;
+lv_obj_t * ui_RestCfgTab;
 lv_obj_t * ui_RestServer;
 lv_obj_t * ui_RestUsername;
 lv_obj_t * ui_RestPassword;
 lv_obj_t * ui_RestFetchInterval;
-lv_obj_t * ui_MqttCfgBtns;
-void ui_event_MqttConnectBtn(lv_event_t * e);
-lv_obj_t * ui_MqttConnectBtn;
-lv_obj_t * ui_MqttConnectBtnLabel;
-void ui_event_MqttCfgSaveBtn(lv_event_t * e);
-lv_obj_t * ui_MqttCfgSaveBtn;
-lv_obj_t * ui_MqttCfgSaveLabel;
-lv_obj_t * ui_AgentCfgPanel;
-lv_obj_t * ui_AgentCfgLabel;
+lv_obj_t * ui_AgentCfgTab;
 lv_obj_t * ui_SupplierCfg;
 lv_obj_t * ui_SupplierLabel;
 lv_obj_t * ui_SupplierDropdown;
 lv_obj_t * ui_ApiKey;
-lv_obj_t * ui_AgentCfgSaveContainer;
-lv_obj_t * ui_AgentMsgLabel;
-void ui_event_AgentCfgSaveBtn(lv_event_t * e);
-lv_obj_t * ui_AgentCfgSaveBtn;
-lv_obj_t * ui_AgentCfgSaveBtnLabel;
-lv_obj_t * ui_NetTestLabel;
-lv_obj_t * ui_NetTestContainer;
-void ui_event_NetTestUrlTextArea(lv_event_t * e);
-lv_obj_t * ui_NetTestUrlTextArea;
-void ui_event_NetTestPingBtn(lv_event_t * e);
-lv_obj_t * ui_NetTestPingBtn;
-lv_obj_t * ui_NetTestPingBtnLabel;
-lv_obj_t * ui_PingMsgLabel;
+lv_obj_t * ui_FeatCfgTab;
+lv_obj_t * ui_FeatDataFetchLabel;
+lv_obj_t * ui_FeatDataFetchL1;
+lv_obj_t * ui_FeatFetchUartPanel;
+lv_obj_t * ui_FeatUartLabel;
+lv_obj_t * ui_FetchUartSwitch;
+lv_obj_t * ui_FeatFetchBTPanel;
+lv_obj_t * ui_FeatBTLabel;
+lv_obj_t * ui_FetchBTSwitch;
+lv_obj_t * ui_FeatDataFetchL2;
+lv_obj_t * ui_FeatFetchRestPanel;
+lv_obj_t * ui_FeatRestLabel;
+lv_obj_t * ui_FetchRestSwitch;
+lv_obj_t * ui_FeatDataFetchLabel1;
+lv_obj_t * ui_FeatDataFetchL3;
+lv_obj_t * ui_FeatRPCPanel;
+lv_obj_t * ui_FeatRPCLabel;
+lv_obj_t * ui_FetchRPCSwitch;
+lv_obj_t * ui_FeatUploadPanel;
+lv_obj_t * ui_FeatUploadLabel;
+lv_obj_t * ui_FetchUploadSwitch;
+lv_obj_t * ui_FeatDataFetchL4;
+lv_obj_t * ui_FeatAgentPanel;
+lv_obj_t * ui_FeatAgentLabel;
+lv_obj_t * ui_FetchAgentSwitch;
+lv_obj_t * ui_CfgMsgTextArea;
+void ui_event_CfgSaveBtn(lv_event_t * e);
+lv_obj_t * ui_CfgSaveBtn;
+lv_obj_t * ui_CfgSaveLabel;
 lv_obj_t * ui_StaffContainer;
 lv_obj_t * ui_StaffLabel;
 lv_obj_t * ui_SettingKeyboard;
@@ -604,59 +608,12 @@ void ui_event_SettingBackBtn(lv_event_t * e)
         _ui_screen_change(&ui_MainPage, LV_SCR_LOAD_ANIM_MOVE_RIGHT, 250, 0, &ui_MainPage_screen_init);
     }
 }
-void ui_event_CfgSwBtn(lv_event_t * e)
+void ui_event_CfgSaveBtn(lv_event_t * e)
 {
     lv_event_code_t event_code = lv_event_get_code(e);
     lv_obj_t * target = lv_event_get_target(e);
     if(event_code == LV_EVENT_CLICKED) {
-        _ui_flag_modify(ui_MqttCfgContainer, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_TOGGLE);
-        _ui_flag_modify(ui_RestCfgContainer, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_TOGGLE);
-        OnCfgSwBtnClick(e);
-    }
-}
-void ui_event_MqttConnectBtn(lv_event_t * e)
-{
-    lv_event_code_t event_code = lv_event_get_code(e);
-    lv_obj_t * target = lv_event_get_target(e);
-    if(event_code == LV_EVENT_CLICKED) {
-        OnConnectMqttBtnClick(e);
-    }
-}
-void ui_event_MqttCfgSaveBtn(lv_event_t * e)
-{
-    lv_event_code_t event_code = lv_event_get_code(e);
-    lv_obj_t * target = lv_event_get_target(e);
-    if(event_code == LV_EVENT_CLICKED) {
-        OnSaveMqttConfigBtnClick(e);
-    }
-}
-void ui_event_AgentCfgSaveBtn(lv_event_t * e)
-{
-    lv_event_code_t event_code = lv_event_get_code(e);
-    lv_obj_t * target = lv_event_get_target(e);
-    if(event_code == LV_EVENT_CLICKED) {
-        OnAgentCfgSaveBtnClick(e);
-    }
-}
-void ui_event_NetTestUrlTextArea(lv_event_t * e)
-{
-    lv_event_code_t event_code = lv_event_get_code(e);
-    lv_obj_t * target = lv_event_get_target(e);
-    if(event_code == LV_EVENT_FOCUSED) {
-        _ui_flag_modify(ui_SettingKeyboard, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
-        _ui_keyboard_set_target(ui_SettingKeyboard,  ui_NetTestUrlTextArea);
-    }
-    if(event_code == LV_EVENT_DEFOCUSED) {
-        _ui_flag_modify(ui_SettingKeyboard, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
-        PingTargetChange(e);
-    }
-}
-void ui_event_NetTestPingBtn(lv_event_t * e)
-{
-    lv_event_code_t event_code = lv_event_get_code(e);
-    lv_obj_t * target = lv_event_get_target(e);
-    if(event_code == LV_EVENT_CLICKED) {
-        OnPingBtnClick(e);
+        OnSaveCfgBtnClick(e);
     }
 }
 void ui_event_DebugBackBtn(lv_event_t * e)
