@@ -149,8 +149,8 @@ void ui_DetailPage_screen_init(void)
     lv_chart_set_point_count(ui_TempDetailChart, 25);
     lv_chart_set_range(ui_TempDetailChart, LV_CHART_AXIS_PRIMARY_Y, 0, 50);
     lv_chart_set_range(ui_TempDetailChart, LV_CHART_AXIS_SECONDARY_Y, 0, 0);
-    lv_obj_set_style_bg_color(ui_TempDetailChart, lv_color_hex(0x414141), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_TempDetailChart, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_TempDetailChart, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_TempDetailChart, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_line_color(ui_TempDetailChart, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_line_opa(ui_TempDetailChart, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
 
@@ -240,8 +240,8 @@ void ui_DetailPage_screen_init(void)
     lv_chart_set_type(ui_HumiDetailChart, LV_CHART_TYPE_LINE);
     lv_chart_set_point_count(ui_HumiDetailChart, 25);
     lv_chart_set_range(ui_HumiDetailChart, LV_CHART_AXIS_PRIMARY_Y, 20, 90);
-    lv_obj_set_style_bg_color(ui_HumiDetailChart, lv_color_hex(0x414141), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_HumiDetailChart, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_HumiDetailChart, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_HumiDetailChart, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_line_color(ui_HumiDetailChart, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_line_opa(ui_HumiDetailChart, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
 
@@ -330,8 +330,8 @@ void ui_DetailPage_screen_init(void)
     lv_chart_set_type(ui_LightDetailChart, LV_CHART_TYPE_LINE);
     lv_chart_set_point_count(ui_LightDetailChart, 25);
     lv_chart_set_range(ui_LightDetailChart, LV_CHART_AXIS_SECONDARY_Y, 0, 0);
-    lv_obj_set_style_bg_color(ui_LightDetailChart, lv_color_hex(0x414141), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_LightDetailChart, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_LightDetailChart, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_LightDetailChart, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_line_color(ui_LightDetailChart, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_line_opa(ui_LightDetailChart, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
 
@@ -417,8 +417,8 @@ void ui_DetailPage_screen_init(void)
     lv_chart_set_type(ui_DissolvedOxygenDetailChart, LV_CHART_TYPE_LINE);
     lv_chart_set_point_count(ui_DissolvedOxygenDetailChart, 25);
     lv_chart_set_range(ui_DissolvedOxygenDetailChart, LV_CHART_AXIS_PRIMARY_Y, 0, 50);
-    lv_obj_set_style_bg_color(ui_DissolvedOxygenDetailChart, lv_color_hex(0x414141), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_DissolvedOxygenDetailChart, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_DissolvedOxygenDetailChart, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_DissolvedOxygenDetailChart, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_line_color(ui_DissolvedOxygenDetailChart, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_line_opa(ui_DissolvedOxygenDetailChart, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
 
@@ -517,8 +517,8 @@ void ui_DetailPage_screen_init(void)
     lv_chart_set_type(ui_PHDetailChart, LV_CHART_TYPE_LINE);
     lv_chart_set_point_count(ui_PHDetailChart, 25);
     lv_chart_set_range(ui_PHDetailChart, LV_CHART_AXIS_PRIMARY_Y, 0, 14);
-    lv_obj_set_style_bg_color(ui_PHDetailChart, lv_color_hex(0x414141), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_PHDetailChart, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_PHDetailChart, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_PHDetailChart, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_line_color(ui_PHDetailChart, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_line_opa(ui_PHDetailChart, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
 
@@ -607,8 +607,8 @@ void ui_DetailPage_screen_init(void)
     lv_chart_set_type(ui_TurbidityDetailChart, LV_CHART_TYPE_LINE);
     lv_chart_set_point_count(ui_TurbidityDetailChart, 25);
     lv_chart_set_range(ui_TurbidityDetailChart, LV_CHART_AXIS_PRIMARY_Y, 0, 1000);
-    lv_obj_set_style_bg_color(ui_TurbidityDetailChart, lv_color_hex(0x414141), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_TurbidityDetailChart, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_TurbidityDetailChart, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_TurbidityDetailChart, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_line_color(ui_TurbidityDetailChart, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_line_opa(ui_TurbidityDetailChart, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
 

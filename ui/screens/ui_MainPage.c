@@ -225,10 +225,8 @@ void ui_MainPage_screen_init(void)
     lv_obj_set_flex_flow(ui_SensorPanel, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(ui_SensorPanel, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
     lv_obj_remove_flag(ui_SensorPanel, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    ui_object_set_themeable_style_property(ui_SensorPanel, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
-                                           _ui_theme_color_LightBlack);
-    ui_object_set_themeable_style_property(ui_SensorPanel, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
-                                           _ui_theme_alpha_LightBlack);
+    lv_obj_set_style_bg_color(ui_SensorPanel, lv_color_hex(0x16426C), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_SensorPanel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_TempHumiLabel = lv_label_create(ui_SensorPanel);
     lv_obj_set_height(ui_TempHumiLabel, 30);
@@ -266,10 +264,8 @@ void ui_MainPage_screen_init(void)
     lv_obj_set_flex_flow(ui_SensorPanel1, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(ui_SensorPanel1, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
     lv_obj_remove_flag(ui_SensorPanel1, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    ui_object_set_themeable_style_property(ui_SensorPanel1, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
-                                           _ui_theme_color_LightBlack);
-    ui_object_set_themeable_style_property(ui_SensorPanel1, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
-                                           _ui_theme_alpha_LightBlack);
+    lv_obj_set_style_bg_color(ui_SensorPanel1, lv_color_hex(0x16426C), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_SensorPanel1, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_LightLabel = lv_label_create(ui_SensorPanel1);
     lv_obj_set_height(ui_LightLabel, 30);
@@ -298,10 +294,8 @@ void ui_MainPage_screen_init(void)
     lv_obj_set_flex_flow(ui_SensorPanel2, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(ui_SensorPanel2, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
     lv_obj_remove_flag(ui_SensorPanel2, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    ui_object_set_themeable_style_property(ui_SensorPanel2, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
-                                           _ui_theme_color_LightBlack);
-    ui_object_set_themeable_style_property(ui_SensorPanel2, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
-                                           _ui_theme_alpha_LightBlack);
+    lv_obj_set_style_bg_color(ui_SensorPanel2, lv_color_hex(0x16426C), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_SensorPanel2, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_DissolvedOxygenLabel = lv_label_create(ui_SensorPanel2);
     lv_obj_set_height(ui_DissolvedOxygenLabel, 30);
@@ -330,10 +324,8 @@ void ui_MainPage_screen_init(void)
     lv_obj_set_flex_flow(ui_SensorPanel3, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(ui_SensorPanel3, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
     lv_obj_remove_flag(ui_SensorPanel3, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    ui_object_set_themeable_style_property(ui_SensorPanel3, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
-                                           _ui_theme_color_LightBlack);
-    ui_object_set_themeable_style_property(ui_SensorPanel3, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
-                                           _ui_theme_alpha_LightBlack);
+    lv_obj_set_style_bg_color(ui_SensorPanel3, lv_color_hex(0x16426C), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_SensorPanel3, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_PHLabel = lv_label_create(ui_SensorPanel3);
     lv_obj_set_height(ui_PHLabel, 30);
@@ -362,10 +354,8 @@ void ui_MainPage_screen_init(void)
     lv_obj_set_flex_flow(ui_SensorPanel4, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(ui_SensorPanel4, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
     lv_obj_remove_flag(ui_SensorPanel4, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    ui_object_set_themeable_style_property(ui_SensorPanel4, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
-                                           _ui_theme_color_LightBlack);
-    ui_object_set_themeable_style_property(ui_SensorPanel4, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
-                                           _ui_theme_alpha_LightBlack);
+    lv_obj_set_style_bg_color(ui_SensorPanel4, lv_color_hex(0x16426C), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_SensorPanel4, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_TurbidityLabel = lv_label_create(ui_SensorPanel4);
     lv_obj_set_height(ui_TurbidityLabel, 30);
@@ -452,8 +442,8 @@ void ui_MainPage_screen_init(void)
     lv_chart_set_type(ui_TempTodayChart, LV_CHART_TYPE_LINE);
     lv_chart_set_point_count(ui_TempTodayChart, 25);
     lv_chart_set_range(ui_TempTodayChart, LV_CHART_AXIS_PRIMARY_Y, 0, 50);
-    lv_obj_set_style_bg_color(ui_TempTodayChart, lv_color_hex(0x414141), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_TempTodayChart, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_TempTodayChart, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_TempTodayChart, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_line_color(ui_TempTodayChart, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_line_opa(ui_TempTodayChart, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
 
@@ -585,8 +575,8 @@ void ui_MainPage_screen_init(void)
     lv_chart_set_type(ui_HumiTodayChart, LV_CHART_TYPE_LINE);
     lv_chart_set_point_count(ui_HumiTodayChart, 25);
     lv_chart_set_range(ui_HumiTodayChart, LV_CHART_AXIS_PRIMARY_Y, 20, 90);
-    lv_obj_set_style_bg_color(ui_HumiTodayChart, lv_color_hex(0x414141), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_HumiTodayChart, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_HumiTodayChart, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_HumiTodayChart, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_line_color(ui_HumiTodayChart, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_line_opa(ui_HumiTodayChart, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
 
@@ -717,8 +707,8 @@ void ui_MainPage_screen_init(void)
     //lv_obj_remove_flag( ui_LightTodayChart, LV_OBJ_FLAG_SCROLLABLE );    //no chart-zoom in LVGL9 - Shouldn't it be forced to False?
     lv_chart_set_type(ui_LightTodayChart, LV_CHART_TYPE_LINE);
     lv_chart_set_point_count(ui_LightTodayChart, 25);
-    lv_obj_set_style_bg_color(ui_LightTodayChart, lv_color_hex(0x414141), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_LightTodayChart, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_LightTodayChart, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_LightTodayChart, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_line_color(ui_LightTodayChart, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_line_opa(ui_LightTodayChart, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
 
@@ -849,8 +839,8 @@ void ui_MainPage_screen_init(void)
     lv_chart_set_type(ui_DissolvedOxygenTodayChart, LV_CHART_TYPE_LINE);
     lv_chart_set_point_count(ui_DissolvedOxygenTodayChart, 25);
     lv_chart_set_range(ui_DissolvedOxygenTodayChart, LV_CHART_AXIS_PRIMARY_Y, 0, 50);
-    lv_obj_set_style_bg_color(ui_DissolvedOxygenTodayChart, lv_color_hex(0x414141), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_DissolvedOxygenTodayChart, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_DissolvedOxygenTodayChart, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_DissolvedOxygenTodayChart, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_line_color(ui_DissolvedOxygenTodayChart, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_line_opa(ui_DissolvedOxygenTodayChart, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
 
@@ -992,8 +982,8 @@ void ui_MainPage_screen_init(void)
     lv_chart_set_type(ui_PHTodayChart, LV_CHART_TYPE_LINE);
     lv_chart_set_point_count(ui_PHTodayChart, 25);
     lv_chart_set_range(ui_PHTodayChart, LV_CHART_AXIS_PRIMARY_Y, 0, 14);
-    lv_obj_set_style_bg_color(ui_PHTodayChart, lv_color_hex(0x414141), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_PHTodayChart, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_PHTodayChart, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_PHTodayChart, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_line_color(ui_PHTodayChart, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_line_opa(ui_PHTodayChart, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
 
@@ -1125,8 +1115,8 @@ void ui_MainPage_screen_init(void)
     lv_chart_set_type(ui_TurbidityTodayChart, LV_CHART_TYPE_LINE);
     lv_chart_set_point_count(ui_TurbidityTodayChart, 25);
     lv_chart_set_range(ui_TurbidityTodayChart, LV_CHART_AXIS_PRIMARY_Y, 0, 1000);
-    lv_obj_set_style_bg_color(ui_TurbidityTodayChart, lv_color_hex(0x414141), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_TurbidityTodayChart, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_TurbidityTodayChart, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_TurbidityTodayChart, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_line_color(ui_TurbidityTodayChart, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_line_opa(ui_TurbidityTodayChart, 50, LV_PART_MAIN | LV_STATE_DEFAULT);
 
@@ -1243,8 +1233,8 @@ void ui_MainPage_screen_init(void)
     lv_obj_set_align(ui_ChatBubble, LV_ALIGN_CENTER);
     lv_label_set_text(ui_ChatBubble, "请在下方选择合适的操作");
     lv_obj_set_style_radius(ui_ChatBubble, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_color(ui_ChatBubble, lv_color_hex(0xF7F4F4), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_ChatBubble, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_ChatBubble, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_ChatBubble, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_border_color(ui_ChatBubble, lv_color_hex(0x1E2757), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_border_opa(ui_ChatBubble, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_border_width(ui_ChatBubble, 2, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -1305,6 +1295,7 @@ void ui_MainPage_screen_init(void)
     lv_obj_set_width(ui_OptBtnLabel, LV_SIZE_CONTENT);   /// 1
     lv_obj_set_height(ui_OptBtnLabel, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_OptBtnLabel, LV_ALIGN_CENTER);
+    lv_label_set_long_mode(ui_OptBtnLabel, LV_LABEL_LONG_SCROLL_CIRCULAR);
     lv_label_set_text(ui_OptBtnLabel, "Opt1");
 
     ui_AgentCtrlOptBtn1 = lv_button_create(ui_AgentCtrlBtns);
@@ -1359,8 +1350,8 @@ void ui_MainPage_screen_init(void)
     lv_obj_set_flex_flow(ui_SensorCtrlPanel, LV_FLEX_FLOW_COLUMN_WRAP);
     lv_obj_set_flex_align(ui_SensorCtrlPanel, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
     lv_obj_remove_flag(ui_SensorCtrlPanel, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_SensorCtrlPanel, lv_color_hex(0x20384B), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_SensorCtrlPanel, 40, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_SensorCtrlPanel, lv_color_hex(0x16426C), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_SensorCtrlPanel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_left(ui_SensorCtrlPanel, 15, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_right(ui_SensorCtrlPanel, 15, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_top(ui_SensorCtrlPanel, 15, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -1605,8 +1596,8 @@ void ui_MainPage_screen_init(void)
     lv_obj_set_flex_flow(ui_CamCtrlPanel, LV_FLEX_FLOW_ROW_WRAP);
     lv_obj_set_flex_align(ui_CamCtrlPanel, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
     lv_obj_remove_flag(ui_CamCtrlPanel, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_CamCtrlPanel, lv_color_hex(0x20384B), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_CamCtrlPanel, 40, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_CamCtrlPanel, lv_color_hex(0x16426C), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_CamCtrlPanel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_row(ui_CamCtrlPanel, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_column(ui_CamCtrlPanel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
@@ -1729,8 +1720,8 @@ void ui_MainPage_screen_init(void)
     lv_obj_set_flex_flow(ui_MotorCtrlPanel, LV_FLEX_FLOW_COLUMN_WRAP);
     lv_obj_set_flex_align(ui_MotorCtrlPanel, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
     lv_obj_remove_flag(ui_MotorCtrlPanel, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_MotorCtrlPanel, lv_color_hex(0x20384B), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_MotorCtrlPanel, 40, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_MotorCtrlPanel, lv_color_hex(0x16426C), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_MotorCtrlPanel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_left(ui_MotorCtrlPanel, 15, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_right(ui_MotorCtrlPanel, 15, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_pad_top(ui_MotorCtrlPanel, 15, LV_PART_MAIN | LV_STATE_DEFAULT);

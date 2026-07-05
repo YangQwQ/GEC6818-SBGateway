@@ -106,10 +106,8 @@ void ui_AlbumPage_screen_init(void)
     lv_obj_set_flex_flow(ui_AlbumDataPanel, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(ui_AlbumDataPanel, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
     lv_obj_remove_flag(ui_AlbumDataPanel, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    ui_object_set_themeable_style_property(ui_AlbumDataPanel, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_COLOR,
-                                           _ui_theme_color_LightBlack);
-    ui_object_set_themeable_style_property(ui_AlbumDataPanel, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
-                                           _ui_theme_alpha_LightBlack);
+    lv_obj_set_style_bg_color(ui_AlbumDataPanel, lv_color_hex(0x163E66), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_AlbumDataPanel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_shadow_color(ui_AlbumDataPanel, lv_color_hex(0x3A3A3A), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_shadow_opa(ui_AlbumDataPanel, 120, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_shadow_width(ui_AlbumDataPanel, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
