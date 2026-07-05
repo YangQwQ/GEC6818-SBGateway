@@ -57,7 +57,7 @@ typedef enum {
 } ui_update_type_t;
 
 #define AI_MAX_OPTIONS 10
-#define AI_OPTION_TEXT_LEN 16
+#define AI_OPTION_TEXT_LEN 48
 
 // UI更新消息结构
 typedef struct {

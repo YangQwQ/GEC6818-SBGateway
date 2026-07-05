@@ -340,8 +340,9 @@ static http_response_t *https_request(http_method_t method, const url_parts_t *p
         }
     }
 
-    // 构建 HTTP 请求
+    // 构建 HTTP 请求头（body 单独发送，避免 MAX_HEADER_SIZE 截断大请求体）
     const char *method_str = method_to_string(method);
+    size_t body_len = (body && strlen(body) > 0) ? strlen(body) : 0;
     int len = snprintf(request, sizeof(request),
                        "%s %s HTTP/1.1\r\n"
                        "Host: %s\r\n"
@@ -356,22 +357,28 @@ static http_response_t *https_request(http_method_t method, const url_parts_t *p
         }
     }
 
-    if (body && strlen(body) > 0) {
+    if (body_len > 0) {
         len += snprintf(request + len, sizeof(request) - len,
-                        "Content-Length: %zu\r\n", strlen(body));
+                        "Content-Length: %zu\r\n", body_len);
     }
 
     len += snprintf(request + len, sizeof(request) - len, "\r\n");
 
-    if (body && strlen(body) > 0) {
-        len += snprintf(request + len, sizeof(request) - len, "%s", body);
-    }
-
-    // 发送请求
+    // 发送请求头
     while ((ret = mbedtls_ssl_write(&ssl, (unsigned char *)request, len)) <= 0) {
         if (ret != MBEDTLS_ERR_SSL_WANT_READ && ret != MBEDTLS_ERR_SSL_WANT_WRITE) {
-            printf("SSL 发送失败: %d\n", ret);
+            printf("SSL 发送请求头失败: %d\n", ret);
             goto cleanup_ssl;
+        }
+    }
+
+    // 单独发送请求体（不受 MAX_HEADER_SIZE 限制）
+    if (body_len > 0) {
+        while ((ret = mbedtls_ssl_write(&ssl, (unsigned char *)body, body_len)) <= 0) {
+            if (ret != MBEDTLS_ERR_SSL_WANT_READ && ret != MBEDTLS_ERR_SSL_WANT_WRITE) {
+                printf("SSL 发送请求体失败: %d\n", ret);
+                goto cleanup_ssl;
+            }
         }
     }
 
@@ -527,9 +534,10 @@ http_response_t *http_request(http_method_t method, const char *url, const char 
     return NULL;
   }
 
-  // 构建HTTP请求
+  // 构建HTTP请求头（body 单独发送，避免 MAX_HEADER_SIZE 截断大请求体）
   int len = 0;
   const char *method_str = method_to_string(method);
+  size_t body_len = (body && strlen(body) > 0) ? strlen(body) : 0;
 
   len += snprintf(request + len, sizeof(request) - len, "%s %s HTTP/1.1\r\n", method_str, parts.path);
   len += snprintf(request + len, sizeof(request) - len, "Host: %s:%d\r\n", parts.host, parts.port);
@@ -546,25 +554,27 @@ http_response_t *http_request(http_method_t method, const char *url, const char 
   }
 
   // 如果有请求体，添加Content-Length
-  if (body && strlen(body) > 0) {
-    len += snprintf(request + len, sizeof(request) - len, "Content-Length: %zu\r\n", strlen(body));
+  if (body_len > 0) {
+    len += snprintf(request + len, sizeof(request) - len, "Content-Length: %zu\r\n", body_len);
   }
 
   // 结束请求头
   len += snprintf(request + len, sizeof(request) - len, "\r\n");
 
-  // 添加请求体
-  if (body && strlen(body) > 0) {
-    len += snprintf(request + len, sizeof(request) - len, "%s", body);
-  }
-
-  // 调试：打印原始请求
-  
-  // 发送请求
+  // 发送请求头
   if (send(sockfd, request, len, 0) < 0) {
-    printf("发送请求失败: %s\n", strerror(errno));
+    printf("发送请求头失败: %s\n", strerror(errno));
     close(sockfd);
     return NULL;
+  }
+
+  // 单独发送请求体（不受 MAX_HEADER_SIZE 限制）
+  if (body_len > 0) {
+    if (send(sockfd, body, body_len, 0) < 0) {
+      printf("发送请求体失败: %s\n", strerror(errno));
+      close(sockfd);
+      return NULL;
+    }
   }
 
   // 接收响应

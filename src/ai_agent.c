@@ -11,7 +11,7 @@
 
 // ─── 供应商映射 ───
 static const ai_supplier_mapping_t g_suppliers[] = {
-    {"DeepSeek",  "DeepSeek",  "deepseek-chat",
+    {"DeepSeek",  "DeepSeek",  "deepseek-v4-flash",
      "https://api.deepseek.com/v1/chat/completions"},
     {"DouBao",    "DouBao",    "DouBao-lite",
      "https://ark.cn-beijing.volces.com/api/v3/chat/completions"},
@@ -170,8 +170,8 @@ static int build_system_prompt(char *out, size_t out_size) {
         "<<<OPTIONS>>>\n"
         "[{\"text\":\"选项1\",\"type\":\"affirmative\"},{\"text\":\"不了\",\"type\":\"negative\"}]\n"
         "<<<END>>>\n"
-        "每个选项的 text 尽量控制在 5 个中文字以内，type 为 affirmative（肯定/继续）"
-        "或 negative（否定/结束）。选项数量不限。\n"
+        "每个选项的 text 应该简洁明了（不超过 10 个中文字），type 为 affirmative（肯定/继续）"
+        "或 negative（否定/结束）。选项数量不限，不要强行截断文字。\n"
         "必须包含至少一个 affirmative 和一个 negative 选项。\n\n"
         "当前可用的传感器：温度(°C)、湿度(%)、光照(Lux)、溶解氧(mg/L)、PH、浊度(NTU)。\n"
         "可控开关（虚拟）：电机电源、摄像头电源、温度传感器、湿度传感器、"
@@ -245,6 +245,26 @@ static char* build_chat_request_json(void) {
 
     char *json_str = cJSON_PrintUnformatted(root);
     cJSON_Delete(root);
+
+    // 校验并清理控制字符，防止 HTTP 400
+    if (json_str) {
+        int cleaned = 0;
+        for (int i = 0; json_str[i]; i++) {
+            unsigned char c = (unsigned char)json_str[i];
+            if (c < 0x20 && c != '\n' && c != '\r' && c != '\t') {
+                printf("[AI] JSON含控制字符 0x%02X 位于字节 %d (上下文: %.20s)，已替换\n",
+                       c, i, json_str + (i > 10 ? i - 10 : 0));
+                json_str[i] = ' ';  // 用空格替换控制字符
+                cleaned++;
+            }
+        }
+        if (cleaned > 0) {
+            printf("[AI] JSON已清理 %d 个控制字符，最终长度=%d\n", cleaned, (int)strlen(json_str));
+        } else {
+            printf("[AI] JSON校验通过，长度=%d\n", (int)strlen(json_str));
+        }
+    }
+
     return json_str;  // 调用者负责 cJSON_free
 }
 
@@ -298,7 +318,8 @@ void ai_agent_process_message(const char *user_message) {
 
     // 主循环：处理 AI 响应和可能的 tool calls
     int max_iter = 5;
-    for (int iter = 0; iter < max_iter; iter++) {
+    int iter;
+    for (iter = 0; iter < max_iter; iter++) {
         // 构建请求（cJSON 自动转义特殊字符）
         char *request_body = build_chat_request_json();
         if (!request_body) {
@@ -379,8 +400,14 @@ void ai_agent_process_message(const char *user_message) {
             if (tool_calls && cJSON_IsArray(tool_calls) && cJSON_GetArraySize(tool_calls) > 0) {
                 char *tc_str = cJSON_PrintUnformatted(tool_calls);
                 if (tc_str) {
+                    size_t tc_len = strlen(tc_str);
+                    if (tc_len >= sizeof(asst->tool_calls_json)) {
+                        printf("[AI] 警告: tool_calls_json 长度 %zu 超过缓冲区 %zu，将截断\n",
+                               tc_len, sizeof(asst->tool_calls_json));
+                    }
                     strncpy(asst->tool_calls_json, tc_str,
                             sizeof(asst->tool_calls_json) - 1);
+                    asst->tool_calls_json[sizeof(asst->tool_calls_json) - 1] = '\0';
                     cJSON_free(tc_str);
                 }
             }
@@ -405,9 +432,22 @@ void ai_agent_process_message(const char *user_message) {
 
                 char tool_result[2048] = {0};
                 if (tool_def && tool_def->handler) {
-                    const char *args = func_args && cJSON_IsString(func_args)
-                        ? func_args->valuestring : "{}";
-                    tool_def->handler(args, tool_result, sizeof(tool_result));
+                    // DeepSeek 可能返回 string 或 object 格式的 arguments
+                    const char *args = "{}";
+                    char *args_str = NULL;
+                    if (func_args && cJSON_IsString(func_args)) {
+                        args = func_args->valuestring;
+                    } else if (func_args && cJSON_IsObject(func_args)) {
+                        args_str = cJSON_PrintUnformatted(func_args);
+                        args = args_str;
+                    }
+                    printf("AI tool call: %s(%s)\n", func_name->valuestring, args);
+                    bool tool_ok = tool_def->handler(args, tool_result, sizeof(tool_result));
+                    printf("AI tool result[%s]: ok=%d, result=%.200s\n",
+                           func_name->valuestring, tool_ok, tool_result);
+                    safe_add_log("工具[%s]: %s\n", func_name->valuestring,
+                                 tool_ok ? "成功" : "失败");
+                    if (args_str) free(args_str);
                 } else {
                     snprintf(tool_result, sizeof(tool_result),
                              "{\"error\":\"未知工具: %s\"}", func_name->valuestring);
@@ -475,6 +515,18 @@ void ai_agent_process_message(const char *user_message) {
         cJSON_Delete(root);
         http_response_free(resp);
         break;  // 完成
+    }
+
+    if (iter >= max_iter) {
+        safe_add_log("AI: 达到最大轮次限制(%d)，强制结束\n", max_iter);
+        ui_update_msg_t msg;
+        memset(&msg, 0, sizeof(msg));
+        msg.type = UI_UPDATE_AGENT_RESPONSE;
+        strncpy(msg.agent_response, "抱歉，处理超时，请重试。", sizeof(msg.agent_response) - 1);
+        strcpy(msg.agent_options[0], "重试");
+        strcpy(msg.agent_options[1], "不用了");
+        msg.agent_option_count = 2;
+        ui_update_queue_push(&msg);
     }
 
 done:

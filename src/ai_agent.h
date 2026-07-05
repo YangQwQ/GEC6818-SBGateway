@@ -10,7 +10,7 @@
 #define AI_MAX_TEXT     2048
 #define AI_TOOL_CALL_ID_LEN 64
 #define AI_MAX_OPTIONS  10
-#define AI_OPTION_TEXT_LEN 16
+#define AI_OPTION_TEXT_LEN 48
 
 typedef enum {
     AI_MSG_SYSTEM = 0,

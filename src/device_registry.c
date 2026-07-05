@@ -184,7 +184,9 @@ bool dev_reg_set_switch_by_key(const char *key, bool state) {
     int idx = switch_key_to_index(key);
     if (idx < 0) return false;
     printf("设备注册表: 设置 %s(%s) = %s\n", g_switch_defs[idx].name, key, state ? "ON" : "OFF");
-    // 更新内部状态并发布 MQTT 属性
+    // 直接更新内部状态（AI/本地调用立即生效，不等 RPC 队列）
+    rpc_set_switch_state(idx, state);
+    // 入队 RPC 处理（更新 UI 开关组件）+ 发布 MQTT 属性
     enqueue_rpc_message(key, state);
     mqtt_publish_all_switches();
     return true;

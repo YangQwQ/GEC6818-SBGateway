@@ -175,28 +175,50 @@ bool ai_tool_get_switch_states(const char *params_json, char *result, size_t res
 
 // 按中文名或键名匹配开关
 static int switch_name_to_index(const char *name) {
-    if (!name) return -1;
-    // 先尝试精确匹配键名
+    if (!name || name[0] == '\0') return -1;
+    // 1. 精确匹配键名（如 "motor_power"）
     int idx = switch_key_to_index(name);
     if (idx >= 0) return idx;
-    // 再尝试匹配中文名
+    // 2. 精确匹配中文名（如 "电机电源"）
     for (int i = 0; i < SWITCH_COUNT; i++) {
-        if (strstr(name, g_switch_defs[i].name) || strstr(g_switch_defs[i].name, name))
+        if (strcmp(name, g_switch_defs[i].name) == 0)
+            return i;
+    }
+    // 3. 别名映射（常见缩写）
+    if (strstr(name, "DO") || strstr(name, "do"))   return 5; // DO传感器 → 溶解氧
+    if (strstr(name, "溶氧") || strstr(name, "溶解")) return 5;
+    // 4. 中文名包含输入（如 "溶解氧" 匹配 "溶解氧传感器"）
+    //    只做单向匹配，避免 "电源" 误匹配 "电机电源"
+    for (int i = 0; i < SWITCH_COUNT; i++) {
+        if (strstr(g_switch_defs[i].name, name))
             return i;
     }
     return -1;
 }
 
 bool ai_tool_control_switch(const char *params_json, char *result, size_t result_size) {
-    if (!params_json) return false;
+    safe_add_log("工具调用: control_switch\n");
+    if (!params_json) {
+        safe_add_log("工具错误: params_json 为空\n");
+        return false;
+    }
 
+    printf("AI工具: control_switch 收到参数: %s\n", params_json);
     cJSON *params = cJSON_Parse(params_json);
-    if (!params) return false;
+    if (!params) {
+        printf("AI工具: control_switch JSON解析失败: %s\n", params_json);
+        safe_add_log("工具错误: JSON解析失败\n");
+        snprintf(result, result_size, "{\"error\":\"参数JSON解析失败\"}");
+        return false;
+    }
 
     cJSON *name = cJSON_GetObjectItem(params, "switch_name");
     cJSON *value = cJSON_GetObjectItem(params, "value");
 
-    if (!name || !cJSON_IsString(name) || !value || !cJSON_IsBool(value)) {
+    if (!name || !cJSON_IsString(name) || !value) {
+        printf("AI工具: control_switch 参数缺失 (name=%p, value=%p, isBool=%d)\n",
+               (void*)name, (void*)value, value ? (int)cJSON_IsBool(value) : -1);
+        safe_add_log("工具错误: 参数缺失 name=%p value=%p\n", (void*)name, (void*)value);
         cJSON_Delete(params);
         snprintf(result, result_size, "{\"error\":\"缺少必要参数(switch_name, value)\"}");
         return false;
@@ -204,21 +226,28 @@ bool ai_tool_control_switch(const char *params_json, char *result, size_t result
 
     const char *sw_name = name->valuestring;
     bool sw_state = cJSON_IsTrue(value);
-    cJSON_Delete(params);
 
     int sw_idx = switch_name_to_index(sw_name);
+
     if (sw_idx < 0) {
+        printf("AI工具: control_switch 无效开关名: %s\n", sw_name);
+        safe_add_log("工具错误: 无效开关名 '%s'\n", sw_name);
         snprintf(result, result_size, "{\"error\":\"无效的开关名称: %s\"}", sw_name);
+        cJSON_Delete(params);
         return false;
     }
 
     const char *key = g_switch_defs[sw_idx].key;
+    // dev_reg_set_switch_by_index 内部已调用 enqueue_rpc_message + mqtt_publish_all_switches
     dev_reg_set_switch_by_index(sw_idx, sw_state);
-    enqueue_rpc_message(key, sw_state);
+
+    printf("AI工具: control_switch raw='%s' → %s(%s) = %s\n",
+           sw_name, g_switch_defs[sw_idx].name, key, sw_state ? "ON" : "OFF");
+    safe_add_log("开关已设置: %s(%s) = %s\n", g_switch_defs[sw_idx].name, key, sw_state ? "ON" : "OFF");
 
     snprintf(result, result_size, "{\"success\":true,\"switch\":\"%s\",\"key\":\"%s\",\"value\":%s}",
              g_switch_defs[sw_idx].name, key, sw_state ? "true" : "false");
-    printf("AI工具: control_switch %s(%s) → %s\n", g_switch_defs[sw_idx].name, key, sw_state ? "ON" : "OFF");
+    cJSON_Delete(params);  // 必须在所有 valustring 引用之后释放
     return true;
 }
 
