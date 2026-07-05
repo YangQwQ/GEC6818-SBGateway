@@ -8,6 +8,7 @@
 #include "../ui/components/ui_comp_devicepanelitem.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 
 /*********************************** 传感器面板可见性管理 ***********************************/
 // 跟踪每个传感器是否收到过数据
@@ -27,7 +28,7 @@ static lv_obj_t *get_sensor_kv(sensor_type_t type)
     }
 }
 
-static const char *get_sensor_name(sensor_type_t type)
+const char *get_sensor_name(sensor_type_t type)
 {
     switch (type) {
     case SENSOR_TEMPERATURE:      return "温度";
@@ -40,7 +41,7 @@ static const char *get_sensor_name(sensor_type_t type)
     }
 }
 
-static const char *get_sensor_unit(sensor_type_t type)
+const char *get_sensor_unit(sensor_type_t type)
 {
     switch (type) {
     case SENSOR_TEMPERATURE:      return "°C";
@@ -160,8 +161,8 @@ void device_time_update(void) {
       if (!rpc_is_sensor_powered_on(devices[i].type)) {
         sprintf(str, "已关闭");
       } else {
-        devices[i].last_update_time += devices[i].last_update_time < 120 ? 1 : 0;
-        devices[i].last_update_time < 120 ? sprintf(str, "在线(%03d)", devices[i].last_update_time) : sprintf(str, "离线");
+        devices[i].last_update_time += devices[i].last_update_time < 600 ? 1 : 0;
+        devices[i].last_update_time < 600 ? sprintf(str, "在线(%03d)", devices[i].last_update_time) : sprintf(str, "离线");
       }
       lv_label_set_text(devices[i].status, str);
     }
@@ -230,8 +231,8 @@ static bool is_sensor_empty(sensor_type_t type)
     // 查找设备记录
     for (int i = 0; i < MAX_DEVICES; i++) {
         if (devices[i].type == type) {
-            // 在线（last_update_time < 120）就不隐藏
-            return (devices[i].last_update_time >= 120);
+            // 在线（last_update_time < 600）就不隐藏
+            return (devices[i].last_update_time >= 600);
         }
     }
     return true; // 设备不存在，视为空
@@ -397,22 +398,37 @@ void device_refresh_panels_from_db(void) {
                 if (bar) lv_bar_set_value(bar, val, LV_ANIM_OFF);
                 if (label) {
                     char buf[32];
-                    snprintf(buf, sizeof(buf), "%d%s", val, get_sensor_unit(type));
+                    // PH 保留一位小数，其他传感器取整
+                    if (type == SENSOR_PH)
+                        snprintf(buf, sizeof(buf), "%.1f%s", (double)best_v1, get_sensor_unit(type));
+                    else
+                        snprintf(buf, sizeof(buf), "%d%s", val, get_sensor_unit(type));
                     lv_label_set_text(label, buf);
                 }
             }
             sensor_has_data[s] = true;
 
-            // 仅在数据值变化时重置设备在线计时器（与 device_set_value 逻辑一致）
+            // 用 REST 数据的时间戳同步在线计时器
+            // 数据年龄直接映射到计时器：< 600s 在线，>= 600s 离线
+            #define STALE_THRESHOLD 600
+            long age = -1;
+            int timer_val = -1;
+
             for (int j = 0; j < device_count; j++) {
                 if (devices[j].type == type) {
-                    if (lv_subject_get_int(&devices[j].value[0]) != val) {
-                        devices[j].last_update_time = 0;
-                        lv_subject_set_int(&devices[j].value[0], val);
+                    if (hist->last_data_ts > 0) {
+                        age = (long)(time(NULL) - hist->last_data_ts);
+                        if (age < 0) age = 0;
+                        devices[j].last_update_time = (age < STALE_THRESHOLD) ? age : STALE_THRESHOLD;
+                        timer_val = devices[j].last_update_time;
                     }
+                    if (lv_subject_get_int(&devices[j].value[0]) != val)
+                        lv_subject_set_int(&devices[j].value[0], val);
                     break;
                 }
             }
+            printf("[在线] %s: age=%lds, timer=%d\n",
+                   get_sensor_name(type), age, timer_val);
         }
     }
     update_sensor_visibility();

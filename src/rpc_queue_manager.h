@@ -6,6 +6,9 @@
 #include "lvgl/lvgl.h"
 #include "ui_global.h"
 
+// 前置声明（避免循环依赖）
+typedef struct config_manager_t config_manager_t;
+
 #define RPC_QUEUE_SIZE 10
 
 // RPC队列消息结构

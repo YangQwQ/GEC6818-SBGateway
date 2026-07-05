@@ -92,7 +92,7 @@ typedef struct {
     lv_obj_t *status;
     lv_obj_t *goBtn;
     lv_subject_t value[3];
-    unsigned char last_update_time;
+    unsigned short last_update_time;
 } device_status_t;
 
 /*********************************** 全局变量声明 ***********************************/

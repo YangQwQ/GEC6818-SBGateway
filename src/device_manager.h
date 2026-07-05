@@ -14,6 +14,8 @@ int get_device_index(sensor_type_t deviceType);
 void device_time_update(void);
 void update_sensor_visibility(void);
 void device_refresh_panels_from_db(void);
+const char *get_sensor_name(sensor_type_t type);
+const char *get_sensor_unit(sensor_type_t type);
 
 // 设备值绑定函数
 lv_observer_t *lv_bar_bind_value(lv_obj_t *bar, lv_subject_t *subject);

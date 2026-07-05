@@ -25,6 +25,7 @@ typedef struct {
     sensor_day_data_t *days;
     int day_count;
     int max_days;
+    time_t last_data_ts;  // REST API 返回的最新数据时间戳（0=无数据）
 } sensor_history_t;
 
 extern sensor_history_t sensors[MAX_SENSORS];

@@ -283,6 +283,13 @@ static void process_and_update_sensor_data(sensor_type_t sensor_type, sensor_tel
         strftime(date_str, sizeof(date_str), "%Y-%m-%d", tm_info);
         int hour_slot = get_data_index_by_hour(tm_info->tm_hour);
         update_sensor_data_at_time(sensor_type, v1, -1.0f, -1.0f, date_str, hour_slot, true);
+        // 记录 REST 数据的时间戳，用于在线状态判断
+        if (sensor_type > None && sensor_type <= SENSOR_TURBIDITY) {
+            sensors[sensor_type - 1].last_data_ts = real_time;
+            long age = (long)(time(NULL) - real_time);
+            printf("[REST] %s: value=%.1f, data_age=%lds (ts_ms=%lld)\n",
+                   get_sensor_name(sensor_type), (double)v1, age, ts_ms);
+        }
     } else {
         // 无时间戳时回退到当前时间
         update_sensor_data(sensor_type, v1, -1.0f, -1.0f, true);
@@ -299,13 +306,23 @@ static void* rest_api_worker_thread(void* arg) {
     g_rest_api_state = REST_API_CONNECTING;
     pthread_mutex_unlock(&g_rest_api_mutex);
     
-    // 初始登录
-    if (!tb_rest_login()) {
-        printf("REST API初始登录失败\n");
+    // 初始登录（带重试，类似 MQTT 重连机制）
+    #define REST_LOGIN_RETRY_MIN  5
+    #define REST_LOGIN_RETRY_MAX 60
+    int retry_interval = REST_LOGIN_RETRY_MIN;
+    while (!tb_rest_login()) {
+        printf("REST API初始登录失败，%ds后重试...\n", retry_interval);
         pthread_mutex_lock(&g_rest_api_mutex);
         g_rest_api_state = REST_API_ERROR;
         pthread_mutex_unlock(&g_rest_api_mutex);
-        return NULL;
+
+        // 分段 sleep，以便及时响应线程停止
+        for (int i = 0; i < retry_interval && g_rest_api_running; i++)
+            sleep(1);
+        if (!g_rest_api_running) return NULL;
+
+        if (retry_interval < REST_LOGIN_RETRY_MAX)
+            retry_interval *= 2;
     }
     
     pthread_mutex_lock(&g_rest_api_mutex);
