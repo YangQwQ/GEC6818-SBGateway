@@ -241,10 +241,6 @@ static void scheduler_tick(lv_timer_t *timer) {
 
     // ── 每 60 秒任务 ──
     if (g_sched_tick % 60 == 0) {
-        if (mqtt_is_connected()) {
-            printf("心跳: 上报所有开关状态\n");
-            mqtt_publish_all_switches();
-        }
         printf("系统资源检查...\n");
         printf("MQTT状态: %s\n", mqtt_get_state_string());
     }

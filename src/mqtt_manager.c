@@ -310,6 +310,20 @@ static int message_arrived(void *context, char *topicName, int topicLen, MQTTCli
             goto cleanup;
         }
 
+        // params 可能是 JSON 字符串（ThingsBoard 双重编码），需要二次解析
+        cJSON *parsed_params = NULL;
+        if (cJSON_IsString(params)) {
+            parsed_params = cJSON_Parse(params->valuestring);
+            if (parsed_params) {
+                params = parsed_params;
+            } else {
+                printf("RPC: params字符串解析失败\n");
+                if (rpc_id > 0) send_rpc_response(rpc_id, false, "Invalid params JSON");
+                cJSON_Delete(root);
+                goto cleanup;
+            }
+        }
+
         cJSON *switch_obj = cJSON_GetObjectItem(params, "switch");
         cJSON *value_obj = cJSON_GetObjectItem(params, "value");
 
@@ -327,6 +341,7 @@ static int message_arrived(void *context, char *topicName, int topicLen, MQTTCli
             if (rpc_id > 0) send_rpc_response(rpc_id, false, "Missing switch/value");
         }
 
+        if (parsed_params) cJSON_Delete(parsed_params);
         cJSON_Delete(root);
 
     cleanup:

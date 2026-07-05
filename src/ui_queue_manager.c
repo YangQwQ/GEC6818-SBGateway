@@ -2,6 +2,7 @@
 #include "ui_global.h"
 #include "./ui/ui.h"
 #include "ai_agent.h"
+#include "chat_table_parser.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -171,18 +172,18 @@ void ui_update_queue_process(void) {
                     lv_obj_add_flag(ui_ChatBubble, LV_OBJ_FLAG_HIDDEN);
                 }
 
-                // 创建新的 AI 回复气泡
+                // 创建格式化 AI 回复气泡（支持表格渲染）
                 if (ui_AgentChatContainer) {
-                    lv_obj_t *ai_label = lv_label_create(ui_AgentChatContainer);
-                    lv_label_set_text(ai_label, msg.agent_response);
-					lv_obj_set_width(ai_label, lv_pct(100));
-                    lv_obj_set_style_bg_color(ai_label, lv_color_hex(0x2A4A5C), 0);
-                    lv_obj_set_style_text_color(ai_label, lv_color_hex(0xFFFFFF), 0);
-                    if (font) lv_obj_set_style_text_font(ai_label, font, 0);
-                    lv_obj_set_style_bg_opa(ai_label, LV_OPA_COVER, 0);
-                    lv_obj_set_style_pad_all(ai_label, 10, 0);
-                    lv_obj_set_style_radius(ai_label, 8, 0);
-                    lv_obj_scroll_to_view(ai_label, LV_ANIM_ON);
+                    lv_obj_t *bubble = create_formatted_bubble(
+                        ui_AgentChatContainer,
+                        msg.agent_response,
+                        lv_color_hex(0x2A4A5C),
+                        lv_color_hex(0xFFFFFF),
+                        font,
+                        true);  // fill_width: AI 回复占满宽度
+                    if (bubble) {
+                        lv_obj_scroll_to_view(bubble, LV_ANIM_ON);
+                    }
                 }
 
                 // 动态更新选项按钮

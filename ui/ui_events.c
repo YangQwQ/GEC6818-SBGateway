@@ -1,5 +1,6 @@
 // ui_events.c - UI事件处理模块
 #include "ai_agent.h"
+#include "chat_table_parser.h"
 #include "config_manager.h"
 #include "device_manager.h"
 #include "mqtt_manager.h"
@@ -1468,6 +1469,10 @@ void OnDetailDayChange(lv_event_t *e) {
 void OnSensorPowerSwitch(lv_event_t *e) {
   lv_obj_t *sw = lv_event_get_target(e);
   int sw_idx = (int)(intptr_t)lv_event_get_user_data(e);
+
+  // RPC 远程更新也会触发 LV_EVENT_VALUE_CHANGED，跳过以避免重复发布
+  if (is_rpc_updating) return;
+
   bool state = lv_obj_has_state(sw, LV_STATE_CHECKED);
 
   // 更新内部开关状态
@@ -1674,15 +1679,16 @@ void OnAgentCtrlOptBtnClick(lv_event_t *e) {
       lv_obj_add_flag(ui_ChatBubble, LV_OBJ_FLAG_HIDDEN);
     }
 
-    lv_obj_t *user_label = lv_label_create(ui_AgentChatContainer);
-    lv_label_set_text(user_label, selected_text);
-    lv_obj_set_style_bg_color(user_label, lv_color_hex(0x3256DC), 0);
-    lv_obj_set_style_text_color(user_label, lv_color_hex(0xFFFFFF), 0);
-    if (font) lv_obj_set_style_text_font(user_label, font, 0);
-    lv_obj_set_style_bg_opa(user_label, LV_OPA_COVER, 0);
-    lv_obj_set_style_pad_all(user_label, 10, 0);
-    lv_obj_set_style_radius(user_label, 8, 0);
-    lv_obj_scroll_to_view(user_label, LV_ANIM_ON);
+    lv_obj_t *user_bubble = create_formatted_bubble(
+        ui_AgentChatContainer,
+        selected_text,
+        lv_color_hex(0x3256DC),
+        lv_color_hex(0xFFFFFF),
+        font,
+        false);  // fill_width: 用户消息自适应宽度
+    if (user_bubble) {
+        lv_obj_scroll_to_view(user_bubble, LV_ANIM_ON);
+    }
   }
 
   // 如果 AI 繁忙则提示等待

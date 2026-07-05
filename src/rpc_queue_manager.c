@@ -121,6 +121,26 @@ void update_switch_by_rpc(const char *switch_key, bool state) {
     g_switch_states[index] = state;
     g_switch_dirty = true;  // RPC 变更也标记脏，延迟写入
 
+    // 同步更新 UI 开关组件（避免 RPC 触发 LV_EVENT_VALUE_CHANGED 后重复发布）
+    lv_obj_t *ui_sw = NULL;
+    switch (index) {
+        case 0: ui_sw = ui_MotorPowerSwitch; break;
+        case 2: ui_sw = ui_TempSensorSwitch; break;
+        case 3: ui_sw = ui_HumiSensorSwitch; break;
+        case 4: ui_sw = ui_LightSensorSwitch; break;
+        case 5: ui_sw = ui_OxygenSensorSwitch; break;
+        case 6: ui_sw = ui_PHSensorSwitch; break;
+        case 7: ui_sw = ui_TurbiditySensorSwitch; break;
+        default: break;  // 摄像头电源(index=1)是按钮，跳过
+    }
+    if (ui_sw) {
+        if (state) {
+            lv_obj_add_state(ui_sw, LV_STATE_CHECKED);
+        } else {
+            lv_obj_clear_state(ui_sw, LV_STATE_CHECKED);
+        }
+    }
+
     // 创建定时器来重置RPC标志
     lv_timer_t *reset_timer = lv_timer_create(reset_rpc_flag, 50, NULL);
 
@@ -169,6 +189,19 @@ static bool parse_json_rpc_message(const char *json_str, char *switch_key_out, s
         return false;
     }
 
+    // params 可能是 JSON 字符串（ThingsBoard 双重编码），需要二次解析
+    cJSON *parsed_params = NULL;
+    if (cJSON_IsString(params)) {
+        parsed_params = cJSON_Parse(params->valuestring);
+        if (parsed_params) {
+            params = parsed_params;
+        } else {
+            printf("params字符串解析失败\n");
+            cJSON_Delete(root);
+            return false;
+        }
+    }
+
     // 解析 switch（字符串键名，如 "motor_power"）
     cJSON *switch_obj = cJSON_GetObjectItem(params, "switch");
     if (!switch_obj || !cJSON_IsString(switch_obj)) {
@@ -190,6 +223,7 @@ static bool parse_json_rpc_message(const char *json_str, char *switch_key_out, s
     switch_key_out[key_size - 1] = '\0';
     *state = cJSON_IsTrue(value_obj) ? true : false;
 
+    if (parsed_params) cJSON_Delete(parsed_params);
     cJSON_Delete(root);
     return true;
 }
