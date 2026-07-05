@@ -1,5 +1,7 @@
 // ui_events.c - UI事件处理模块
 #include "ai_agent.h"
+#include "ble_controller.h"
+#include "uart_controller.h"
 #include "chat_table_parser.h"
 #include "config_manager.h"
 #include "device_manager.h"
@@ -683,6 +685,30 @@ static void save_feature_toggles(void) {
   } else if (!new_rest && old_rest) {
     tb_rest_stop_thread();
     cfg_msg_append("  → REST API 数据获取已停止\n");
+  }
+
+  // 蓝牙启停（仅在开关真正变化时操作）
+  if (new_bt && !old_bt) {
+    if (ble_controller_init()) {
+      cfg_msg_append("  → 蓝牙遥控器已启动\n");
+    } else {
+      cfg_msg_append("  → 蓝牙遥控器启动失败（模块可能未连接）\n");
+    }
+  } else if (!new_bt && old_bt) {
+    ble_controller_deinit();
+    cfg_msg_append("  → 蓝牙遥控器已停止\n");
+  }
+
+  // UART串口启停（仅在开关真正变化时操作）
+  if (new_u && !old_u) {
+    if (uart_controller_init()) {
+      cfg_msg_append("  → UART串口已启动\n");
+    } else {
+      cfg_msg_append("  → UART串口启动失败（USB串口设备可能未连接）\n");
+    }
+  } else if (!new_u && old_u) {
+    uart_controller_deinit();
+    cfg_msg_append("  → UART串口已停止\n");
   }
 
   // MQTT 相关功能开关（RPC/上传）变更且新状态为开 → 立即触发重连

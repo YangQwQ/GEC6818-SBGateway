@@ -2,6 +2,7 @@
 #include "mqtt_manager.h"
 #include "config_manager.h"
 #include "rpc_queue_manager.h"  // 添加RPC队列头文件
+#include "ui_global.h"          // safe_add_log
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -680,7 +681,26 @@ const char *mqtt_get_state_string(void) {
 
 // 发布单个传感器遥测数据（传感器类型 → ThingsBoard key → JSON → 异步入队）
 bool mqtt_publish_sensor_telemetry(sensor_type_t type, float value) {
-    if (!mqtt_is_connected()) return false;
+    static int skip_count = 0;
+    static bool was_connected = false;
+
+    if (!mqtt_is_connected()) {
+        // 连接状态从已连接→断开时重置计数器
+        if (was_connected) {
+            skip_count = 0;
+            was_connected = false;
+        }
+        // 限频日志：首次 + 每 30 次尝试输出一次，避免刷屏
+        if (skip_count == 0 || skip_count % 30 == 0) {
+            safe_add_log("MQTT: 未连接，跳过传感器数据上传 (x%d)\n", skip_count + 1);
+        }
+        skip_count++;
+        return false;
+    }
+
+    // 连接成功时重置计数器
+    was_connected = true;
+    skip_count = 0;
 
     const char *key = NULL;
     switch (type) {

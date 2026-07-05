@@ -10,6 +10,7 @@ SBGateway/
 │   ├── main.c                 # 程序入口，初始化流程，主循环
 │   ├── video_player.c/h       # 视频播放器：FFmpeg 解码 + ALSA 音频
 │   ├── ble_controller.c/h     # 蓝牙遥控器：JDY BLE 串口模块驱动
+│   ├── uart_controller.c/h    # UART 控制器：USB 转串口传感器数据接收（CH340）
 │   ├── serial_protocol.h      # 统一串口 JSON 数据协议（UART/蓝牙共用）
 │   ├── ai_agent.c/h           # AI 对话：OpenAI 兼容 API + function calling
 │   ├── ai_tools.c/h           # AI 工具定义：传感器查询/开关控制/历史数据
@@ -108,7 +109,8 @@ AI Agent  ──→ UI_UPDATE_AGENT ──→ 消息队列 ──────→
 | **ai_agent** | OpenAI 兼容 API，6 供应商，对话历史，function calling 循环（最多 5 轮） |
 | **mqtt_manager** | Paho 封装，异步后台连接，发布队列（mutex+cond 链表）。Device 级 MQTT 主题 (`v1/devices/me/...`)，开关属性上报、RPC 接收 |
 | **tb_rest_api** | ThingsBoard REST 客户端，JWT 认证，后台定时拉取传感器遥测数据 |
-| **ble_controller** | JDY BLE 模块，AT 配置 + 串口接收线程，JSON/纯文本双模指令，控制视频播放 |
+| **ble_controller** | JDY BLE 模块，AT 配置 + 串口接收线程，JSON-only 指令，控制视频播放 |
+| **uart_controller** | USB 转串口（CH340）传感器数据接收，JSON 深度追踪过滤垃圾，仅处理传感器数据 |
 | **serial_protocol** | 统一串口 JSON 协议（inline 函数），传感器数据/视频控制/开关控制/心跳 4 种消息类型 |
 | **sensor_data_manager** | SQLite 历史存储，25 点/天（每小时槽位），线性插值填充 |
 | **config_manager** | SQLite key-value 配置（MQTT/REST/Agent 三类） |
@@ -273,7 +275,7 @@ ffmpeg -i input.mp4 \
 
 | 开关 | 作用 |
 |------|------|
-| 串口 | 串口直读传感器数据（预留） |
+| 串口 | USB 串口传感器数据接收（CH340 / USB 转 TTL） |
 | 蓝牙 | 蓝牙串口遥控器 |
 | REST API | ThingsBoard 定时数据获取 |
 | 远程控制 | MainPage 控制标签页 + 开关属性 MQTT 同步 |
@@ -318,29 +320,29 @@ python tools/simulate_sensors.py
 
 ### 蓝牙遥控器
 
-通过 JDY 系列 BLE 串口模块接收手机指令，控制视频播放：
+通过 JDY 系列 BLE 串口模块接收手机指令，控制视频播放。**仅支持 JSON 格式**（不再兼容纯文本）：
 
-| 功能 | JSON 指令 | 纯文本（兼容） |
-|------|-----------|----------------|
-| 播放/暂停 | `{"type":"ctrl","target":"video","cmd":"play"}` | `PLAY` |
-| 暂停 | `{"type":"ctrl","target":"video","cmd":"pause"}` | `PAUSE` |
-| 停止 | `{"type":"ctrl","target":"video","cmd":"stop"}` | `STOP` |
-| 下一个视频 | `{"type":"ctrl","target":"video","cmd":"next"}` | `NEXT` |
-| 上一个视频 | `{"type":"ctrl","target":"video","cmd":"prev"}` | `PREV` |
-| 升速一档 | `{"type":"ctrl","target":"video","cmd":"forward"}` | `FORWARD` |
-| 降速一档 | `{"type":"ctrl","target":"video","cmd":"backward"}` | `BACKWARD` |
-| 快进 5s | `{"type":"ctrl","target":"video","cmd":"seek_fwd"}` | `SEEK_FWD` |
-| 快退 5s | `{"type":"ctrl","target":"video","cmd":"seek_back"}` | `SEEK_BACK` |
-| 音量 +/- | `{"type":"ctrl","target":"video","cmd":"vol_up"}` | `VOL_UP` |
-| 设置音量 | `{"type":"ctrl","target":"video","cmd":"vol","value":80}` | `VOL 80` |
+| 功能 | JSON 指令 |
+|------|-----------|
+| 播放/暂停 | `{"type":"ctrl","target":"video","cmd":"play"}` |
+| 暂停 | `{"type":"ctrl","target":"video","cmd":"pause"}` |
+| 停止 | `{"type":"ctrl","target":"video","cmd":"stop"}` |
+| 下一个视频 | `{"type":"ctrl","target":"video","cmd":"next"}` |
+| 上一个视频 | `{"type":"ctrl","target":"video","cmd":"prev"}` |
+| 升速一档 | `{"type":"ctrl","target":"video","cmd":"forward"}` |
+| 降速一档 | `{"type":"ctrl","target":"video","cmd":"backward"}` |
+| 快进 5s | `{"type":"ctrl","target":"video","cmd":"seek_fwd"}` |
+| 快退 5s | `{"type":"ctrl","target":"video","cmd":"seek_back"}` |
+| 音量 +/- | `{"type":"ctrl","target":"video","cmd":"vol_up"}` |
+| 设置音量 | `{"type":"ctrl","target":"video","cmd":"vol","value":80}` |
 
-模块名称 `AC-Ciallo`，配对码 `0721`。速度档位：-1x / 0.5x / 1x / 2x / 4x。
+模块名称 `AC-Ciallo`，配对码 `0721`。速度档位：-1x / 0.5x / 1x / 2x / 4x。默认波特率 9600，AT 配置成功时自动切换到 115200（`AT+BAUD8`，保存 Flash）。
 
-蓝牙功能受"功能开关"面板的"蓝牙"开关控制，关闭后 `ble_controller_init()` 将跳过初始化。`/dev/ttySAC1` 不存在也不影响主程序运行。
+消息分割通过 JSON `{}` 深度追踪自动完成（不依赖 `\r`/`\n`），深度异常时自动重置恢复。支持运行时启停，`/dev/ttySAC1` 不存在也不影响主程序运行。
 
-### 串口直读传感器（预留）
+### 串口直读传感器
 
-通过板子直连串口 `/dev/ttySAC0` 接收传感器 JSON 数据：
+通过 USB 转串口（CH340 模块，`/dev/ttyUSB0`，115200 8N1）从外部 MCU 接收传感器 JSON 数据：
 
 ```json
 {
@@ -357,7 +359,14 @@ python tools/simulate_sensors.py
 }
 ```
 
-`ts` 字段可选（Unix 秒级时间戳），省略则使用数据到达时间。`values` 中只需包含有效的传感器字段。收到后自动调用 `update_sensor_data()` 写入 DB 并刷新面板和图表。此功能受"串口"开关控制。
+**工作原理**：
+- 后台接收线程通过 JSON `{}` 深度追踪自动分割消息，**自动过滤非 JSON 垃圾**（如 MCU 调试输出）
+- 仅处理 `type: "data"` 消息（控制/状态消息仅打日志忽略）
+- 解析后调用 `update_sensor_data()` 写入 SQLite → `safe_refresh_panels()` 刷新面板 → `safe_update_charts()` 刷新图表
+- 10 秒未收到数据视为断开，接收线程异常退出后自动恢复（重新打开串口 + 重建线程）
+- 受"功能开关"面板的"串口"开关控制（`feat_uart`），支持运行时启停
+
+`ts` 字段可选（Unix 秒级时间戳），省略则使用数据到达时间。`values` 中只需包含有效的传感器字段。数据格式与蓝牙传感器数据完全相同（共用 `serial_protocol.h` 协议）。
 
 ## PC 桌面构建（开发调试用）
 

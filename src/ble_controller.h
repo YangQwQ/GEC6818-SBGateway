@@ -11,10 +11,10 @@
 #define BLE_BAUD_RATE       B9600           // 波特率
 #define BLE_DEVICE_NAME     "AC-Ciallo"     // 蓝牙广播名称
 #define BLE_PIN_CODE        "0721"          // 蓝牙配对码
-#define BLE_CMD_MAX_LEN     32              // 单条指令最大长度
+#define BLE_CMD_MAX_LEN     512             // 单条指令最大长度（需容纳完整 JSON 传感器数据）
 #define BLE_CMD_QUEUE_SIZE  16              // 命令队列容量
 #define BLE_RECV_BUF_SIZE   1024            // 串口接收缓冲区大小
-#define BLE_LINE_MAX_LEN    128             // 单行最大长度
+#define BLE_LINE_MAX_LEN    512             // 单行最大长度（需容纳完整 JSON 传感器数据）
 
 /*********************************** 公开 API ***********************************/
 

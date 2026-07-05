@@ -36,10 +36,11 @@
 
 /*********************************** 内部常量 ***********************************/
 
-#define AT_TIMEOUT_SEC      3       // AT 指令响应超时（秒）
-#define AT_RETRY_COUNT      2       // AT 指令失败重试次数
-#define BLE_CONN_TIMEOUT_SEC 10     // 连接超时判定（秒，无数据则认为断开）
-#define MAX_VIDEO_FILES     100     // 最大视频文件数
+#define AT_TIMEOUT_SEC        3     // AT 指令响应超时（秒）
+#define AT_RETRY_COUNT        1     // AT 指令失败重试次数（串口直连，失败即透传模式）
+#define BLE_READ_ERR_MAX      10    // 连续读错误上限，超过则退出接收线程等待重连
+#define BLE_CONN_TIMEOUT_SEC  10    // 连接超时判定（秒，无数据则认为断开）
+#define MAX_VIDEO_FILES       100   // 最大视频文件数
 
 // AT 返回码
 #define AT_OK               "OK"
@@ -136,7 +137,7 @@ extern void ui_video_timers_start(void);
 /*********************************** 串口操作 ***********************************/
 
 // 串口初始化：配置波特率、数据位、停止位、校验位、原始模式
-static int ble_serial_init(int fd) {
+static int ble_serial_init(int fd, speed_t baud) {
     struct termios new_uart;
 
     bzero(&new_uart, sizeof(struct termios));
@@ -154,8 +155,8 @@ static int ble_serial_init(int fd) {
     new_uart.c_cflag |= CLOCAL | CREAD;
 
     // 设置波特率
-    cfsetospeed(&new_uart, BLE_BAUD_RATE);
-    cfsetispeed(&new_uart, BLE_BAUD_RATE);
+    cfsetospeed(&new_uart, baud);
+    cfsetispeed(&new_uart, baud);
 
     // 8 数据位
     new_uart.c_cflag &= ~CSIZE;
@@ -188,7 +189,8 @@ static int ble_serial_init(int fd) {
 
 // 带超时的串口读取（读取直到收到完整行或超时）
 // 返回读取到的字节数，超时返回 0，出错返回 -1
-static int ble_serial_read_line(int fd, char *buf, int buf_size, int timeout_sec) {
+// timeout_ms: 每字节超时时间（毫秒）
+static int ble_serial_read_line(int fd, char *buf, int buf_size, int timeout_ms) {
     fd_set read_fds;
     struct timeval tv;
     int total = 0;
@@ -197,8 +199,8 @@ static int ble_serial_read_line(int fd, char *buf, int buf_size, int timeout_sec
         FD_ZERO(&read_fds);
         FD_SET(fd, &read_fds);
 
-        tv.tv_sec  = timeout_sec;
-        tv.tv_usec = 0;
+        tv.tv_sec  = timeout_ms / 1000;
+        tv.tv_usec = (timeout_ms % 1000) * 1000;
 
         int ret = select(fd + 1, &read_fds, NULL, NULL, &tv);
         if (ret < 0) {
@@ -252,30 +254,57 @@ static bool ble_at_send_command(const char *cmd) {
 
     printf("[BLE] AT -> %s\n", cmd);
 
-    // 读取响应（可能会收到多行，以 OK/ERROR 为准）
+    // 读取响应（最多读 3 行，每行 500ms 超时）
     char response[256];
     bool got_ok = false;
-    int attempts = 10;  // 最多读 10 行
+    bool got_echo = false;  // 检测到透传模式回显
+    int attempts = 3;
 
     while (attempts-- > 0) {
-        int n = ble_serial_read_line(g_ble_fd, response, sizeof(response), 1);  // 每行 1s 超时
-        if (n <= 0) break;
+        int n = ble_serial_read_line(g_ble_fd, response, sizeof(response), 500);
+        if (n < 0) {
+            printf("[BLE] AT read error\n");
+            break;
+        }
+        if (n == 0) {
+            printf("[BLE] AT read timeout (no data)\n");
+            break;
+        }
 
-        printf("[BLE] AT <- %s\n", response);
+        // 调试：打印原始字节（hex）
+        printf("[BLE] AT <- (raw hex):");
+        for (int i = 0; i < n; i++) {
+            printf(" %02X", (unsigned char)response[i]);
+        }
+        printf("\n");
+        printf("[BLE] AT <- (text):   %s\n", response);
 
         if (strstr(response, AT_OK) != NULL) {
             got_ok = true;
             break;
         }
         if (strstr(response, AT_ERROR) != NULL) {
-            break;  // 收到 ERROR，失败
+            break;
+        }
+
+        // 检测透传模式：回复中包含发送的命令本身（echo），
+        // 说明模块已连接手机，AT 指令被转发而不是被处理
+        if (strstr(response, cmd) != NULL) {
+            got_echo = true;
+            printf("[BLE] AT echo detected — module in transparent mode "
+                   "(BLE connected), AT commands ignored\n");
+            break;
         }
     }
+
+    if (got_echo) return false;  // 透传模式，不可能收到 OK
 
     return got_ok;
 }
 
 // AT 配置序列：设置名称、配对码（JDY 系列模块）
+// 注意：JDY 模块在 BLE 连接活跃时处于透传模式，AT 指令无效（会被转发到手机）
+// 模块的 AT 设置（名称/PIN）保存在 Flash 中，一旦配置过就会持久保留
 static bool ble_at_configure(void) {
     printf("[BLE] Starting AT configuration (JDY module)...\n");
     bool ok = false;
@@ -290,7 +319,10 @@ static bool ble_at_configure(void) {
         usleep(100000);
     }
     if (!ok) {
-        printf("[BLE] AT test failed, Bluetooth control may not work\n");
+        printf("[BLE] AT test failed — module may be in transparent mode "
+               "(BLE connected) or not responding\n");
+        printf("[BLE] If previously configured, settings persist in flash "
+               "and data reception will still work\n");
         return false;
     }
 
@@ -331,33 +363,14 @@ static bool ble_at_configure(void) {
 
 /*********************************** 接收线程 ***********************************/
 
-// 解析并清洗接收到的行（去除首尾空白、\r 等）
-static void ble_clean_line(char *line) {
-    // 去除尾部的 \r, \n, 空格
-    int len = strlen(line);
-    while (len > 0 && (line[len - 1] == '\r' || line[len - 1] == '\n' ||
-                       line[len - 1] == ' '  || line[len - 1] == '\t')) {
-        line[--len] = '\0';
-    }
-    // 去除头部的空格
-    char *start = line;
-    while (*start == ' ' || *start == '\t') start++;
-    if (start != line) {
-        memmove(line, start, strlen(start) + 1);
-    }
-}
-
-// 判断一行是否为有效指令
-static bool ble_is_valid_command(const char *line) {
-    if (strlen(line) == 0) return false;
-    // 过滤 AT 响应（OK/ERROR/模块自发消息）
-    if (strncmp(line, "OK", 2) == 0 && strlen(line) <= 3) return false;
-    if (strncmp(line, "ERROR", 5) == 0) return false;
-    if (strncmp(line, "+", 1) == 0) return false;  // 模块状态消息如 +CONNECTED
-    return true;
-}
-
-// 串口接收线程
+// 串口接收线程（JSON-only，不兼容纯文本指令）
+//
+// 逻辑极简：
+//   1. 逐字节读取，追踪 JSON {} 嵌套深度
+//   2. 遇到 { 且缓冲区有旧垃圾数据 → 丢弃旧数据
+//   3. 遇到 } 且深度归零 → flush 完整 JSON → 推入队列
+//   4. 完全没有 \r/\n 依赖
+//
 static void *ble_recv_thread_func(void *arg) {
     (void)arg;
     char *buf = (char *)malloc(BLE_RECV_BUF_SIZE);
@@ -366,64 +379,147 @@ static void *ble_recv_thread_func(void *arg) {
         return NULL;
     }
 
-    // 行缓冲区：用于处理分包到达的数据
     char line_buf[BLE_LINE_MAX_LEN];
-    int  line_pos = 0;
+    int  line_pos   = 0;
+    int  json_depth = 0;   // {+1, }-1, ==0 表示 JSON 外
 
-    printf("[BLE] Receive thread started\n");
+    printf("[BLE] Receive thread started (JSON-only mode)\n");
+
+    int read_err_count = 0;
+    char chunk[256];       // 块读取缓冲区（减少 syscall 开销）
+    int  chunk_pos = 0;
+    int  chunk_len = 0;
 
     while (g_ble_running) {
-        // 阻塞读取单字节（VMIN=1, 无超时）
-        char ch;
-        int n = read(g_ble_fd, &ch, 1);
-        if (n <= 0) {
-            if (n < 0 && errno == EINTR) continue;
-            if (n < 0) {
-                printf("[BLE] Read error: %s\n", strerror(errno));
-                usleep(100000);  // 出错后稍等
+        // 块缓冲区用完 → 一次 read() 拿尽量多字节
+        if (chunk_pos >= chunk_len) {
+            chunk_len = read(g_ble_fd, chunk, sizeof(chunk));
+            chunk_pos = 0;
+            if (chunk_len <= 0) {
+                if (chunk_len < 0 && errno == EINTR) continue;
+                if (chunk_len < 0) {
+                    // EBADF = fd 已被关闭（deinit），立即退出，不 sleep
+                    if (errno == EBADF) break;
+                    read_err_count++;
+                    printf("[BLE] Read error (%d/%d): %s\n",
+                           read_err_count, BLE_READ_ERR_MAX, strerror(errno));
+                    if (read_err_count >= BLE_READ_ERR_MAX) {
+                        printf("[BLE] Too many read errors, exiting\n");
+                        break;
+                    }
+                    usleep(100000);
+                }
+                continue;
             }
+            read_err_count = 0;
+            g_last_data_time = time(NULL);
+        }
+
+        char ch = chunk[chunk_pos++];
+
+        // ─── { 开始新的 JSON 对象 ───
+        if (ch == '{') {
+            if (json_depth == 0) {
+                // 非 JSON 垃圾 → 丢弃
+                if (line_pos > 0) {
+                    printf("[BLE] Discarding %d bytes of garbage\n", line_pos);
+                }
+                line_pos = 0;
+            } else {
+                // 已在 JSON 内，检查是否合法嵌套
+                // 唯一合法情况：{ 前是 :（如 "values":{"temp":25}）
+                char prev = (line_pos > 0) ? line_buf[line_pos - 1] : 0;
+                if (prev != ':') {
+                    // 非法嵌套 → 前面有消息的 } 丢了 → 丢掉旧数据重新开始
+                    printf("[BLE] Reset depth=%d, %d bytes (prev='%c')\n",
+                           json_depth, line_pos,
+                           (prev >= 0x20 && prev < 0x7F) ? prev : '?');
+                    line_pos = 0;
+                    json_depth = 0;
+                }
+            }
+            json_depth++;
+        }
+        // ─── } 闭合一层 ───
+        else if (ch == '}') {
+            if (json_depth > 0) json_depth--;
+        }
+
+        // ─── 累积字符 ───
+        if (line_pos < BLE_LINE_MAX_LEN - 1) {
+            line_buf[line_pos++] = ch;
+        } else {
+            // 缓冲区满：丢弃并重置
+            printf("[BLE] Buffer full (%d bytes), discarding\n", BLE_LINE_MAX_LEN);
+            line_pos = 0;
+            json_depth = 0;
             continue;
         }
 
-        // 更新最后接收时间
-        g_last_data_time = time(NULL);
-
-        // 按行处理
-        if (ch == '\n') {
-            line_buf[line_pos] = '\0';
-            ble_clean_line(line_buf);
-
-            if (ble_is_valid_command(line_buf)) {
-                printf("[BLE] CMD: %s\n", line_buf);
-                ble_cmd_queue_push(line_buf);
+        // ─── 非 JSON 垃圾保护：不在 JSON 内且缓冲区没有 { 开头 → 超阈值自动丢弃 ───
+        if (json_depth == 0 && line_pos >= 128 && line_buf[0] != '{') {
+            char dbg[256];
+            int dbg_pos = 0;
+            for (int i = 0; i < line_pos && i < 100 && dbg_pos < 240; i++) {
+                unsigned char c = (unsigned char)line_buf[i];
+                if (c >= 0x20 && c < 0x7F) {
+                    dbg[dbg_pos++] = (char)c;
+                } else {
+                    dbg_pos += snprintf(dbg + dbg_pos, sizeof(dbg) - dbg_pos,
+                                        "[%02X]", c);
+                }
             }
-
+            dbg[dbg_pos] = '\0';
+            printf("[BLE] GARBAGE %d bytes: %s\n", line_pos, dbg);
             line_pos = 0;
-        } else if (ch == '\r') {
-            // 忽略 \r（与 \n 一起或单独的 \r 都当作行分隔符）
-            if (line_pos > 0) {
-                line_buf[line_pos] = '\0';
-                ble_clean_line(line_buf);
+        }
 
-                if (ble_is_valid_command(line_buf)) {
-                    printf("[BLE] CMD: %s\n", line_buf);
+        // ─── JSON 深度归零 → 完整 JSON，flush（支持拼接拆分）───
+        if (ch == '}' && json_depth == 0 && line_pos > 0) {
+            line_buf[line_pos] = '\0';
+
+            // 检查是否有多条 JSON 拼接（BLE 分包导致 }{ 连在一起）
+            char *split = strstr(line_buf, "}{");
+            if (split) {
+                // 第一条 JSON: buf[0] ~ split[0]
+                int first_len = split - line_buf + 1;  // 包含 }
+                char saved = line_buf[first_len];
+                line_buf[first_len] = '\0';
+                if (line_buf[0] == '{') {
+                    printf("[BLE] JSON(split): %s\n", line_buf);
                     ble_cmd_queue_push(line_buf);
                 }
-                line_pos = 0;
-            }
-        } else {
-            // 普通字符，累积到行缓冲
-            if (line_pos < BLE_LINE_MAX_LEN - 1) {
-                line_buf[line_pos++] = ch;
+                line_buf[first_len] = saved;
+
+                // 保留剩余数据到缓冲区头部
+                int remaining = line_pos - first_len;
+                if (remaining > 0 && remaining < BLE_LINE_MAX_LEN) {
+                    memmove(line_buf, line_buf + first_len, remaining);
+                    line_pos = remaining;
+                    // 重新计算剩余数据的深度
+                    json_depth = 0;
+                    for (int i = 0; i < line_pos; i++) {
+                        if (line_buf[i] == '{') json_depth++;
+                        else if (line_buf[i] == '}') json_depth--;
+                    }
+                } else {
+                    line_pos = 0;
+                }
             } else {
-                // 行太长，丢弃
-                printf("[BLE] Line too long, discarding\n");
+                // 单条 JSON，直接 flush
+                if (line_buf[0] == '{') {
+                    printf("[BLE] JSON: %s\n", line_buf);
+                    ble_cmd_queue_push(line_buf);
+                } else {
+                    printf("[BLE] Discarding non-JSON: %s\n", line_buf);
+                }
                 line_pos = 0;
             }
         }
     }
 
     free(buf);
+    g_recv_thread_running = false;
     printf("[BLE] Receive thread stopped\n");
     return NULL;
 }
@@ -674,73 +770,69 @@ static void ble_handle_json_sensor_data(const char *json_str) {
     }
 }
 
-// 分发指令到对应的处理函数（支持 JSON 和纯文本）
+// 分发 JSON 指令（仅支持 JSON，不再兼容纯文本）
 static void ble_dispatch_command(const char *cmd) {
     if (!cmd || strlen(cmd) == 0) return;
+    if (cmd[0] != '{') return;  // 非 JSON，忽略
 
-    // ─── 尝试 JSON 解析 ───
-    if (sp_is_json(cmd)) {
-        sp_msg_type_t msg_type = sp_parse_type(cmd);
+    sp_msg_type_t msg_type = sp_parse_type(cmd);
 
-        switch (msg_type) {
-        case SP_MSG_CTRL: {
-            sp_ctrl_msg_t ctrl;
-            if (sp_parse_ctrl(cmd, &ctrl)) {
-                ble_dispatch_json_ctrl(&ctrl);
-            } else {
-                printf("[BLE] Failed to parse JSON ctrl: %s\n", cmd);
-            }
-            break;
+    switch (msg_type) {
+    case SP_MSG_CTRL: {
+        sp_ctrl_msg_t ctrl;
+        if (sp_parse_ctrl(cmd, &ctrl)) {
+            ble_dispatch_json_ctrl(&ctrl);
+        } else {
+            printf("[BLE] Failed to parse JSON ctrl: %s\n", cmd);
         }
-        case SP_MSG_DATA:
-            ble_handle_json_sensor_data(cmd);
-            break;
-        case SP_MSG_STATUS:
-            // 心跳消息，更新 last_data_time 即可（已在接收线程中更新）
-            printf("[BLE] Status message received\n");
-            break;
-        default:
-            printf("[BLE] Unknown JSON message type: %s\n", cmd);
-            break;
-        }
-        return;
+        break;
     }
-
-    // ─── 纯文本指令（兼容旧格式） ───
-    if (strcmp(cmd, "PLAY") == 0) {
-        ble_cmd_play();
-    } else if (strcmp(cmd, "PAUSE") == 0) {
-        ble_cmd_pause();
-    } else if (strcmp(cmd, "STOP") == 0) {
-        ble_cmd_stop();
-    } else if (strcmp(cmd, "NEXT") == 0) {
-        ble_cmd_next();
-    } else if (strcmp(cmd, "PREV") == 0) {
-        ble_cmd_prev();
-    } else if (strcmp(cmd, "FORWARD") == 0) {
-        ble_cmd_forward();
-    } else if (strcmp(cmd, "BACKWARD") == 0) {
-        ble_cmd_backward();
-    } else if (strcmp(cmd, "SEEK_FWD") == 0) {
-        ble_cmd_seek_fwd();
-    } else if (strcmp(cmd, "SEEK_BACK") == 0) {
-        ble_cmd_seek_back();
-    } else if (strcmp(cmd, "VOL_UP") == 0) {
-        ble_cmd_vol_up();
-    } else if (strcmp(cmd, "VOL_DOWN") == 0) {
-        ble_cmd_vol_down();
-    } else if (strncmp(cmd, "VOL ", 4) == 0 || strncmp(cmd, "VOL\t", 4) == 0) {
-        ble_cmd_vol_set(cmd);
-    } else {
-        // 未知指令
-        printf("[BLE] Unknown command: %s\n", cmd);
-        safe_add_log("BLE: 未知指令 '%s'\n", cmd);
+    case SP_MSG_DATA:
+        ble_handle_json_sensor_data(cmd);
+        break;
+    case SP_MSG_STATUS:
+        printf("[BLE] Status message received\n");
+        break;
+    default:
+        printf("[BLE] Unknown JSON message type: %s\n", cmd);
+        break;
     }
 }
 
 // LVGL 定时器回调——在主线程处理命令队列
 static void ble_process_timer_cb(lv_timer_t *timer) {
     (void)timer;
+
+    // 检测接收线程是否异常退出，尝试自动恢复
+    if (g_initialized && !g_recv_thread_running && g_ble_fd >= 0) {
+        printf("[BLE] Receive thread died, attempting auto-recovery...\n");
+        safe_add_log("蓝牙: 接收线程异常，尝试恢复...\n");
+
+        // 尝试重新打开串口（旧 fd 可能已损坏）
+        close(g_ble_fd);
+        g_ble_fd = open(BLE_SERIAL_DEVICE, O_RDWR | O_NOCTTY);
+        if (g_ble_fd >= 0 && ble_serial_init(g_ble_fd, BLE_BAUD_RATE) == 0) {
+            printf("[BLE] Serial re-opened for recovery\n");
+            g_ble_running = true;
+            if (pthread_create(&g_recv_thread, NULL,
+                               ble_recv_thread_func, NULL) == 0) {
+                pthread_detach(g_recv_thread);
+                g_recv_thread_running = true;
+                g_last_data_time = time(NULL);
+                printf("[BLE] Receive thread restarted\n");
+                safe_add_log("蓝牙: 接收线程已恢复\n");
+            } else {
+                printf("[BLE] Failed to recreate receive thread\n");
+                close(g_ble_fd);
+                g_ble_fd = -1;
+                g_ble_running = false;
+            }
+        } else {
+            printf("[BLE] Auto-recovery failed: cannot reopen serial\n");
+            g_ble_fd = -1;
+            g_ble_running = false;
+        }
+    }
 
     char cmd[BLE_CMD_MAX_LEN];
     bool had_command = false;
@@ -759,9 +851,10 @@ static void ble_process_timer_cb(lv_timer_t *timer) {
 /*********************************** 公开 API ***********************************/
 
 bool ble_controller_init(void) {
+    // 如果已经初始化，先完整清理再重新初始化（用于运行时重新启用或错误恢复）
     if (g_initialized) {
-        printf("[BLE] Already initialized\n");
-        return true;
+        printf("[BLE] Already initialized, performing reinit...\n");
+        ble_controller_deinit();
     }
 
     printf("[BLE] Initializing Bluetooth controller...\n");
@@ -779,7 +872,7 @@ bool ble_controller_init(void) {
     }
 
     // 3. 配置串口
-    if (ble_serial_init(g_ble_fd) < 0) {
+    if (ble_serial_init(g_ble_fd, BLE_BAUD_RATE) < 0) {
         printf("[BLE] Serial init failed\n");
         close(g_ble_fd);
         g_ble_fd = -1;
@@ -789,8 +882,77 @@ bool ble_controller_init(void) {
 
     printf("[BLE] Serial port %s opened (baud=%d)\n", BLE_SERIAL_DEVICE, 9600);
 
-    // 4. AT 指令配置蓝牙模块
-    ble_at_configure();
+    // 等待模块上电就绪（JDY 模块需要约 200-500ms 启动）
+    usleep(500000);
+
+    // 4. AT 指令配置蓝牙模块（仅尝试一次，串口直连，失败即透传模式）
+    bool at_ok = ble_at_configure();
+    if (at_ok) {
+        // AT 基础配置成功，尝试设置更高的波特率
+        // JDY 不同固件版本的指令格式不同，逐个尝试
+        static const char *baud_cmds[] = {
+            "AT+BAUD8",     // 索引 8 = 115200 (常见格式)
+            "AT+BAUD=8",    // 带 = 的版本
+            "AT+BAUD7",     // 索引 7 = 115200 (某些固件)
+            "AT+BAUD=7",
+        };
+        bool baud_ok = false;
+        for (int i = 0; i < 4; i++) {
+            printf("[BLE] Trying baud cmd: %s\n", baud_cmds[i]);
+            if (ble_at_send_command(baud_cmds[i])) {
+                baud_ok = true;
+                printf("[BLE] Baud rate set to 115200 with: %s\n", baud_cmds[i]);
+                break;
+            }
+            usleep(200000);
+        }
+
+        if (baud_ok) {
+            // 模块波特率已改为 115200，重新打开串口
+            printf("[BLE] Switching to 115200 baud...\n");
+            close(g_ble_fd);
+            g_ble_fd = open(BLE_SERIAL_DEVICE, O_RDWR | O_NOCTTY);
+            if (g_ble_fd >= 0 && ble_serial_init(g_ble_fd, B115200) == 0) {
+                printf("[BLE] Serial port reopened at 115200 baud\n");
+            } else {
+                printf("[BLE] Failed to reopen at 115200, falling back\n");
+                if (g_ble_fd >= 0) close(g_ble_fd);
+                g_ble_fd = open(BLE_SERIAL_DEVICE, O_RDWR | O_NOCTTY);
+                if (g_ble_fd < 0 || ble_serial_init(g_ble_fd, BLE_BAUD_RATE) < 0) {
+                    ble_cmd_queue_destroy();
+                    return false;
+                }
+            }
+        } else {
+            printf("[BLE] Baud rate change not supported by this firmware, "
+                   "staying at 9600\n");
+        }
+    } else {
+        printf("[BLE] AT configure failed — module in transparent mode "
+               "(BLE connected), data reception still works\n");
+        safe_add_log("蓝牙: AT 配置失败，但接收功能仍可用\n");
+
+        // AT 失败可能是模块已经是 115200（之前配置过），尝试 115200
+        printf("[BLE] AT failed, trying 115200 in case module was already configured...\n");
+        close(g_ble_fd);
+        g_ble_fd = open(BLE_SERIAL_DEVICE, O_RDWR | O_NOCTTY);
+        if (g_ble_fd >= 0 && ble_serial_init(g_ble_fd, B115200) == 0) {
+            printf("[BLE] Opened at 115200 (module previously configured)\n");
+        } else {
+            // 115200 不行，回退到 9600
+            if (g_ble_fd >= 0) close(g_ble_fd);
+            g_ble_fd = open(BLE_SERIAL_DEVICE, O_RDWR | O_NOCTTY);
+            if (g_ble_fd >= 0 && ble_serial_init(g_ble_fd, BLE_BAUD_RATE) == 0) {
+                printf("[BLE] Fallback to 9600 OK\n");
+            } else {
+                printf("[BLE] Cannot open serial at any baud rate\n");
+                if (g_ble_fd >= 0) close(g_ble_fd);
+                g_ble_fd = -1;
+                ble_cmd_queue_destroy();
+                return false;
+            }
+        }
+    }
 
     // 5. 启动后台接收线程
     g_ble_running = true;
@@ -802,6 +964,7 @@ bool ble_controller_init(void) {
         ble_cmd_queue_destroy();
         return false;
     }
+    pthread_detach(g_recv_thread);  // 线程自行退出，无需 join 阻塞 UI
     g_recv_thread_running = true;
 
     // 6. 注册 LVGL 命令处理定时器（100ms，主线程执行）
@@ -831,18 +994,15 @@ void ble_controller_deinit(void) {
     }
 
     // 停止接收线程
+    // 通知接收线程退出（已 detach，无需 join）
     g_ble_running = false;
-    if (g_recv_thread_running) {
-        // 等待线程退出
-        pthread_join(g_recv_thread, NULL);
-        g_recv_thread_running = false;
-    }
-
-    // 关闭串口
+    // 关闭串口 fd → read() 返回 EBADF → 线程检测到 g_ble_running=false → 自行退出
     if (g_ble_fd >= 0) {
         close(g_ble_fd);
         g_ble_fd = -1;
     }
+    // 不调用 pthread_join，避免阻塞 UI 线程
+    // g_recv_thread_running 由接收线程退出时自动设为 false
 
     ble_cmd_queue_destroy();
     g_initialized = false;

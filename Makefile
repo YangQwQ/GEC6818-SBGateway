@@ -42,6 +42,7 @@ CSRCS += ./src/ai_tools.c
 CSRCS += ./src/ai_agent.c
 CSRCS += ./src/video_player.c
 CSRCS += ./src/ble_controller.c
+CSRCS += ./src/uart_controller.c
 CSRCS += ./src/task_scheduler.c
 CSRCS += ./src/chat_table_parser.c
 

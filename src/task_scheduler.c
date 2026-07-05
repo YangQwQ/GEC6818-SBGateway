@@ -7,6 +7,7 @@
 #include "rpc_queue_manager.h"
 #include "sync_time.h"
 #include "tb_rest_api.h"
+#include "uart_controller.h"
 #include "ui_global.h"
 #include "./ui/ui.h"
 #include <stdio.h>
@@ -96,6 +97,23 @@ static void cs_render(void) {
                 pos += snprintf(buf + pos, sizeof(buf) - pos, "REST：运行中 (%dm前)\n", sec / 60);
             else
                 pos += snprintf(buf + pos, sizeof(buf) - pos, "REST：运行中 (%dh前)\n", sec / 3600);
+        }
+    }
+
+    // UART/USB串口
+    bool feat_uart = false;
+    config_read_bool(config, "feat_uart", &feat_uart);
+    if (!feat_uart) {
+        pos += snprintf(buf + pos, sizeof(buf) - pos, "USB串口：未启用\n");
+    } else {
+        const char *dev = uart_controller_get_device();
+        if (dev && dev[0]) {
+            if (uart_controller_is_connected())
+                pos += snprintf(buf + pos, sizeof(buf) - pos, "USB串口：%s (在线)\n", dev);
+            else
+                pos += snprintf(buf + pos, sizeof(buf) - pos, "USB串口：%s (无数据)\n", dev);
+        } else {
+            pos += snprintf(buf + pos, sizeof(buf) - pos, "USB串口：未连接\n");
         }
     }
 

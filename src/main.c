@@ -23,6 +23,7 @@
 #include "tb_rest_api.h"
 #include "video_player.h"
 #include "ble_controller.h"
+#include "uart_controller.h"
 
 /*********************************** 宏定义 ***********************************/
 #define RPC_QUEUE_SIZE 10
@@ -644,6 +645,19 @@ int main(void) {
     }
   } else {
     add_log("蓝牙遥控器: 功能开关已关闭，跳过初始化\n");
+  }
+
+  // 初始化UART串口传感器数据接收（检查功能开关，在蓝牙之后）
+  bool feat_uart_enabled = true;
+  config_read_bool(config, "feat_uart", &feat_uart_enabled);
+  if (feat_uart_enabled) {
+    if (uart_controller_init()) {
+      add_log("UART串口初始化成功\n");
+    } else {
+      add_log("UART串口初始化失败（USB串口设备可能未连接）\n");
+    }
+  } else {
+    add_log("UART串口: 功能开关已关闭，跳过初始化\n");
   }
 
   scheduler_init();  // 全局秒级调度器

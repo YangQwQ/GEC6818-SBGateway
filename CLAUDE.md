@@ -51,6 +51,7 @@ lv_init() → lv_io_init() → 加载字体 → ui_init() → ex_custom_style()
 → dev_reg_init() → rpc_load_switch_states() + UI 开关同步 → 绑定开关事件
 → ai_agent_init() → video_player_init()
 → ble_controller_init() (检查 feat_bt 开关)
+→ uart_controller_init() (检查 feat_uart 开关)
 → while(1) { lv_timer_handler(); ui_update_queue_process(); check_system_resources(); }
 ```
 
@@ -86,7 +87,8 @@ lv_init() → lv_io_init() → 加载字体 → ui_init() → ex_custom_style()
 | **mbedTLS** | `prebuilt/mbedtls/` | ARM 交叉编译的 mbedTLS 2.28.8 静态库和头文件（HTTPS 支持） |
 | **FFmpeg** | `prebuilt/ffmpeg/` | ARM 交叉编译的 FFmpeg 5.1.5 静态库和头文件（视频解码） |
 | **ALSA** | `prebuilt/alsa/` | ARM 交叉编译的 ALSA 1.2.12 静态库和头文件（音频输出） |
-| **蓝牙控制器** | `src/ble_controller.c/h` | 蓝牙串口遥控器（JDY BLE 模块），后台接收线程 + 主线程命令队列。支持 JSON 和纯文本两种指令格式，控制视频播放/暂停/变速/切歌/音量 |
+| **蓝牙控制器** | `src/ble_controller.c/h` | 蓝牙串口遥控器（JDY BLE 模块），后台接收线程 + 主线程命令队列。仅支持 JSON 指令格式（不再兼容纯文本），控制视频播放/暂停/变速/切歌/音量 |
+| **UART 控制器** | `src/uart_controller.c/h` | USB 转串口传感器数据接收（CH340 模块），后台接收线程 + JSON 深度追踪解析（自动过滤非 JSON 垃圾），仅处理传感器数据消息，接入统一数据管道 |
 | **串口协议** | `src/serial_protocol.h` | 统一的串口数据 JSON 协议定义（UART/蓝牙共用）。4 种消息类型：传感器数据上报、视频/开关控制指令、状态心跳、响应。含 inline cJSON 解析/构建函数 |
 
 ### 页面导航
@@ -203,7 +205,7 @@ REST API 每次只查询 GateWay 一个设备，一次响应中包含全部 6 �
 
 | 配置键 | UI Switch | 控制作用 |
 |--------|-----------|----------|
-| `feat_uart` | `ui_FetchUartSwitch` | 串口直读传感器数据（预留，未实现） |
+| `feat_uart` | `ui_FetchUartSwitch` | USB 串口传感器数据接收（控制 `uart_controller_init()` 是否启动，扫描 `/dev/ttyUSB0~7`，波特率 115200） |
 | `feat_bt` | `ui_FetchBTSwitch` | 蓝牙串口数据收发（控制 `ble_controller_init()` 是否启动） |
 | `feat_rest` | `ui_FetchRestSwitch` | REST API 定时获取传感器数据（控制 `tb_rest_start_thread()` 是否启动） |
 | `feat_rpc` | `ui_FetchRPCSwitch` | 远程控制——MainPage Tab4（控制）标签页可见性 + 开关属性 MQTT 同步 |
@@ -448,11 +450,10 @@ update_switch_by_rpc(switch_key, value)
 - **开关 UI 对象**: Tab1 监测页有 7 个电源开关——`ui_MotorPowerSwitch`(电机) + 6 个传感器开关（`ui_TempSensorSwitch` / `ui_HumiSensorSwitch` / `ui_LightSensorSwitch` / `ui_OxygenSensorSwitch` / `ui_PHSensorSwitch` / `ui_TurbiditySensorSwitch`）。所有开关通过 `lv_obj_add_event_cb(sw, OnSensorPowerSwitch, LV_EVENT_VALUE_CHANGED, (void *)(intptr_t)sw_idx)` 绑定到同一回调，`user_data` 传递 `g_switch_defs` 索引。开关状态内存数组 `g_switch_states[SWITCH_COUNT]`，API: `rpc_get_switch_state_by_key(key)` / `rpc_get_switch_state_by_index(index)` / `rpc_set_switch_state(idx, state)` / `rpc_is_sensor_powered_on(type)`。
 - **视频播放 UI 对象**: `ui_CamVideoSourceImg`（Tab4 视频预览区，点击进入 AlbumPage）、`ui_AlbumVideoSourceImg`（播放画面，534x300）、`ui_AlbumProgressSlider`（进度条）、`ui_AlbumVolumnSlider`（音量条）、`ui_AlbumVideoFilesDropdown`（文件选择下拉框）、`ui_AlbumOptPlayBtn`（播放/暂停，"▶"/"||"）、`ui_AlbumOptBackwardBtn`（降速）、`ui_AlbumOptForwardBtn`（升速）。视频事件处理在 `ui_events.c` 末尾 `视频播放事件` 区域。
 - **FFmpeg/ALSA 交叉编译**: 详见 `tools/video_deploy_note.md`
-- **蓝牙遥控器** (`ble_controller.c/h`): JDY 系列 BLE 串口模块，设备路径 `BLE_SERIAL_DEVICE` (`/dev/ttySAC1`)，波特率 9600。初始化时发送 AT 指令配置模块名称 `AC-Ciallo` 和配对码 `0721`。后台接收线程阻塞读取串口，按行分割后推入命令队列（mutex 保护），LVGL 定时器（100ms）在主线程消费队列并调用视频 API。连接状态判定：10 秒内收到数据视为已连接（`BLE_CONN_TIMEOUT_SEC`）。
-  - **指令格式**：优先尝试 JSON 解析（`sp_is_json()` 检测 `{` 开头），否则回退到纯文本（兼容旧手机 App）
+- **蓝牙遥控器** (`ble_controller.c/h`): JDY 系列 BLE 串口模块，设备路径 `BLE_SERIAL_DEVICE` (`/dev/ttySAC1`)，默认波特率 9600。初始化时发送 AT 指令配置名称 `AC-Ciallo` 和配对码 `0721`，并尝试 `AT+BAUD8` 切换到 115200（保存 Flash 永久生效）。**AT 仅尝试一次**（串口直连，失败=手机已连处于透传模式，不重试）。后台接收线程 256 字节块读取串口，通过 JSON `{}` 深度追踪分割消息（不依赖 `\r`/`\n`）。深度异常恢复：`{` 前不是 `:` 说明前面消息缺 `}` → 丢旧数据重新开始。推入命令队列（mutex 保护），LVGL 定时器（100ms）消费队列。连接判定：10 秒内有数据视为已连接。线程异常退出后定时器自动恢复。仅支持 JSON，不兼容纯文本。
   - **JSON 视频指令**: `{"type":"ctrl","target":"video","cmd":"play"}` — cmd 支持 play/pause/stop/next/prev/forward/backward/seek_fwd/seek_back/vol_up/vol_down/vol/seek
   - **JSON 传感器数据**: `{"type":"data","ts":...,"values":{"temperature":25.5,...}}` — 直接调用 `update_sensor_data()` 写入 DB 并 `safe_refresh_panels()` + `safe_update_charts()`
-  - **纯文本指令**（兼容）: PLAY/PAUSE/STOP/NEXT/PREV/FORWARD/BACKWARD/SEEK_FWD/SEEK_BACK/VOL_UP/VOL_DOWN/VOL <num>
-- **串口协议** (`serial_protocol.h`): 统一的 JSON 数据协议头文件，定义 4 种消息类型（`SP_MSG_DATA`/`SP_MSG_CTRL`/`SP_MSG_STATUS`/`SP_MSG_RESP`）和全部 inline 解析/构建函数。`ble_controller.c` 和未来的 UART 直读模块共用此协议。依赖 cJSON。
+- **UART 控制器** (`uart_controller.c/h`): USB 转串口传感器数据接收（CH340 模块），波特率 115200（8N1 原始模式）。**自动扫描** `/dev/ttyUSB0~7` 端口（初始化时 + 断开重连时），优先复用上次成功的设备路径。**无 AT 配置**（纯串口，非 BLE 模块），后台接收线程使用与 BLE 相同的 JSON `{}` 深度追踪算法分割消息并过滤非 JSON 垃圾（如 MCU 调试输出）。**仅处理传感器数据**（`SP_MSG_DATA`），控制/状态/响应消息仅打日志忽略。**USB 断开/换口自动恢复**：接收线程连续读错误 ≥10 次后退出 → LVGL 定时器检测到线程死亡 → 重新扫描所有 ttyUSB 端口 → 找到设备后自动重连（2 秒冷却间隔避免高频扫描）。数据通过 `sp_parse_sensor_data()` → `update_sensor_data()` → `safe_refresh_panels()` + `safe_update_charts()` 接入统一数据管道。功能开关 `feat_uart` 控制启停，支持运行时开关。
+- **串口协议** (`serial_protocol.h`): 统一的 JSON 数据协议头文件，定义 4 种消息类型（`SP_MSG_DATA`/`SP_MSG_CTRL`/`SP_MSG_STATUS`/`SP_MSG_RESP`）和全部 inline 解析/构建函数。`ble_controller.c` 和 `uart_controller.c` 共用此协议。依赖 cJSON。
 - **cJSON include 路径**: 项目中混用 `"cjson/cJSON.h"`、`<cjson/cJSON.h>`、`"cjson/cJSON.h"` 三种写法。Makefile 同时设置了 `-I.` 和 `-I./lib` 和 `-I./lib/cjson`，均可正常解析。新文件统一使用 `"cjson/cJSON.h"`。
 - 此项目没有自动化测试框架
