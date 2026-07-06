@@ -461,28 +461,28 @@ static const char *mqtt_state_to_string(mqtt_state_t state) {
   }
 }
 
-static void check_system_resources(void) {
-  static int check_counter = 0;
-  check_counter++;
+// static void check_system_resources(void) {
+//   static int check_counter = 0;
+//   check_counter++;
 
-  // 每60秒检查一次
-  if (check_counter % 12000 == 0) { // 12000 * 5ms = 60s
-    printf("系统资源检查...\n");
+//   // 每60秒检查一次
+//   if (check_counter % 12000 == 0) { // 12000 * 5ms = 60s
+//     printf("系统资源检查...\n");
 
-    // 检查MQTT连接状态
-    mqtt_state_t mqtt_state = mqtt_get_connection_state();
-    printf("MQTT状态: %s\n", mqtt_get_state_string());
+//     // 检查MQTT连接状态
+//     mqtt_state_t mqtt_state = mqtt_get_connection_state();
+//     printf("MQTT状态: %s\n", mqtt_get_state_string());
 
-    // 检查RPC队列状态
-    pthread_mutex_lock(&queue_mutex);
-    int queue_size = (queue_tail >= queue_head) ? (queue_tail - queue_head) : (RPC_QUEUE_SIZE - queue_head + queue_tail);
-    pthread_mutex_unlock(&queue_mutex);
-    printf("RPC队列大小: %d\n", queue_size);
+//     // 检查RPC队列状态
+//     pthread_mutex_lock(&queue_mutex);
+//     int queue_size = (queue_tail >= queue_head) ? (queue_tail - queue_head) : (RPC_QUEUE_SIZE - queue_head + queue_tail);
+//     pthread_mutex_unlock(&queue_mutex);
+//     printf("RPC队列大小: %d\n", queue_size);
 
-    // 检查RPC更新标志
-    printf("RPC更新中: %s\n", is_rpc_updating ? "是" : "否");
-  }
-}
+//     // 检查RPC更新标志
+//     printf("RPC更新中: %s\n", is_rpc_updating ? "是" : "否");
+//   }
+// }
 
 /*********************************** 主函数 ***********************************/
 int main(void) {
@@ -669,7 +669,7 @@ int main(void) {
   while (1) {
     lv_timer_handler();
     ui_update_queue_process();
-    check_system_resources();
+    // check_system_resources();
 
     usleep(5000);
   }
